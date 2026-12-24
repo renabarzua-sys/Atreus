@@ -546,3 +546,79 @@ button.mini-day:hover{border-color:var(--accent);color:var(--text)}
 .brand-home .logo-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:0;background:transparent;flex:none}
 .lilium-mark{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #0002)}
 @media(max-width:850px){.brand-home .logo-mark{width:36px;height:36px}}
+
+/* V0.7.1 — calendario adaptativo móvil: siete columnas sin desplazamiento
+   horizontal y agenda de la fecha seleccionada. El escritorio no cambia. */
+@media(max-width:760px){
+ .mobile-calendar-view{gap:10px;min-width:0;width:100%}
+ .main:has(>.mobile-calendar-view){padding:12px 10px 32px;min-width:0}
+ .main:has(>.mobile-calendar-view)>.topbar{flex-direction:row;align-items:center;gap:8px;margin-bottom:10px}
+ .main:has(>.mobile-calendar-view)>.topbar h1{font-size:25px;line-height:1.15}
+ .main:has(>.mobile-calendar-view)>.topbar .muted{display:none}
+ .main:has(>.mobile-calendar-view)>.topbar .top-actions{width:auto;flex:none}
+ .main:has(>.mobile-calendar-view)>.topbar .btn{min-height:38px;padding:8px 12px;font-size:12px}
+ .mobile-calendar-view .calendar-toolbar{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:11px 12px}
+ .mobile-calendar-view .calendar-period-title{font-size:20px;line-height:1.2;letter-spacing:-.5px}
+ .mobile-calendar-view .calendar-period-summary{margin-top:4px;font-size:11px}
+ .mobile-calendar-view .calendar-toolbar-actions{display:flex;justify-content:space-between;flex-wrap:nowrap;gap:6px;width:100%}
+ .mobile-calendar-view .calendar-nav{gap:4px;flex:none}
+ .mobile-calendar-view .calendar-nav .icon-btn{min-width:30px;width:30px;min-height:36px;padding:5px}
+ .mobile-calendar-view .calendar-nav .ghost{font-size:12px;min-height:36px;padding:6px 8px}
+ .mobile-calendar-view .calendar-switch{padding:3px;gap:2px;flex:none}
+ .mobile-calendar-view .calendar-switch>button{font-size:12px;padding:7px 10px;min-height:31px}
+ .mobile-calendar-view .calendar-categories{padding:8px 10px;gap:5px}
+ .mobile-calendar-view .category-filter-heading h2{font-size:12px}
+ .mobile-calendar-view .category-manage-btn{font-size:11px;padding:3px 0}
+ .mobile-calendar-view .category-filters{display:flex;flex-wrap:nowrap;overflow-x:auto;max-width:100%;width:100%;gap:5px;scrollbar-width:none;overscroll-behavior-x:contain}
+ .mobile-calendar-view .category-filters::-webkit-scrollbar{display:none}
+ .mobile-calendar-view .category-chip{flex:none;min-height:30px;padding:5px 9px;white-space:nowrap;font-size:11px}
+ .compact-calendar-card{padding:10px;min-width:0;width:100%;overflow:hidden}
+ .compact-weekdays,.compact-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;width:100%;min-width:0}
+ .compact-weekdays{margin-bottom:6px}
+ .compact-weekdays span{font-size:10px;text-align:center;color:var(--muted);font-weight:600;line-height:1.2;white-space:nowrap}
+ .compact-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0;min-height:45px;padding:7px 2px 4px;background:color-mix(in srgb,var(--bg) 64%,var(--panel));border:1px solid var(--line);border-radius:8px;color:var(--text);font-variant-numeric:tabular-nums;position:relative}
+ .compact-day-top{display:flex;gap:2px;align-items:baseline;justify-content:center;width:100%;line-height:1.15}
+ .compact-day-top strong{font-weight:700;font-size:15px}
+ .compact-day-top small{font-size:9px;color:var(--muted);font-weight:650;line-height:1}
+ .compact-day.outside{padding-top:8px;border-color:transparent;background:transparent;opacity:.38;font-size:13px;font-weight:500}
+ .compact-day.is-today{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 65%,var(--line))}
+ .compact-day.is-selected{background:color-mix(in srgb,var(--accent) 22%,var(--panel));border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+ .compact-day.is-selected .compact-day-top strong{color:var(--text)}
+ .compact-day.all-done .compact-day-top small{color:var(--accent)}
+ .compact-day-indicators{height:5px;display:flex;align-items:center;justify-content:center;gap:2px;max-width:100%;min-width:0;flex:none}
+ .compact-day-indicators i{display:block;width:5px;height:5px;border-radius:50%;background:var(--dot-color);flex:none}
+ .compact-day-indicators .compact-more{background:var(--muted);width:3px;height:3px}
+ .compact-agenda{padding:12px;min-width:0}
+ .compact-agenda-head{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:11px}
+ .compact-agenda-head>div:first-child{min-width:0}
+ .compact-agenda-eyebrow{font-size:11px;font-weight:650;color:var(--accent);text-transform:capitalize}
+ .compact-agenda-head h2{font-size:19px;line-height:1.2;margin:3px 0 4px;letter-spacing:-.3px}
+ .compact-agenda-head p{font-size:11px;line-height:1.3;color:var(--muted);margin:0}
+ .compact-agenda-actions{display:flex;flex:none;flex-direction:column;align-items:stretch;gap:4px}
+ .compact-agenda-actions .btn,.compact-agenda-actions .ghost{min-height:33px;padding:6px 10px;font-size:11px;white-space:nowrap}
+ .compact-agenda-tasks{display:grid;gap:6px;min-width:0}
+ .compact-agenda-tasks .agenda-item.calendar-selectable{grid-template-columns:19px minmax(0,1fr) auto;gap:6px;padding:8px 7px;min-height:54px;min-width:0}
+ .compact-agenda-tasks .agenda-check{width:19px;height:19px}
+ .compact-agenda-tasks .calendar-task-target{grid-template-columns:minmax(38px,46px) minmax(0,1fr);gap:6px;padding-right:18px}
+ .compact-agenda-tasks .agenda-task-title{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+ .compact-agenda-tasks .agenda-time{font-size:10px;overflow-wrap:anywhere}
+ .compact-agenda-tasks .agenda-time.timed{font-size:12px}
+ .compact-agenda-tasks .agenda-edit{font-size:10px;padding:5px;min-height:32px}
+ .compact-agenda-tasks .agenda-category{font-size:10px;white-space:normal;overflow-wrap:anywhere}
+ .compact-agenda-empty{display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:9px;background:var(--bg);color:var(--muted)}
+ .compact-agenda-empty span{font-size:19px;color:var(--accent)}
+ .compact-agenda-empty p{font-size:12px;margin:0}
+ .main.selection-active:has(>.mobile-calendar-view){padding-bottom:275px}
+}
+@media(max-width:360px){
+ .mobile-calendar-view .calendar-switch>button{padding:6px 7px;font-size:11px}
+ .compact-calendar-card{padding:7px}
+ .compact-weekdays,.compact-days{gap:2px}
+ .compact-day{min-height:43px;padding:6px 1px 4px}
+ .compact-day-top strong{font-size:14px}
+ .compact-day-top small{font-size:8px}
+ .compact-day-indicators{gap:1px}
+ .compact-day-indicators i{width:4px;height:4px}
+ .compact-agenda{padding:9px}
+ .compact-agenda-tasks .calendar-task-target{grid-template-columns:36px minmax(0,1fr)}
+}
