@@ -542,9 +542,9 @@ button.mini-day:hover{border-color:var(--accent);color:var(--text)}
 .selection-danger-one:hover{background:color-mix(in srgb,#e4535b 18%,var(--panel));border-color:#e4535b}
 @media(max-width:650px){.selection-danger-one{padding:8px 9px;font-size:11px}}
 
-/* Atreus: ilustración botánica a color, sin cuadro de fondo. */
+/* CopiPlanner: mascota original del planner. */
 .brand-home .logo-mark{display:grid;place-items:center;width:44px;height:44px;border-radius:0;background:transparent;flex:none}
-.lilium-mark{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #0002)}
+.copito-mark{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #0002)}
 @media(max-width:850px){.brand-home .logo-mark{width:36px;height:36px}}
 
 /* V0.7.1 — calendario adaptativo móvil: siete columnas sin desplazamiento
@@ -621,4 +621,87 @@ button.mini-day:hover{border-color:var(--accent);color:var(--text)}
  .compact-day-indicators i{width:4px;height:4px}
  .compact-agenda{padding:9px}
  .compact-agenda-tasks .calendar-task-target{grid-template-columns:36px minmax(0,1fr)}
+}
+
+/* CopiPlanner V0.7.2. Los cuatro registros conservan sus funciones;
+   el mini calendario muestra metas reales calculadas, no datos de ejemplo. */
+.daily-metrics-zone{display:grid;grid-template-columns:minmax(0,1fr) minmax(255px,300px);align-items:start;gap:15px;min-width:0}
+.daily-metric-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;min-width:0;align-items:stretch}
+.daily-metric-cards>.metric-card{grid-column:auto;min-width:0;min-height:0;width:100%;height:auto;align-self:stretch}
+.daily-metric-cards>.water-card{--accent:#50a9f5;--accent2:#a6d6ff}
+.daily-metric-cards>.sleep-card{--accent:#b59bff;--accent2:#d8cbff}
+.daily-metric-cards>.reading-card{--accent:#54ca91;--accent2:#b7f0d2}
+.daily-metric-cards>.movement-card{--accent:#f3ad58;--accent2:#ffdaae}
+.daily-metric-cards .metric-card .card-head h2{font-size:16px;letter-spacing:-.2px}
+.daily-metric-cards .card-head{margin-bottom:12px}
+.daily-metric-cards .sleep-week{min-width:0}
+.goal-month-card{min-width:0;width:100%;padding:15px;display:flex;flex-direction:column;gap:10px;align-self:start}
+.goal-month-title{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.goal-month-title>div{min-width:0}
+.goal-month-kicker{font-size:10px;line-height:1.2;color:var(--muted)}
+.goal-month-title h2{font-size:17px;line-height:1.22;letter-spacing:-.35px;margin:3px 0 0}
+.goal-month-title .ghost{font-size:11px;min-height:30px;padding:6px 10px;flex:none}
+.goal-month-navigation{display:grid;grid-template-columns:26px minmax(0,1fr) 26px;gap:5px;align-items:center}
+.goal-month-navigation .icon-btn{width:26px;min-width:26px;min-height:28px;padding:0;font-size:19px;line-height:1}
+.goal-month-navigation strong{text-align:center;font-size:13px;font-weight:650;text-transform:capitalize;overflow-wrap:anywhere}
+.goal-calendar-weekdays,.goal-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;min-width:0}
+.goal-calendar-weekdays{margin-bottom:-5px}
+.goal-calendar-weekdays span{font-size:10px;font-weight:650;color:var(--muted);text-align:center}
+.goal-calendar-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 1px 3px;border:1px solid var(--line);border-radius:6px;min-width:0;min-height:31px;background:color-mix(in srgb,var(--bg) 55%,var(--panel));color:var(--text);font-variant-numeric:tabular-nums}
+.goal-calendar-day.outside{border-color:transparent;background:transparent;pointer-events:none}
+.goal-calendar-day:not(.outside):hover{border-color:var(--accent)}
+.goal-calendar-day.is-today{border-color:color-mix(in srgb,var(--accent) 75%,var(--line))}
+.goal-calendar-day.is-selected{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--panel));box-shadow:inset 0 0 0 .6px var(--accent)}
+.goal-day-number{font-size:11px;line-height:1.1;font-weight:650}
+.goal-day-markers{display:flex;align-items:center;justify-content:center;gap:2px;height:4px}
+.goal-day-dot{width:4px;height:4px;border-radius:50%;background:transparent;flex:none}
+.goal-day-dot.met{background:var(--goal-color);box-shadow:0 0 2px color-mix(in srgb,var(--goal-color) 60%,transparent)}
+.goal-calendar-day.all-goals .goal-day-number{font-weight:850}
+.goal-month-legend{display:grid;grid-template-columns:1fr;gap:5px;padding-top:2px}
+.goal-legend-item{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:6px;font-size:11px;line-height:1.2}
+.goal-legend-dot{width:7px;height:7px;border-radius:50%;background:var(--goal-color)}
+.goal-legend-item>span:nth-child(2){min-width:0;white-space:normal}
+.goal-legend-item>span:nth-child(2) small{font-size:9px;color:var(--muted);margin-left:4px}
+.goal-legend-item>strong{font-weight:700;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.goal-legend-item>strong small{font-size:10px;color:var(--muted);font-weight:500}
+.goal-selected-summary{display:flex;flex-direction:column;gap:3px;padding:7px 9px;background:color-mix(in srgb,var(--bg) 67%,var(--panel));border:1px solid var(--line);border-radius:8px}
+.goal-selected-summary strong{font-size:11px;line-height:1.3}
+.goal-selected-summary>span{font-size:10px;line-height:1.35;color:var(--muted);overflow-wrap:anywhere}
+.goal-month-footnote{font-size:9px;line-height:1.4;margin:0;color:var(--muted)}
+.brand-home .copito-mark{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #0002)}
+@media(min-width:1500px){
+ .daily-metric-cards{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .daily-metrics-zone{grid-template-columns:minmax(0,1fr) 285px}
+ .daily-metric-cards>.metric-card{min-height:258px}
+}
+@media(max-width:900px){
+ .daily-metrics-zone{grid-template-columns:minmax(0,1fr);gap:12px}
+ .daily-metric-cards{gap:12px}
+ .goal-month-card{width:min(100%,420px);justify-self:center}
+ .goal-calendar-day{min-height:36px}
+ .goal-day-number{font-size:12px}
+}
+@media(max-width:600px){
+ .daily-metric-cards{grid-template-columns:1fr;gap:10px}
+ .daily-metrics-zone{gap:10px}
+ .goal-month-card{padding:13px;width:100%;justify-self:stretch}
+ .goal-calendar-day{min-height:41px}
+ .goal-day-markers{gap:3px;height:5px}
+ .goal-day-dot{width:5px;height:5px}
+ .goal-month-legend{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:9px}
+ .goal-legend-item>span:nth-child(2) small{display:block;font-size:9px;margin:2px 0 0}
+ .goal-month-footnote{font-size:10px}
+ .brand-home.logo{font-size:17px;gap:6px}
+ .brand-home .version-label{font-size:9px;padding:3px 4px}
+}
+@media(min-width:1500px){
+ .daily-metrics-zone{align-items:stretch}
+}
+@media(max-width:600px){
+ .app-header-inner{grid-template-columns:minmax(0,1fr) minmax(0,100px)}
+ .header-status{max-width:100px;overflow:hidden}
+}
+@media(prefers-reduced-motion:no-preference){
+ .brand-home:hover .copito-mark{animation:copito-tilt .45s ease-in-out}
+ @keyframes copito-tilt{0%,100%{transform:rotate(0deg)}35%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}
 }
