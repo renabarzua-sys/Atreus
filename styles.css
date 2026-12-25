@@ -705,3 +705,178 @@ button.mini-day:hover{border-color:var(--accent);color:var(--text)}
  .brand-home:hover .copito-mark{animation:copito-tilt .45s ease-in-out}
  @keyframes copito-tilt{0%,100%{transform:rotate(0deg)}35%{transform:rotate(-6deg)}70%{transform:rotate(5deg)}}
 }
+
+/* V0.7.3 — Calendarios de hábitos y resumen mensual */
+.habit-tracker-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.habit-calendar-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,244px),1fr));gap:12px}
+.habit-calendar-card,.report-metric,.report-habits{min-width:0;padding:15px;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--bg) 42%,var(--panel))}
+.habit-cal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;min-height:45px}
+.habit-cal-head>div{min-width:0}
+.habit-cal-head h3{font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.habit-cal-head .muted{margin-top:3px;font-size:12px}
+.habit-cal-head .icon-btn{flex:none;min-width:30px;min-height:30px;padding:4px 8px}
+.habit-cal-rate{display:flex;align-items:center;gap:12px;margin:6px 0 12px}
+.habit-cal-rate>strong{color:var(--accent);font-size:21px;letter-spacing:-.5px;min-width:42px;font-variant-numeric:tabular-nums}
+.habit-cal-progress,.report-progress-track,.report-rating-track{height:6px;min-width:0;background:var(--line);border-radius:9px;overflow:hidden}
+.habit-cal-progress{flex:1}
+.habit-cal-progress>span,.report-progress-track>span,.report-rating-track>span{height:100%;display:block;border-radius:9px;background:var(--report-color,var(--accent))}
+.habit-cal-weekdays,.habit-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.habit-cal-weekdays{margin-bottom:5px;text-align:center;color:var(--muted);font-size:11px;font-weight:600}
+.habit-cal-cell{min-width:0;min-height:36px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px 0;border-radius:7px;border:1px solid var(--line);background:var(--panel);font-size:12px;line-height:1.1;font-weight:550;font-variant-numeric:tabular-nums}
+.habit-cal-cell small{font-size:10px;line-height:1;height:10px;color:inherit}
+.habit-cal-cell.outside{border-color:transparent;background:transparent}
+.habit-cal-cell.complete{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:750}
+.habit-cal-cell.not-scheduled{border-color:transparent;background:transparent;color:var(--muted);opacity:.6}
+.habit-cal-cell.future{border-style:dashed;background:transparent;color:var(--muted);opacity:.7}
+.habit-cal-cell.current-day{outline:1px solid var(--accent);outline-offset:1px}
+button.habit-cal-cell:hover{border-color:var(--accent);filter:brightness(1.12)}
+.habit-count-note{margin-top:9px}
+.monthly-report{padding:22px;scroll-margin-top:135px}
+.monthly-report .card-head h2{font-size:21px}
+.monthly-report .month-title{font-size:21px}
+.report-period{margin:-7px 0 14px}
+.report-habits{margin-bottom:12px}
+.report-habits-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.report-habits-head h3{color:var(--muted);font-size:14px}
+.report-habits .ring{--accent:var(--report-color)}
+.report-habits-list{display:grid;gap:10px}
+.report-habit-line{display:grid;grid-template-columns:minmax(100px,1fr) minmax(45px,1.5fr) minmax(38px,auto) minmax(36px,auto);align-items:center;gap:10px;font-size:13px}
+.report-habit-line>span:first-child{overflow-wrap:anywhere}
+.report-habit-line>strong,.report-habit-percent{text-align:right;font-variant-numeric:tabular-nums}
+.report-habit-percent{color:var(--muted);font-size:11px}
+.report-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.report-metric{border-top:2px solid var(--report-color);display:flex;flex-direction:column;gap:9px;min-height:140px}
+.report-metric h3{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--text)}
+.report-metric h3 i{width:9px;height:9px;flex:none;background:var(--report-color);border-radius:50%}
+.report-value{font-size:32px;font-weight:750;letter-spacing:-1.2px;font-variant-numeric:tabular-nums;line-height:1.2;overflow-wrap:anywhere}
+.report-value small{font-weight:500;letter-spacing:0;font-size:13px;margin-left:6px}
+.report-detail,.report-no-data{font-size:12px;color:var(--muted);line-height:1.4}
+.report-progress{margin-top:auto}
+.report-progress>div:first-child{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11px;color:var(--muted);margin-bottom:6px}
+.report-progress strong{color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
+.report-ratings{grid-column:span 2}
+.report-rating-distribution{display:grid;gap:8px;margin-top:3px}
+.report-rating-row{display:grid;grid-template-columns:75px minmax(0,1fr) 25px;align-items:center;gap:9px;font-size:12px}
+.report-rating-row>strong{text-align:right;font-variant-numeric:tabular-nums}
+.report-rating-track{height:8px}
+.report-footnote{margin-top:16px;font-size:11px}
+@media(max-width:950px){.report-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.report-ratings{grid-column:span 1}}
+@media(max-width:570px){
+ .monthly-report{padding:15px;scroll-margin-top:145px}
+ .monthly-report .card-head h2,.monthly-report .month-title{font-size:18px}
+ .habit-calendar-cards{grid-template-columns:1fr}
+ .habit-cal-cell{min-height:41px;font-size:13px}
+ .habit-cal-head h3{font-size:16px}
+ .habit-tracker-toolbar .ghost{font-size:11px;padding:7px 10px}
+ .report-metrics{gap:8px}
+ .report-ratings{grid-column:span 2}
+ .report-metric,.report-habits{padding:12px}
+ .report-metric{min-height:128px}
+ .report-value{font-size:26px}
+ .report-value small{font-size:11px}
+ .report-habit-line{grid-template-columns:minmax(80px,1.2fr) minmax(25px,1fr) auto auto;gap:6px;font-size:12px}
+ .report-habit-percent{font-size:10px}
+ .report-progress>div:first-child{font-size:10px}
+ .report-detail{font-size:11px}
+}
+.habit-calendar-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,244px),1fr))}
+@media(max-width:570px){.habit-calendar-cards{grid-template-columns:1fr}}
+@media(max-width:360px){.report-metrics{grid-template-columns:1fr}.report-ratings{grid-column:span 1}}
+
+/* V0.7.4: sección mensual, gráficos diarios y consulta por fecha */
+.report-dashboard{display:flex;flex-direction:column;gap:15px;min-width:0}
+.report-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:15px 20px}
+.report-toolbar .report-period{margin:0 0 5px}
+.report-month-nav{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.report-month-nav strong{font-size:21px;font-weight:750;letter-spacing:-.6px;text-transform:capitalize;min-width:0}
+.report-month-nav .icon-btn{width:33px;min-height:34px;font-size:22px;padding:0}
+.report-month-nav .ghost{min-height:34px;padding:7px 11px}
+.report-day-control{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.report-day-control label{font-size:12px;color:var(--muted)}
+.report-day-control input{padding:7px 10px;font-size:13px}
+.report-charts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;align-items:stretch}
+.trend-card,.report-habit-chart{padding:20px;min-width:0;display:flex;flex-direction:column;gap:14px}
+.trend-card-head{display:flex;flex-direction:column;gap:6px;min-width:0}
+.trend-card-head h2{display:flex;align-items:center;gap:8px;font-size:16px}
+.trend-card-head h2 i{height:9px;width:9px;flex:none;border-radius:50%;background:var(--report-color)}
+.trend-stat{font-size:35px;line-height:1.1;font-weight:750;letter-spacing:-1.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.trend-stat small{margin-left:7px;font-weight:500;font-size:13px;letter-spacing:0}
+.trend-card-head .muted{font-size:12px}
+.trend-chart{--plot-height:146px;display:grid;grid-template-columns:36px minmax(0,1fr);grid-template-rows:var(--plot-height) 18px;column-gap:7px;row-gap:4px;min-width:0;padding:8px 4px 0 0}
+.trend-chart.categorical{grid-template-columns:62px minmax(0,1fr);--plot-height:152px}
+.trend-yaxis{position:relative;min-width:0;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.trend-yaxis>span{position:absolute;right:0;line-height:1;transform:translateY(50%);white-space:nowrap}
+.trend-area{position:relative;min-width:0;isolation:isolate}
+.trend-gridlines,.trend-points{position:absolute;inset:0;min-width:0}
+.trend-gridlines{pointer-events:none;z-index:0}
+.trend-gridlines>span{position:absolute;left:0;right:0;border-top:1px solid color-mix(in srgb,var(--line) 85%,transparent)}
+.trend-gridlines>.trend-goal-line{border-top:1.5px dashed var(--plot-color);opacity:.9;z-index:1}
+.trend-points,.trend-xaxis{display:grid;grid-template-columns:repeat(var(--days),minmax(0,1fr))}
+.trend-points{z-index:2}
+.trend-day{height:100%;min-width:0;display:flex;align-items:flex-end;justify-content:center;padding:0 1px;position:relative;border-radius:3px;background:transparent;outline-offset:0}
+.trend-day.selected{background:color-mix(in srgb,var(--plot-color) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--plot-color) 65%,transparent)}
+.trend-day:hover{background:color-mix(in srgb,var(--plot-color) 19%,transparent)}
+.trend-day.future{opacity:.48}
+.trend-day.missing:after{content:'';width:4px;max-width:75%;height:1px;background:var(--muted);opacity:.45;position:absolute;bottom:0}
+.trend-bar{display:block;background:color-mix(in srgb,var(--plot-color) 62%,var(--panel));width:100%;max-width:19px;min-height:2px;border-radius:3px 3px 0 0;pointer-events:none}
+.trend-bar.achieved,.trend-day.selected .trend-bar,.trend-chart:has(.trend-day) .trend-bar:hover{background:var(--plot-color)}
+.trend-chart.numeric .trend-day:hover .trend-bar{background:var(--plot-color)}
+.trend-dot{position:absolute;left:50%;width:9px;height:9px;max-width:100%;border-radius:50%;transform:translate(-50%,50%);background:var(--point-color);box-shadow:0 0 0 1px var(--panel);pointer-events:none}
+.trend-link{position:absolute;top:0;height:100%;background:var(--plot-color);opacity:.68;z-index:1;pointer-events:none;clip-path:polygon(0 calc(var(--from) - .8px),100% calc(var(--to) - .8px),100% calc(var(--to) + .8px),0 calc(var(--from) + .8px))}
+.trend-xaxis{align-items:center;text-align:center;color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.trend-xaxis>span{min-width:0;white-space:nowrap}
+.trend-detail{min-height:38px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--bg) 64%,var(--panel));border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px}
+.trend-detail>span{color:var(--muted);white-space:nowrap;flex:none}
+.trend-detail>strong{min-width:0;font-size:12px;text-align:right;overflow-wrap:anywhere}
+.trend-goal-legend{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;color:var(--muted);margin-top:-5px}
+.trend-goal-legend>span{display:flex;align-items:center;gap:6px}
+.trend-goal-legend i{width:16px;flex:none;border-top:1.5px dashed var(--report-color)}
+.trend-goal-legend strong{color:var(--text);font-weight:600;white-space:nowrap}
+.report-habit-chart-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.report-habit-chart-layout>div:first-child{display:flex;flex-direction:column;gap:12px;min-width:0}
+.report-habit-chart-layout .trend-chart{--plot-height:155px}
+.report-habit-breakdown{min-width:0;border-left:1px solid var(--line);padding-left:20px}
+.report-habit-breakdown h3{font-size:13px;margin:0 0 13px;color:var(--muted)}
+.report-habit-breakdown .report-habit-line{grid-template-columns:minmax(75px,1fr) minmax(30px,1fr) auto auto;gap:8px}
+.rating-trend-card .report-rating-distribution{border-top:1px solid var(--line);padding-top:14px;margin:0}
+.report-dashboard>.report-footnote{margin:0 3px;font-size:11px}
+@media(max-width:900px){
+ .report-habit-chart-layout{grid-template-columns:1fr;gap:18px}
+ .report-habit-breakdown{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:14px}
+}
+@media(max-width:650px){
+ .report-dashboard{gap:10px}
+ .report-toolbar{padding:13px;gap:12px}
+ .report-toolbar>div:first-child,.report-day-control{width:100%}
+ .report-month-nav{gap:6px}
+ .report-month-nav strong{font-size:17px;flex:1}
+ .report-month-nav .icon-btn{width:28px;min-height:31px}
+ .report-month-nav .ghost{font-size:11px;padding:6px 8px;min-height:31px}
+ .report-day-control{justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}
+ .report-charts-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ .trend-card,.report-habit-chart{padding:14px;gap:12px}
+ .trend-stat{font-size:29px}
+ .trend-stat small{font-size:12px}
+ .trend-chart{--plot-height:132px;grid-template-columns:29px minmax(0,1fr);column-gap:5px}
+ .trend-chart.categorical{--plot-height:137px;grid-template-columns:55px minmax(0,1fr)}
+ .trend-yaxis,.trend-xaxis{font-size:9px}
+ .trend-day{padding:0 .6px}
+ .trend-dot{width:7px;height:7px}
+ .trend-detail{padding:7px 8px}
+ .report-habit-breakdown .report-habit-line{gap:6px}
+ .report-habit-chart-layout .trend-chart{--plot-height:135px}
+}
+@media(max-width:360px){
+ .report-month-nav strong{font-size:15px}
+ .report-month-nav .ghost{font-size:10px;padding:5px 6px}
+ .trend-card,.report-habit-chart{padding:11px}
+ .trend-chart.categorical{grid-template-columns:48px minmax(0,1fr)}
+ .trend-xaxis{font-size:8px}
+}
+.trend-goal-legend{flex-wrap:wrap}
+.trend-goal-legend>strong{white-space:normal}
+.top-nav .report-nav-short{display:none}
+@media(max-width:600px){
+ .top-nav .report-nav-full{display:none}
+ .top-nav .report-nav-short{display:inline}
+}

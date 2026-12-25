@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
-const APP_VERSION='0.7.2';
+const APP_VERSION='0.7.4';
 const mobileCalendarQuery=window.matchMedia?.('(max-width: 760px)')||{matches:false};
 const isCompactCalendar=()=>mobileCalendarQuery.matches;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -58,6 +58,7 @@ function normalize(input){
 }
 const getJSON=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};
 let config=getJSON('orbita-cloud',{"url":"https://lrbygpmytyuxpsjtavxl.supabase.co","apiKey":"sb_publishable_AkOUhGUIrgxPNrajC1EJLg_CmYc2LI_"}), session=getJSON('orbita-auth',null), key=()=>session?.user?.id?'orbita-data-'+session.user.id:'orbita-guest';
+let habitViewMode='calendars',reportMonth=today().slice(0,7)+'-01',reportDay=today();
 let st=normalize(getJSON(key(),blank())), view='today', selected=today(), week=weekStart(selected), calendarAnchor=selected, calendarMode='week', year=new Date().getFullYear(), goalYear=2027, dirty=getJSON(key()+'-dirty',false), revision=getJSON(key()+'-rev',0), saving=false, cloudStatus=session?'Conectando…':'En este dispositivo', conflict=null, timer, toastTimer;
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),4000)}
 function setCloudStatus(s){cloudStatus=s;document.querySelectorAll('[data-cloud-status]').forEach(el=>el.textContent=s)}
@@ -235,7 +236,7 @@ function daysSince(s){return Math.max(0,Math.floor((Date.UTC(...today().split('-
 function ring(p,value,label,mini=false){return '<div class="ring '+(mini?'mini':'')+'" style="--p:'+clamp(p,0,100)+'"><div class="ring-inner"><strong>'+esc(value)+'</strong><small>'+esc(label)+'</small></div></div>'}
 function card(title,icon,content,span='span4',extra='',action=''){return '<section class="card '+span+' '+extra+'"><div class="card-head"><div><span class="card-icon" aria-hidden="true">'+icon+'</span><h2>'+title+'</h2></div>'+action+'</div>'+content+'</section>'}
 function btn(label,action,cls='ghost',ds=''){return '<button type="button" class="'+cls+'" data-action="'+action+'" '+ds+'>'+label+'</button>'}
-const nav=[['today','◈','Hoy'],['week','▦','Calendario'],['goals','◎','Metas'],['notes','▤','Notas'],['life','✧','Mi vida'],['settings','⚙','Ajustes']];
+const nav=[['today','◈','Hoy'],['week','▦','Calendario'],['report','▥','Resumen mensual'],['goals','◎','Metas'],['notes','▤','Notas'],['life','✧','Mi vida'],['settings','⚙','Ajustes']];
 function taskRow(t,compact=false){return '<div class="task '+(t.done?'done':'')+'"><input type="checkbox" aria-label="Completar '+esc(t.title)+'" data-action="task-toggle" data-id="'+t.id+'" '+(t.done?'checked':'')+'><div class="task-body"><div class="task-name">'+esc(t.title)+'</div><div class="row wrap"><span class="task-time">'+esc(t.time||(!t.date?'Sin fecha':'Sin hora'))+'</span>'+(t.priority?'<span class="priority">★ Prioridad</span>':'')+'</div></div>'+btn(compact?'⋯':'⋯','task-edit','subtle','data-id="'+t.id+'" aria-label="Editar tarea"')+'</div>'}
 function agendaRow(t){
   if(view==='week'||view==='today'){
@@ -287,21 +288,57 @@ function habitCell(h,day){
   if(!due&&!done)return '<td class="habit-cell not-due"><span aria-label="'+title+' · No programado" title="'+title+' · No programado">—</span></td>';
   return '<td class="habit-cell"><button type="button" class="habit-day-box '+(done?'checked':'')+'" data-action="habit-day-toggle" data-id="'+h.id+'" data-date="'+day+'" aria-pressed="'+done+'" title="'+title+' · '+(done?'Cumplido':'No marcado')+'" aria-label="'+title+' · '+(done?'Cumplido':'No marcado')+'">'+(done?'✓':'')+'</button></td>';
 }
-function habitHeader(h,start,last){
-  const days=Array.from({length:last},(_,i)=>shift(start,i)),done=days.filter(d=>h.done?.includes(d)).length,total=days.filter(d=>habitDue(h,d)||h.done?.includes(d)).length;
-  return '<th scope="col" class="habit-column-header"><button type="button" class="habit-column-btn" data-action="habit-edit" data-id="'+h.id+'" title="Editar '+esc(h.name)+'"><span class="habit-column-name">'+esc(h.name)+' <span class="habit-edit-dots" aria-hidden="true">⋯</span></span><span class="habit-column-stat">'+done+' de '+total+'</span><span class="habit-column-progress" aria-hidden="true"><span style="width:'+percent(done,total)+'%"></span></span></button></th>';
+// Conteos históricos calculados sin modificar ni duplicar los datos guardados.
+function elapsedMonthDates(d){return monthDates(d).filter(day=>day<=today())}
+function habitMonthStats(h,d){
+  const days=elapsedMonthDates(d),done=days.filter(day=>h.done?.includes(day)).length;
+  const due=days.filter(day=>habitDue(h,day)||h.done?.includes(day)).length;
+  return {done,due,rate:due?percent(done,due):null};
 }
-function monthList(d){
-  const start=d.slice(0,7)+'-01',last=new Date(date(start).getFullYear(),date(start).getMonth()+1,0).getDate(),habits=st.habits;
-  const minimum=habits.length?166+Math.max(1,habits.length)*138:166;
-  let out='<div class="month-controls row between"><strong class="month-title">'+esc(format(start,{month:'long',year:'numeric'}))+'</strong><div class="row">'+btn('‹','month-prev','icon-btn','aria-label="Mes anterior"')+btn('Hoy','month-now','ghost')+btn('›','month-next','icon-btn','aria-label="Mes siguiente"')+'</div></div>';
-  if(!habits.length)out+='<p class="habit-empty muted">Agrega tu primer hábito para empezar a marcar los días.</p>';
-  out+='<div class="habit-matrix-scroll" tabindex="0" aria-label="Seguimiento mensual de hábitos"><table class="habit-matrix" style="min-width:'+minimum+'px"><colgroup><col class="habit-date-col">'+habits.map(()=>'<col class="habit-track-col">').join('')+'</colgroup><thead><tr><th scope="col" class="habit-date-header">Día</th>'+habits.map(h=>habitHeader(h,start,last)).join('')+'</tr></thead><tbody>';
+function trackingMonthControls(d){
+  return '<div class="month-controls row between report-month-controls"><strong class="month-title">'+esc(format(d,{month:'long',year:'numeric'}))+'</strong><div class="row">'+btn('‹','month-prev','icon-btn','aria-label="Mes anterior"')+btn('Hoy','month-now','ghost')+btn('›','month-next','icon-btn','aria-label="Mes siguiente"')+'</div></div>';
+}
+function habitHeader(h,start,last){
+  const {done,due,rate}=habitMonthStats(h,start);
+  return '<th scope="col" class="habit-column-header"><button type="button" class="habit-column-btn" data-action="habit-edit" data-id="'+h.id+'" title="Editar '+esc(h.name)+'"><span class="habit-column-name">'+esc(h.name)+' <span class="habit-edit-dots" aria-hidden="true">⋯</span></span><span class="habit-column-stat">'+done+' de '+due+'</span><span class="habit-column-progress" aria-hidden="true"><span style="width:'+(rate??0)+'%"></span></span></button></th>';
+}
+function habitCalendarCards(d){
+  const dates=monthDates(d),start=dates[0],offset=(date(start).getDay()+6)%7;
+  const total=Math.ceil((offset+dates.length)/7)*7;
+  return '<div class="habit-calendar-cards">'+st.habits.map(h=>{
+    const {done,due,rate}=habitMonthStats(h,d);
+    const cells=Array.from({length:total},(_,i)=>{
+      const day=dates[i-offset];
+      if(!day)return '<span class="habit-cal-cell outside" aria-hidden="true"></span>';
+      const marked=!!h.done?.includes(day),scheduled=habitDue(h,day),future=day>today();
+      const status=marked?'Cumplido':!scheduled?'No programado':future?'Fecha futura':'Sin marcar';
+      const label=esc(h.name+' · '+format(day,{weekday:'long',day:'numeric',month:'long'})+' · '+status);
+      const classes='habit-cal-cell '+(marked?'complete':!scheduled?'not-scheduled':future?'future':'pending')+(day===today()?' current-day':'');
+      if(!scheduled&&!marked)return '<span class="'+classes+'" title="'+label+'" aria-label="'+label+'"><span>'+date(day).getDate()+'</span><small aria-hidden="true">—</small></span>';
+      return '<button type="button" class="'+classes+'" data-action="habit-day-toggle" data-id="'+esc(h.id)+'" data-date="'+day+'" aria-pressed="'+marked+'" title="'+label+'" aria-label="'+label+'"><span>'+date(day).getDate()+'</span><small aria-hidden="true">'+(marked?'✓':future?'':'·')+'</small></button>';
+    }).join('');
+    return '<article class="habit-calendar-card"><header class="habit-cal-head"><div><h3>'+esc(h.name)+'</h3><p class="muted">'+done+' de '+due+' días programados</p></div>'+btn('⋯','habit-edit','icon-btn','data-id="'+esc(h.id)+'" aria-label="Editar '+esc(h.name)+'"')+'</header><div class="habit-cal-rate"><strong>'+(rate===null?'—':rate+'%')+'</strong><div class="habit-cal-progress" role="progressbar" aria-label="Cumplimiento mensual" aria-valuemin="0" aria-valuemax="100" '+(rate===null?'':'aria-valuenow="'+rate+'"')+'><span style="width:'+(rate??0)+'%"></span></div></div><div class="habit-cal-weekdays" aria-hidden="true">'+weekdayShort.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="habit-cal-grid">'+cells+'</div></article>';
+  }).join('')+'</div>';
+}
+function habitMatrix(d){
+  const dates=monthDates(d),start=dates[0],last=dates.length,habits=st.habits;
+  const minimum=166+Math.max(1,habits.length)*138;
+  let out='<div class="habit-matrix-scroll" tabindex="0" aria-label="Seguimiento mensual de hábitos"><table class="habit-matrix" style="min-width:'+minimum+'px"><colgroup><col class="habit-date-col">'+habits.map(()=>'<col class="habit-track-col">').join('')+'</colgroup><thead><tr><th scope="col" class="habit-date-header">Día</th>'+habits.map(h=>habitHeader(h,start,last)).join('')+'</tr></thead><tbody>';
   for(let i=0;i<last;i++){
-    const day=shift(start,i);
+    const day=dates[i];
     out+='<tr class="habit-date-row '+(day===d?'selected':'')+(day===today()?' is-today':'')+'"><th scope="row" class="habit-date-cell"><button type="button" class="habit-date-btn" data-action="day-from-year" data-date="'+day+'" '+(day===d?'aria-current="date"':'')+'><span class="habit-day-number">'+String(i+1).padStart(2,'0')+'</span><span class="habit-weekday">'+esc(format(day,{weekday:'long'}))+(day===today()?'<span class="habit-today-tag">Hoy</span>':'')+'</span></button></th>'+habits.map(h=>habitCell(h,day)).join('')+'</tr>';
   }
-  return out+'</tbody></table></div>'+(habits.length?'<div class="habit-legend" aria-label="Leyenda"><span><i class="habit-day-box checked" aria-hidden="true">✓</i>Cumplido</span><span><i class="habit-day-box" aria-hidden="true"></i>No marcado</span><span><i class="habit-legend-dash" aria-hidden="true">—</i>No programado</span></div>':'');
+  return out+'</tbody></table></div>';
+}
+function monthList(d){
+  return trackingMonthControls(d)+'<div class="habit-tracker-toolbar"><div class="calendar-switch" aria-label="Vista de hábitos">'+[['calendars','Calendarios'],['matrix','Tabla']].map(([id,label])=>'<button type="button" data-action="habit-view" data-id="'+id+'" class="'+(habitViewMode===id?'active':'')+'" aria-pressed="'+(habitViewMode===id)+'">'+label+'</button>').join('')+'</div>'+btn('Ver resumen','monthly-summary-jump','ghost')+'</div>'+
+    (!st.habits.length?'<p class="habit-empty muted">Agrega tu primer hábito para comenzar el seguimiento.</p>':(habitViewMode==='calendars'?habitCalendarCards(d):habitMatrix(d))+
+    '<div class="habit-legend" aria-label="Leyenda de hábitos"><span><i class="habit-day-box checked" aria-hidden="true">✓</i>Cumplido</span><span><i class="habit-day-box" aria-hidden="true"></i>Sin marcar</span><span><i class="habit-legend-dash" aria-hidden="true">—</i>No programado</span></div><p class="muted habit-count-note">Los porcentajes cuentan los días programados hasta hoy. Pincha un día para marcarlo o desmarcarlo.</p>');
+}
+function navigateTrackerMonth(day,source){
+  const block=source.closest('.monthly-report,.monthly-card'),selector=block?.classList.contains('monthly-report')?'.monthly-report':'.monthly-card',top=block?.getBoundingClientRect().top;
+  selected=day;render();
+  if(top!==undefined){const next=$(selector);if(next)window.scrollBy(0,next.getBoundingClientRect().top-top)}
 }
 function toggleHabitDay(id,d){
   const h=st.habits.find(x=>x.id===id);
@@ -371,6 +408,120 @@ function goToGoalCalendarDate(day){
   if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||isNaN(date(day))||iso(date(day))!==day)return;
   const y=window.scrollY||0;
   selected=day;render();window.scrollTo(0,y);
+}
+// El resumen se deriva del calendario y los registros existentes, incluso de meses anteriores.
+function monthlyReportData(d){
+  const days=elapsedMonthDates(d),rows=days.map(day=>({day,r:rec(day),goals:dailyGoalStatus(day)}));
+  const habitStats=st.habits.map(h=>({id:h.id,name:h.name,...habitMonthStats(h,d)}));
+  const done=habitStats.reduce((n,h)=>n+h.done,0),due=habitStats.reduce((n,h)=>n+h.due,0);
+  const sum=field=>rows.reduce((n,x)=>n+(Number(x.r[field])||0),0);
+  const positive=field=>rows.filter(x=>Number(x.r[field])>0).length;
+  const goalsMet=id=>rows.filter(x=>x.goals.some(g=>g.id===id&&g.met)).length;
+  const sleepDays=rows.filter(x=>st.records[x.day]?.sleepLogged||Number(x.r.sleep)>0).length;
+  const ratings=(field,options)=>options.map(label=>({label,count:rows.filter(x=>x.r[field]===label).length}));
+  return {days,habitStats,done,due,water:sum('water'),waterDays:positive('water'),waterMet:goalsMet('water'),
+    sleep:sum('sleep'),sleepDays,sleepMet:goalsMet('sleep'),pages:sum('pages'),readingDays:positive('pages'),pagesMet:goalsMet('pages'),
+    km:sum('moveKm'),kmDays:positive('moveKm'),legacyMinutes:sum('move'),legacyDays:positive('move'),
+    mood:ratings('mood',moodOptions),energy:ratings('energy',energyOptions)};
+}
+// Gráficos diarios: se calculan desde los registros existentes sin escribir datos nuevos.
+const ratingColors=['#e27a8a','#e8ac78','#a3a0bf','#75c4bc','#74c993'];
+function reportTimeline(d,id){
+  const rating=id==='mood'||id==='energy',options=id==='mood'?moodOptions:energyOptions;
+  return monthDates(d).map(day=>{
+    const future=day>today(),r=rec(day);
+    let value=null,label='Sin registro';
+    if(future)return {day,value,label:'Fecha futura',future};
+    if(id==='habits'){
+      const due=st.habits.filter(h=>habitDue(h,day)||h.done?.includes(day));
+      const done=due.filter(h=>h.done?.includes(day)).length;
+      if(due.length){value=100*done/due.length;label=done+' de '+due.length+' hábitos · '+Math.round(value)+'%'}
+      else label='Sin hábitos programados';
+    }else if(rating){
+      const index=options.indexOf(r[id]);if(index>=0){value=index;label=options[index]}
+    }else{
+      const field=id==='movement'?'moveKm':id,n=Number(r[field])||0;
+      const logged=n>0||(id==='sleep'&&st.records[day]?.sleepLogged)||(id==='pages'&&!!r.readingTitle);
+      if(logged){
+        value=n;
+        label=numberES(n)+' '+({water:'L',sleep:'h',pages:'pág.',movement:'km'}[id]);
+        if(id==='pages'&&r.readingTitle)label+=' · '+r.readingTitle;
+      }else if(id==='movement'&&Number(r.move)>0)label=numberES(r.move)+' min · registro antiguo sin distancia';
+      else if(id==='water')label='Sin consumo registrado';
+      else if(id==='movement')label='Sin distancia registrada';
+      else if(id==='pages')label='Sin lectura registrada';
+    }
+    return {day,value,label,future:false};
+  });
+}
+function chartCeiling(n){
+  if(!Number.isFinite(n)||n<=0)return 1;
+  const magnitude=10**Math.floor(Math.log10(n));
+  return ([1,2,2.5,5,10].find(x=>x*magnitude>=n)||10)*magnitude;
+}
+function reportPlot(d,id,title,color,target=null){
+  const series=reportTimeline(d,id),length=series.length,categorical=id==='mood'||id==='energy';
+  const options=id==='mood'?moodOptions:energyOptions;
+  const recorded=series.filter(x=>x.value!==null),max=id==='habits'?100:categorical?4:chartCeiling(Math.max(1,target||0,...recorded.map(x=>x.value)));
+  const position=v=>categorical?6+(v/4)*88:clamp(v/max*100,0,100);
+  const ticks=categorical?options.map((label,i)=>({label,pos:position(i)})):[0,.25,.5,.75,1].map(f=>({label:numberES(max*f)+(id==='habits'?'%':''),pos:100*f}));
+  const chosen=series.find(x=>x.day===reportDay)||series[0];
+  const goal=target!==null&&target>0&&!categorical?'<span class="trend-goal-line" style="bottom:'+position(target)+'%" aria-hidden="true"></span>':'';
+  // Las líneas de ánimo y energía se interrumpen cuando no existe registro.
+  const segments=categorical?series.map((x,i)=>{
+    const next=series[i+1];if(x.value===null||!next||next.value===null)return '';
+    const a=100-position(x.value),b=100-position(next.value);
+    return '<span class="trend-link" style="left:'+((i+.5)/length*100)+'%;width:'+(100/length)+'%;--from:'+a+'%;--to:'+b+'%" aria-hidden="true"></span>';
+  }).join(''):'';
+  const points=series.map(x=>{
+    const missing=x.value===null,active=x.day===chosen.day,
+      state=(active?' selected':'')+(x.future?' future':missing?' missing':' recorded'),
+      label=format(x.day,{day:'numeric',month:'short'})+' · '+x.label;
+    const mark=missing?'':categorical?'<i class="trend-dot" style="bottom:'+position(x.value)+'%;--point-color:'+ratingColors[x.value]+'"></i>':
+      '<i class="trend-bar'+(target!==null&&x.value>=target?' achieved':'')+'" style="height:'+position(x.value)+'%"></i>';
+    return '<button type="button" tabindex="-1" class="trend-day'+state+'" data-action="report-chart-day" data-date="'+x.day+'" title="'+esc(label)+'" aria-label="'+esc(title+' · '+label)+'" aria-pressed="'+active+'">'+mark+'</button>';
+  }).join('');
+  const axis=series.map((x,i)=>'<span'+((i===0||(i+1)%5===0||i===length-1)?'':' aria-hidden="true"')+'>'+((i===0||(i+1)%5===0||i===length-1)?i+1:'')+'</span>').join('');
+  return '<div class="trend-chart '+(categorical?'categorical':'numeric')+'" style="--days:'+length+';--plot-color:'+color+'" aria-label="'+esc(title)+' por día"><div class="trend-yaxis" aria-hidden="true">'+ticks.map(t=>'<span style="bottom:'+t.pos+'%">'+esc(t.label)+'</span>').join('')+'</div><div class="trend-area"><div class="trend-gridlines" aria-hidden="true">'+ticks.map(t=>'<span style="bottom:'+t.pos+'%"></span>').join('')+goal+'</div>'+segments+'<div class="trend-points">'+points+'</div></div><div class="trend-axis-spacer"></div><div class="trend-xaxis" aria-hidden="true">'+axis+'</div></div>'+
+    '<div class="trend-detail" aria-live="polite"><span>'+esc(format(chosen.day,{day:'numeric',month:'short'}))+'</span><strong>'+esc(chosen.label)+'</strong></div>';
+}
+function reportGoalLegend(met,total,goal,unit){
+  return '<div class="trend-goal-legend"><span><i aria-hidden="true"></i>Meta diaria: '+numberES(goal)+' '+esc(unit)+'</span><strong>'+met+' de '+total+' días cumplidos</strong></div>';
+}
+function reportMetricChart(d,{id,title,color,value,unit,detail,target=null,met=0,total=0}){
+  return '<article class="card trend-card" style="--report-color:'+color+'"><header class="trend-card-head"><h2><i aria-hidden="true"></i>'+esc(title)+'</h2><div class="trend-stat">'+esc(value)+(unit?'<small>'+esc(unit)+'</small>':'')+'</div><p class="muted">'+esc(detail)+'</p></header>'+reportPlot(d,id,title,color,target)+(target!==null?reportGoalLegend(met,total,target,unit):'')+'</article>';
+}
+function reportRatingChart(d,id,title,color,counts){
+  const total=counts.reduce((n,x)=>n+x.count,0);
+  const distribution='<div class="report-rating-distribution">'+counts.map((x,i)=>'<div class="report-rating-row"><span>'+esc(x.label)+'</span><div class="report-rating-track"><span style="width:'+percent(x.count,total)+'%;background:'+ratingColors[i]+'"></span></div><strong>'+x.count+'</strong></div>').join('')+'</div>';
+  return '<article class="card trend-card rating-trend-card" style="--report-color:'+color+'"><header class="trend-card-head"><h2><i aria-hidden="true"></i>'+esc(title)+'</h2><div class="trend-stat">'+total+'<small>días registrados</small></div><p class="muted">Evolución diaria</p></header>'+reportPlot(d,id,title,color)+distribution+'</article>';
+}
+function setReportMonth(day,chosen=null){
+  if(typeof day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(day)||isNaN(date(day))||iso(date(day))!==day)return false;
+  reportMonth=day.slice(0,7)+'-01';
+  const days=monthDates(reportMonth);
+  reportDay=chosen&&days.includes(chosen)?chosen:days.includes(today())?today():days[0]>today()?days[0]:days.at(-1);
+  return true;
+}
+function setReportDay(day){
+  if(!monthDates(reportMonth).includes(day))return;
+  reportDay=day;const y=window.scrollY||0;render();window.scrollTo(0,y);
+}
+function reportView(){
+  const d=reportMonth,m=monthlyReportData(d),n=m.days.length,settings=st.settings;
+  const dates=monthDates(d),current=d.slice(0,7)===today().slice(0,7);
+  const period=!n?'Mes futuro':current?'Hasta hoy · '+n+' de '+dates.length+' días':'Mes completo · '+n+' días';
+  const habitList=m.habitStats.length?'<div class="report-habits-list">'+m.habitStats.map(h=>'<div class="report-habit-line"><span>'+esc(h.name)+'</span><div class="report-progress-track" aria-hidden="true"><span style="width:'+(h.rate??0)+'%"></span></div><strong>'+h.done+'/'+h.due+'</strong><span class="report-habit-percent">'+(h.rate===null?'—':h.rate+'%')+'</span></div>').join('')+'</div>':'<p class="report-no-data">Todavía no tienes hábitos creados.</p>';
+  const monthControl='<div class="report-month-nav">'+btn('‹','report-prev','icon-btn','aria-label="Mes anterior"')+'<strong>'+esc(format(d,{month:'long',year:'numeric'}))+'</strong>'+btn('›','report-next','icon-btn','aria-label="Mes siguiente"')+btn('Este mes','report-now','ghost')+'</div>';
+  return '<div class="report-dashboard" id="monthly-summary"><section class="card report-toolbar"><div><p class="report-period muted">'+esc(period)+'</p>'+monthControl+'</div><div class="report-day-control"><label for="report-day-picker">Consultar día</label><input id="report-day-picker" type="date" min="'+dates[0]+'" max="'+dates.at(-1)+'" value="'+reportDay+'"></div></section>'+
+    '<section class="card report-habit-chart" style="--report-color:var(--accent)"><div class="trend-card-head"><h2><i aria-hidden="true"></i>Hábitos</h2><div class="trend-stat">'+(m.due?percent(m.done,m.due)+'%':'—')+'<small>cumplimiento mensual</small></div><p class="muted">'+m.done+' de '+m.due+' cumplimientos programados</p></div><div class="report-habit-chart-layout"><div>'+reportPlot(d,'habits','Hábitos','var(--accent)')+'</div><div class="report-habit-breakdown"><h3>Cumplimiento por hábito</h3>'+habitList+'</div></div></section>'+
+    '<div class="report-charts-grid">'+
+    reportMetricChart(d,{id:'water',title:'Agua',color:'#50a9f5',value:numberES(m.water),unit:'L',detail:'Total del mes · '+m.waterDays+' días con consumo',target:settings.waterGoal,met:m.waterMet,total:n})+
+    reportMetricChart(d,{id:'sleep',title:'Sueño',color:'#b59bff',value:m.sleepDays?numberES(m.sleep/m.sleepDays):'—',unit:'h',detail:m.sleepDays?'Promedio de '+m.sleepDays+' días registrados':'Sin registros de sueño',target:settings.sleepGoal,met:m.sleepMet,total:n})+
+    reportMetricChart(d,{id:'pages',title:'Lectura',color:'#54ca91',value:numberES(m.pages),unit:'pág.',detail:'Total del mes · '+m.readingDays+' días de lectura',target:settings.pagesGoal,met:m.pagesMet,total:n})+
+    reportMetricChart(d,{id:'movement',title:'Movimiento',color:'#f3ad58',value:numberES(m.km),unit:'km',detail:'Total del mes · '+m.kmDays+' días con distancia'+(m.legacyDays?' · '+numberES(m.legacyMinutes)+' min de registros antiguos':'')})+
+    reportRatingChart(d,'mood','Estado de ánimo','#f091b7',m.mood)+reportRatingChart(d,'energy','Energía','#ebc36f',m.energy)+'</div>'+
+    '<p class="report-footnote muted">Pincha una fecha en cualquier gráfico o elige un día arriba para ver el registro exacto. Los espacios vacíos indican días sin datos, sin hábitos programados o futuros. El resumen usa las metas y los horarios de hábitos actuales; no se cuentan los días futuros. El movimiento no tiene meta y los registros antiguos en minutos no se convierten a kilómetros.</p></div>';
 }
 function todayView(){const tasks=agendaTasks(selected),done=tasks.filter(t=>t.done).length,pr=tasks.filter(t=>t.priority),r=rec(),s=st.settings;let greeting=selected===today()?(new Date().getHours()<12?'Buenos días':new Date().getHours()<19?'Buenas tardes':'Buenas noches'):'Tu agenda';
 return '<div class="grid"><section class="card hero span8"><div><div class="eyebrow">'+esc(format(selected,{weekday:'long',year:'numeric'}))+'</div><div class="date-number">'+date(selected).getDate()+' <span>'+esc(format(selected,{month:'long'}))+'</span></div><p>'+greeting+(s.name?', '+esc(s.name):'')+'.</p><p>'+done+' de '+tasks.length+' tareas completadas</p></div>'+ring(percent(done,tasks.length),percent(done,tasks.length)+'%','del plan')+'</section>'+
@@ -448,8 +599,8 @@ function settingsView(){const s=st.settings;return '<div class="grid">'+card('Pe
 categorySettings()+card('Objetivos diarios','◎','<form data-form="targets" class="stack">'+[['waterGoal','Agua (litros)',.25,100],['sleepGoal','Horas de sueño',1,24],['pagesGoal','Páginas de lectura',1,10000]].map(([k,l,min,max])=>'<div class="settings-row"><label>'+l+'</label><input type="number" name="'+k+'" min="'+min+'" max="'+max+'" step="'+(k==='waterGoal'?.25:k==='sleepGoal'?.25:1)+'" value="'+s[k]+'" required></div>').join('')+'<button class="btn">Guardar metas diarias</button></form>','span6')+
 card('Sincronización','☁','<p class="muted auth-status">'+(session?'Sesión: '+esc(session.user?.email||'Cuenta conectada'):'Modo local. Configura tu proyecto Supabase para sincronizar la misma cuenta en ambos equipos.')+'</p><p class="muted" style="margin:8px 0">Estado: <span data-cloud-status>'+esc(cloudStatus)+'</span></p>'+(session?'<div class="row wrap">'+btn('Sincronizar','sync-now','btn')+btn('Cerrar sesión','logout')+'</div>':'<form data-form="cloud-config" class="stack"><label class="muted">URL del proyecto<input class="full" type="url" name="url" value="'+esc(config.url||'')+'" placeholder="https://…supabase.co" required></label><label class="muted">Clave pública (publishable o anon)<input class="full" name="apiKey" value="'+esc(config.apiKey||'')+'" required placeholder="sb_publishable_…"></label><button class="btn">Guardar conexión</button></form><form data-form="auth" class="stack" style="margin-top:16px"><input name="email" type="email" placeholder="Correo" required><input name="password" type="password" minlength="6" placeholder="Contraseña" required><div class="row wrap"><button class="btn" name="mode" value="signin">Iniciar sesión</button><button class="ghost" name="mode" value="signup">Crear cuenta</button></div></form>')+'<p class="muted" style="margin-top:12px">No uses claves secretas ni service_role. Consulta el archivo README para instalar la base de datos.</p>','span6')+
 card('Datos y respaldo','▤','<div class="stack">'+btn('Exportar respaldo JSON','export','ghost')+'<label class="ghost" style="cursor:pointer">Importar respaldo<input type="file" accept="application/json,.json" id="import-file" hidden></label>'+btn('Cargar datos de ejemplo','demo','ghost')+btn('Borrar datos de este perfil','reset-data','ghost danger')+'<p class="muted">Los datos se almacenan localmente en CopiPlanner. Exporta un respaldo antes de borrar datos o cambiar de equipo. No se envía audio desde esta aplicación; el dictado depende del motor de voz disponible.</p></div>','span6')+'</div>'}
-const titles={today:['Hoy','Organiza tus tareas y cuida tus rutinas.'],week:['Calendario','Organiza tus tareas por semana o por mes.'],goals:['Metas','Convierte tus objetivos en pasos concretos.'],notes:['Notas','Un lugar para guardar tus ideas.'],life:['Mi vida','Revisa tu equilibrio personal y tu progreso.'],settings:['Ajustes','Personaliza CopiPlanner y conecta tus dispositivos.']};
-function render(){applyTheme();const [title,subtitle]=titles[view];app.innerHTML='<div class="shell"><header class="app-header"><div class="app-header-inner"><button class="logo brand-home" data-action="nav" data-id="today" aria-label="CopiPlanner, ir a Hoy"><span class="logo-mark"><img class="copito-mark" src="logo-copito.png?v=0.7.2" alt="" width="42" height="42" decoding="async" draggable="false"></span><span>CopiPlanner</span><small class="version-label" title="Versión activa">V'+APP_VERSION+'</small></button><nav class="nav top-nav" aria-label="Navegación principal">'+nav.map(([id,ic,label])=>'<button data-action="nav" data-id="'+id+'" class="'+(view===id?'active':'')+'" '+(view===id?'aria-current="page"':'')+'><span class="symbol" aria-hidden="true">'+ic+'</span><span>'+label+'</span></button>').join('')+'</nav><div class="header-status status"><span class="dot"></span><span data-cloud-status>'+esc(cloudStatus)+'</span></div></div></header><main class="main '+(selectedActivities().length&&['week','today'].includes(view)?'selection-active':'')+'"><header class="topbar"><div><h1>'+title+'</h1><p class="muted">'+subtitle+'</p></div><div class="top-actions">'+(view==='today'?'<div class="date-navigation">'+btn('‹','day-prev','icon-btn','aria-label="Día anterior"')+'<input type="date" id="day-picker" value="'+selected+'" aria-label="Fecha">'+btn('›','day-next','icon-btn','aria-label="Día siguiente"')+'</div>':'')+btn('+ Tarea','task-add','btn')+'</div></header>'+(conflict?'<div class="banner"><strong>Hay cambios distintos en el PC y el celular.</strong><p>Elige qué versión conservar. Puedes exportar tu versión local antes de decidir.</p><div class="row wrap">'+btn('Usar la nube','conflict-remote')+btn('Conservar este dispositivo','conflict-local','btn')+btn('Exportar local','export')+'</div></div>':'')+({today:todayView,week:weekView,goals:goalsView,notes:notesView,life:lifeView,settings:settingsView}[view]())+'</main><div id="activity-selection-root">'+(['week','today'].includes(view)?activitySelectionDock():'')+'</div></div>';const navBar=$('.top-nav'),activeNav=$('.top-nav button.active');if(navBar&&activeNav&&navBar.scrollWidth>navBar.clientWidth){const offset=activeNav.getBoundingClientRect().left-navBar.getBoundingClientRect().left;navBar.scrollLeft=Math.max(0,offset-(navBar.clientWidth-activeNav.offsetWidth)/2)}}
+const titles={today:['Hoy','Organiza tus tareas y cuida tus rutinas.'],week:['Calendario','Organiza tus tareas por semana o por mes.'],report:['Resumen mensual','Mira tu progreso durante el mes.'],goals:['Metas','Convierte tus objetivos en pasos concretos.'],notes:['Notas','Un lugar para guardar tus ideas.'],life:['Mi vida','Revisa tu equilibrio personal y tu progreso.'],settings:['Ajustes','Personaliza CopiPlanner y conecta tus dispositivos.']};
+function render(){applyTheme();const [title,subtitle]=titles[view];app.innerHTML='<div class="shell"><header class="app-header"><div class="app-header-inner"><button class="logo brand-home" data-action="nav" data-id="today" aria-label="CopiPlanner, ir a Hoy"><span class="logo-mark"><img class="copito-mark" src="logo-copito.png?v=0.7.4" alt="" width="42" height="42" decoding="async" draggable="false"></span><span>CopiPlanner</span><small class="version-label" title="Versión activa">V'+APP_VERSION+'</small></button><nav class="nav top-nav" aria-label="Navegación principal">'+nav.map(([id,ic,label])=>'<button data-action="nav" data-id="'+id+'" class="'+(view===id?'active':'')+'" '+(view===id?'aria-current="page"':'')+'><span class="symbol" aria-hidden="true">'+ic+'</span>'+(id==='report'?'<span class="report-nav-full">Resumen mensual</span><span class="report-nav-short">Resumen</span>':'<span>'+label+'</span>')+'</button>').join('')+'</nav><div class="header-status status"><span class="dot"></span><span data-cloud-status>'+esc(cloudStatus)+'</span></div></div></header><main class="main '+(selectedActivities().length&&['week','today'].includes(view)?'selection-active':'')+'"><header class="topbar"><div><h1>'+title+'</h1><p class="muted">'+subtitle+'</p></div><div class="top-actions">'+(view==='today'?'<div class="date-navigation">'+btn('‹','day-prev','icon-btn','aria-label="Día anterior"')+'<input type="date" id="day-picker" value="'+selected+'" aria-label="Fecha">'+btn('›','day-next','icon-btn','aria-label="Día siguiente"')+'</div>':'')+(view==='report'?'':btn('+ Tarea','task-add','btn'))+'</div></header>'+(conflict?'<div class="banner"><strong>Hay cambios distintos en el PC y el celular.</strong><p>Elige qué versión conservar. Puedes exportar tu versión local antes de decidir.</p><div class="row wrap">'+btn('Usar la nube','conflict-remote')+btn('Conservar este dispositivo','conflict-local','btn')+btn('Exportar local','export')+'</div></div>':'')+({today:todayView,week:weekView,report:reportView,goals:goalsView,notes:notesView,life:lifeView,settings:settingsView}[view]())+'</main><div id="activity-selection-root">'+(['week','today'].includes(view)?activitySelectionDock():'')+'</div></div>';const navBar=$('.top-nav'),activeNav=$('.top-nav button.active');if(navBar&&activeNav&&navBar.scrollWidth>navBar.clientWidth){const offset=activeNav.getBoundingClientRect().left-navBar.getBoundingClientRect().left;navBar.scrollLeft=Math.max(0,offset-(navBar.clientWidth-activeNav.offsetWidth)/2)}}
 function showModal(title,body,onSubmit,onDelete){modal.innerHTML='<div class="modal-head"><h2>'+esc(title)+'</h2><button type="button" class="icon-btn" aria-label="Cerrar" data-close>×</button></div><form class="modal-form">'+body+'<div class="row wrap">'+(onDelete?'<button class="ghost danger" type="button" data-delete>Eliminar</button>':'')+'<button class="ghost" type="button" data-close>Cancelar</button><button type="submit" class="btn">Guardar</button></div></form>';modal.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>modal.close());modal.querySelector('[data-delete]')?.addEventListener('click',()=>{if(confirm('¿Eliminar este elemento?')){onDelete();modal.close()}});modal.querySelector('form').onsubmit=e=>{e.preventDefault();if(onSubmit(Object.fromEntries(new FormData(e.target)),e.target)!==false)modal.close()};modal.showModal()}
 function taskModal(id,d=selected){
   const t=st.tasks.find(t=>t.id===id),category=t?taskCategory(t).id:'auto';
@@ -646,9 +797,15 @@ case 'nav':if(!['week','today'].includes(id))clearActivitySelection();if(id==='w
 case 'day-prev':selected=shift(selected,-1);render();break;
 case 'day-next':selected=shift(selected,1);render();break;
 case 'day-from-year':selected=d;view='today';render();window.scrollTo(0,0);break;
-case 'month-prev':selected=monthShift(selected,-1);render();break;
-case 'month-next':selected=monthShift(selected,1);render();break;
-case 'month-now':selected=today();render();break;
+case 'month-prev':navigateTrackerMonth(monthShift(selected,-1),el);break;
+case 'month-next':navigateTrackerMonth(monthShift(selected,1),el);break;
+case 'month-now':navigateTrackerMonth(today(),el);break;
+case 'habit-view':if(['calendars','matrix'].includes(id)){habitViewMode=id;const y=window.scrollY;render();window.scrollTo(0,y)}break;
+case 'monthly-summary-jump':setReportMonth(selected,selected);clearActivitySelection();view='report';render();window.scrollTo(0,0);break;
+case 'report-prev':setReportMonth(monthShift(reportMonth,-1));render();break;
+case 'report-next':setReportMonth(monthShift(reportMonth,1));render();break;
+case 'report-now':setReportMonth(today());render();break;
+case 'report-chart-day':if(view==='report')setReportDay(d);break;
 case 'goal-calendar-date':if(d)goToGoalCalendarDate(d);break;
 case 'goal-calendar-prev':goToGoalCalendarDate(monthShift(selected,-1));break;
 case 'goal-calendar-next':goToGoalCalendarDate(monthShift(selected,1));break;
@@ -712,7 +869,7 @@ app.addEventListener('input',e=>{if(e.target.matches('[data-wheel]')){
   const preview=$('#radar-preview');if(preview)preview.innerHTML=radar(values);
   const average=$('[data-wheel-average]');if(average)average.textContent=numberES(Math.round(wheelAverage(values)*10)/10);
 }});
-app.addEventListener('change',async e=>{const el=e.target,a=el.dataset.action,id=el.dataset.id;if(el.id==='day-picker'&&el.value){selected=el.value;render();return}
+app.addEventListener('change',async e=>{const el=e.target,a=el.dataset.action,id=el.dataset.id;if(el.id==='report-day-picker'&&el.value){setReportDay(el.value);return}if(el.id==='day-picker'&&el.value){selected=el.value;render();return}
 if(a==='task-toggle')change(s=>{let t=s.tasks.find(t=>t.id===id);if(t)t.done=el.checked});
 if(a==='habit-toggle')change(s=>{let h=s.habits.find(h=>h.id===id);h.done=el.checked?[...new Set([...h.done,selected])]:h.done.filter(d=>d!==selected)});
 if(a==='step-toggle')change(s=>{let step=s.goals.find(g=>g.id===id)?.steps.find(z=>z.id===el.dataset.step);if(step)step.done=el.checked});
