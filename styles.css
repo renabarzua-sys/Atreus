@@ -1259,11 +1259,11 @@ dialog.is-closing{pointer-events:none}
    --study-px es la unidad del mundo proyectada en el tamaño real del layout.
    No escalar las capas de texto ni aplicar filtros sobre títulos. */
 @font-face{
-  font-family:"Copi Study Display";src:url("study-oswald.ttf?v=0.10.1") format("truetype");
+  font-family:"Copi Study Display";src:url("study-oswald.ttf?v=0.10.11") format("truetype");
   font-style:normal;font-weight:700;font-display:swap;
 }
 @font-face{
-  font-family:"Copi Study Branch";src:url("study-barlow.ttf?v=0.10.1") format("truetype");
+  font-family:"Copi Study Branch";src:url("study-barlow.ttf?v=0.10.11") format("truetype");
   font-style:normal;font-weight:700;font-display:swap;
 }
 .study-board{
@@ -1709,7 +1709,7 @@ dialog.is-closing{pointer-events:none}
     radial-gradient(ellipse at 100% 90%,color-mix(in srgb,var(--accent2) 15%,transparent),transparent 70%),linear-gradient(125deg,var(--panel),var(--bg));
 }
 
-/* V0.10.1 · iluminación ambiental configurable, día/noche y reloj Pomodoro. */
+/* V0.10.11 · iluminación ambiental configurable, día/noche y reloj Pomodoro. */
 :root[data-light-style][data-palette="dark"][data-reel-palette] body,
 :root[data-light-style][data-palette="light"][data-reel-palette] body{
   background:var(--bg);
@@ -1850,7 +1850,7 @@ dialog.is-closing{pointer-events:none}
 
 :root[data-light-style] :is(.btn,.water-plus,.pomo-mini-play){color:var(--on-accent)}
 
-/* V0.10.1 — Estanque inmersivo del Pomodoro. El reloj no depende de animaciones. */
+/* V0.10.11 — Estanque inmersivo del Pomodoro. El reloj no depende de animaciones. */
 .main.pomo-view{max-width:none;width:100%;padding:0;margin:0}
 .main.pomo-view>.topbar{display:none}
 .main.pomo-view>.banner{margin:12px}
@@ -1867,7 +1867,7 @@ dialog.is-closing{pointer-events:none}
 .pomo-pond-background,.pomo-pond-canvas,.pomo-pond-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pomo-pond-background{
  background-color:#082b2c;
- background-image:url("pomo-pond.png?v=0.10.1"),radial-gradient(ellipse at 20% 80%,#174e4a,#062425 70%);
+ background-image:url("pomo-pond.png?v=0.10.11"),radial-gradient(ellipse at 20% 80%,#174e4a,#062425 70%);
  background-position:center;background-size:cover;
  z-index:-3;
 }
@@ -2007,7 +2007,7 @@ dialog.is-closing{pointer-events:none}
  .pomo-scene-toolbar{padding:7px 20px}
 }
 
-/* V0.10.1 · pantalla completa del planner y aviso visual persistente. */
+/* V0.10.11 · pantalla completa del planner y aviso visual persistente. */
 .app-fullscreen-toggle{
  display:grid;place-items:center;flex:none;width:37px;height:37px;min-width:37px;padding:0;
  border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--text);
@@ -2089,11 +2089,11 @@ dialog.is-closing{pointer-events:none}
 @media(max-height:480px){.pomo-alarm-content{gap:9px;padding:14px}.pomo-alarm-mark{width:65px;height:65px;font-size:40px;margin:0}.pomo-alarm-content h1{font-size:clamp(30px,6vw,50px)}.pomo-alarm-actions{margin-top:8px}.pomo-alarm-off{min-height:46px;padding:9px 20px}}
 @media(prefers-reduced-motion:reduce){#pomo-alarm-dialog *{animation:none!important}}
 
-/* V0.10.1 — Paisajes de concentración y tarjeta de fecha. */
-.pomo-scene[data-scene="aurora"],#today-hero[data-scene="aurora"]{--scene-image:url("pomo-aurora.png?v=0.10.1");--scene-base:#092b36;--scene-highlight:#d3f6eb}
-.pomo-scene[data-scene="forest"],#today-hero[data-scene="forest"]{--scene-image:url("pomo-forest.png?v=0.10.1");--scene-base:#192e29;--scene-highlight:#e0f1d1}
-.pomo-scene[data-scene="cosmos"],#today-hero[data-scene="cosmos"]{--scene-image:url("pomo-cosmos.png?v=0.10.1");--scene-base:#121b3e;--scene-highlight:#dce2ff}
-.pomo-scene[data-scene="pond"],#today-hero[data-scene="pond"]{--scene-image:url("pomo-pond.png?v=0.10.1");--scene-base:#082b2c;--scene-highlight:#d3f7ee}
+/* V0.10.11 — Paisajes de concentración y tarjeta de fecha. */
+.pomo-scene[data-scene="aurora"],#today-hero[data-scene="aurora"]{--scene-image:url("pomo-aurora.png?v=0.10.11");--scene-base:#092b36;--scene-highlight:#d3f6eb}
+.pomo-scene[data-scene="forest"],#today-hero[data-scene="forest"]{--scene-image:url("pomo-forest.png?v=0.10.11");--scene-base:#192e29;--scene-highlight:#e0f1d1}
+.pomo-scene[data-scene="cosmos"],#today-hero[data-scene="cosmos"]{--scene-image:url("pomo-cosmos.png?v=0.10.11");--scene-base:#121b3e;--scene-highlight:#dce2ff}
+.pomo-scene[data-scene="pond"],#today-hero[data-scene="pond"]{--scene-image:url("pomo-pond.png?v=0.10.11");--scene-base:#082b2c;--scene-highlight:#d3f7ee}
 .pomo-scene:not([data-scene="plain"]) .pomo-pond-background,.date-scene-image{background:var(--scene-base,#142529) var(--scene-image,none) center/cover no-repeat}
 .pomo-scene[data-scene="plain"] .pomo-pond-background{background:radial-gradient(ellipse at 12% 5%,color-mix(in srgb,var(--light-primary) 29%,#0c151a),transparent 60%),radial-gradient(ellipse at 90% 95%,color-mix(in srgb,var(--light-secondary) 30%,#0c151a),transparent 61%),#101b20}
 .pomo-scene[data-scene="cosmos"] .pomo-pond-shade{background:radial-gradient(ellipse at 50% 49%,#070e27b8,#070e2750 40%,transparent 75%),linear-gradient(#070d2466,transparent 20%,transparent 78%,#070d2466)}
@@ -2135,7 +2135,7 @@ dialog.is-closing{pointer-events:none}
 }
 @media(max-width:360px){.pomo-scene-brand{font-size:0}.pomo-scene-brand span{font-size:21px}.pomo-scene-picker select{max-width:119px}#today-hero .date-number{font-size:27px}.date-scene-picker select{width:100px}}
 
-/* V0.10.1: escena fotográfica y desplazamiento lateral de las secciones. */
+/* V0.10.11: escena fotográfica y desplazamiento lateral de las secciones. */
 :root[data-motion="full"] .pomo-scene[data-animate="true"]:is([data-scene="forest"],[data-scene="aurora"],[data-scene="cosmos"]) .pomo-pond-background,
 :root[data-motion="full"] #today-hero[data-animate="true"]:is([data-scene="forest"],[data-scene="aurora"],[data-scene="cosmos"]) .date-scene-image{
  animation:scene-breathing 44s ease-in-out infinite alternate;
@@ -2199,7 +2199,7 @@ dialog.is-closing{pointer-events:none}
 :root[data-app-fullscreen="true"] .app-header{position:sticky;top:0}
 :root:fullscreen{background:var(--bg);width:100%;height:100%}
 
-/* V0.10.1 — Deslizamiento por capas. Las alturas son inmediatas y las
+/* V0.10.11 — Deslizamiento por capas. Las alturas son inmediatas y las
    transformaciones FLIP compensan el cambio visual antes del primer cuadro. */
 .desktop-header-setting{margin-top:20px;padding-top:5px;border-top:1px solid var(--line)}
 .desktop-header-setting .settings-row{border-bottom:0;padding-bottom:7px}
@@ -2310,7 +2310,7 @@ dialog.is-closing{pointer-events:none}
  #today-hero .date-scene-picker select{width:91px}
 }
 
-/* V0.10.1 — ChatGPT conectado a la cuenta personal, dentro de Estudio. */
+/* V0.10.11 — ChatGPT conectado a la cuenta personal, dentro de Estudio. */
 .study-mode-switch{display:inline-flex;align-items:center;gap:5px;padding:5px;margin:0 0 18px;border:1px solid var(--line);border-radius:24px;background:var(--panel)}
 .study-mode-button{border:0;background:transparent;border-radius:18px;padding:10px 19px;color:var(--muted);font-size:14px;font-weight:650;cursor:pointer}
 .study-mode-button.active{background:var(--accent);color:var(--on-accent,#111);box-shadow:0 4px 18px color-mix(in srgb,var(--accent) 27%,transparent)}
@@ -2371,7 +2371,7 @@ dialog.is-closing{pointer-events:none}
  .chatgpt-message-text{font-size:14px}
 }
 
-/* V0.10.1: study chat, compact account drawer and local conversation library */
+/* V0.10.11: study chat, compact account drawer and local conversation library */
 .chatgpt-study-workspace{gap:10px}
 .chatgpt-study-workspace .chatgpt-toolbar{padding-bottom:6px}
 .chatgpt-account-drawer{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1),opacity .32s ease;min-width:0}
@@ -2443,3 +2443,405 @@ dialog.is-closing{pointer-events:none}
  .chatgpt-study-main .chatgpt-conversation{padding:8px 0}
 }
 @media(prefers-reduced-motion:reduce){.chatgpt-account-drawer{transition:none}}
+
+/* V0.10.11 — Superficie viva del estanque; mantiene las capas, controles y contraste del reloj. */
+.pond-gpu-surface{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:-2}
+.pomo-scene[data-scene="pond"] .pomo-pond-shade{background:radial-gradient(ellipse at 50% 49%,#061e209e 0%,#04181b55 22%,#04181b08 48%,transparent 66%),linear-gradient(180deg,#05181952,transparent 18%,transparent 86%,#04191a3b)}
+
+/* V0.10.11 — Jardín acuático vivo. Las plantas se sitúan sobre el agua y bajo la interfaz. */
+.pond-plant-layer{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-2;pointer-events:none}
+.pomo-scene[data-scene="pond"] .pomo-pond-shade{
+ background:radial-gradient(ellipse at 50% 49%,#061e208f 0%,#04191c40 23%,#04181b08 48%,transparent 67%),linear-gradient(180deg,#05181947,transparent 19%,transparent 88%,#04191a2c)
+}
+.pomo-alarm-lotus{
+ width:clamp(112px,22vh,190px);aspect-ratio:1;position:relative;display:grid;place-items:center;margin:0 0 6px;isolation:isolate
+}
+.pomo-alarm-lotus::before{
+ content:"";position:absolute;inset:-44%;z-index:-1;border-radius:50%;
+ background:radial-gradient(ellipse,#ffda9d8c 0%,#ffb4a844 24%,#ffc88916 47%,transparent 72%)
+}
+.pomo-alarm-lotus-image{
+ width:100%;height:100%;
+ background-image:url("pomo-lotus-sprites.png?v=0.10.11");
+ background-size:300% 200%;background-position:0% 100%;
+ background-repeat:no-repeat;filter:drop-shadow(0 0 12px #ffe7b29e) drop-shadow(0 0 28px #ffc2996b)
+}
+.pomo-alarm-lotus-image[data-lotus="1"]{background-position:50% 100%}
+.pomo-alarm-lotus-image[data-lotus="2"]{background-position:100% 100%}
+.pomo-lotus-earned{margin:0;color:#ffe8bf;font-size:clamp(13px,2vw,17px);font-weight:600;text-shadow:0 0 14px #ffc5844a}
+:root[data-motion="full"] .pomo-alarm-lotus-image{animation:lotus-awaken 1.7s cubic-bezier(.2,.78,.2,1) both}
+:root[data-motion="full"] .pomo-alarm-lotus::before{animation:lotus-light-breathe 4.4s ease-in-out infinite}
+@keyframes lotus-awaken{
+ 0%{transform:scale(.75) rotate(-9deg);opacity:0;filter:drop-shadow(0 0 0 #ffd5a700)}
+ 45%{opacity:1;transform:scale(1.055) rotate(2deg);filter:drop-shadow(0 0 20px #ffe5b1) drop-shadow(0 0 35px #ffc299a0)}
+ 100%{transform:scale(1) rotate(0);opacity:1}
+}
+@keyframes lotus-light-breathe{0%,100%{transform:scale(.95);opacity:.78}50%{transform:scale(1.09);opacity:1}}
+@media(max-width:600px){
+ .pomo-scene[data-scene="pond"] .pomo-scene-center{padding-top:38px;padding-bottom:50px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .pomo-scene[data-scene="pond"] .pomo-scene-center{padding:3px 10px 12px}
+ .pomo-alarm-lotus{width:85px;margin:0}
+ .pomo-alarm-content{gap:8px}
+}
+
+/* V0.10.11 — paisaje que sigue la hora de Chile continental.
+   Las cuatro fotografías están en un solo atlas; las transiciones solo animan
+   opacidad y transformación, sin recalcular el diseño de la portada. */
+.hero-time-cycle{display:none;position:absolute;inset:0;overflow:hidden}
+#today-hero[data-scene="auto"]{--scene-base:#203f4e;--scene-highlight:#e5f7ef}
+#today-hero[data-scene="auto"][data-period="morning"]{--scene-base:#647d87;--scene-highlight:#ffe8c9}
+#today-hero[data-scene="auto"][data-period="day"]{--scene-base:#346376;--scene-highlight:#ddf7fc}
+#today-hero[data-scene="auto"][data-period="evening"]{--scene-base:#795137;--scene-highlight:#ffdfae}
+#today-hero[data-scene="auto"][data-period="night"]{--scene-base:#141e3d;--scene-highlight:#d9e8ff}
+#today-hero[data-scene="auto"] .hero-time-cycle{display:block}
+#today-hero[data-scene="auto"] #today-hero-canvas{visibility:hidden}
+.hero-time-tile{position:absolute;inset:0;opacity:0;background-image:url("hoy-ciclo-lago.png?v=0.10.11");background-repeat:no-repeat;background-size:var(--time-atlas-size,200% 200%);transition:opacity 1.15s ease-in-out}
+.hero-time-morning{background-position:var(--time-x0,0%) var(--time-y0,0%)}
+.hero-time-day{background-position:var(--time-x1,100%) var(--time-y0,0%)}
+.hero-time-evening{background-position:var(--time-x0,0%) var(--time-y1,100%)}
+.hero-time-night{background-position:var(--time-x1,100%) var(--time-y1,100%)}
+#today-hero[data-period="morning"] .hero-time-morning,
+#today-hero[data-period="day"] .hero-time-day,
+#today-hero[data-period="evening"] .hero-time-evening,
+#today-hero[data-period="night"] .hero-time-night{opacity:1}
+#today-hero[data-scene="auto"] .date-scene-shade{background:linear-gradient(90deg,#08151ade,#08151aa0 35%,#09191b24 70%,#08151a69),linear-gradient(0deg,#070f208a,transparent 47%)}
+#today-hero[data-scene="auto"][data-period="night"] .date-scene-shade{background:linear-gradient(90deg,#071020c9,#08142791 37%,#08102018 70%,#08151a55),linear-gradient(0deg,#050c1c66,transparent 52%)}
+.hero-period-separator{opacity:.65;margin:0 1px}
+[data-hero-period]{color:var(--scene-highlight,var(--text));font-weight:700;white-space:nowrap}
+.hero-air{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;pointer-events:none;overflow:hidden}
+#today-hero[data-period="morning"] .hero-air-morning,#today-hero[data-period="day"] .hero-air-day,#today-hero[data-period="evening"] .hero-air-evening,#today-hero[data-period="night"] .hero-air-night{opacity:1}
+.hero-air i{display:block;position:absolute;pointer-events:none;will-change:transform,opacity}
+.hero-air-morning i:first-child{left:-29%;width:155%;height:29%;top:47%;background:radial-gradient(ellipse at 27% 50%,#f8e1cd51,transparent 42%),radial-gradient(ellipse at 70% 55%,#f4d9c650,transparent 44%);animation:hero-mist-drift 23s ease-in-out infinite alternate}
+.hero-air-morning i:last-child{inset:22% -22% -7%;background:radial-gradient(ellipse at 58% 33%,#ffe0a927,transparent 44%);animation:hero-light-drift 12s ease-in-out infinite alternate}
+.hero-air-day i:first-child{left:-26%;top:-3%;width:151%;height:36%;background:radial-gradient(ellipse at 32% 40%,#f7ffff35,transparent 28%),radial-gradient(ellipse at 75% 15%,#e4f5ff40,transparent 29%);animation:hero-mist-drift 37s ease-in-out infinite alternate}
+.hero-air-day i:last-child{left:-15%;bottom:-10%;width:130%;height:52%;background:repeating-linear-gradient(5deg,transparent 0 18px,#dbf5ff0b 19px 20px,transparent 23px 37px);mask-image:radial-gradient(ellipse at 65% 50%,#000 12%,transparent 72%);animation:hero-water-sparkle 9s ease-in-out infinite alternate}
+.hero-air-evening i:first-child{inset:-11%;background:radial-gradient(ellipse at 56% 46%,#ffb85946,transparent 43%);animation:hero-light-drift 10s ease-in-out infinite alternate}
+.hero-air-evening i:last-child{left:-5%;width:110%;height:48%;bottom:-8%;background:repeating-linear-gradient(2deg,transparent 0 17px,#ffca791e 18px 20px,transparent 23px 39px);mask-image:radial-gradient(ellipse at 52% 10%,#000,transparent 65%);animation:hero-water-sparkle 7s ease-in-out infinite alternate}
+.hero-air-night i:first-child{inset:0 0 45%;background:radial-gradient(circle at 14% 16%,#dceaffcc .55px,transparent 1.6px),radial-gradient(circle at 32% 34%,#fff9 1px,transparent 2px),radial-gradient(circle at 47% 13%,#c4dbffbd .7px,transparent 2px),radial-gradient(circle at 65% 28%,#e3f0ffc2 .9px,transparent 1.9px),radial-gradient(circle at 83% 12%,#eaf3ffb8 .7px,transparent 2px),radial-gradient(circle at 91% 56%,#dfeaffad .6px,transparent 1.7px);animation:hero-stars 5.5s ease-in-out infinite alternate}
+.hero-air-night i:last-child{left:28%;right:-19%;top:38%;bottom:-13%;background:radial-gradient(ellipse at 73% 60%,#84acff2b,transparent 49%),repeating-linear-gradient(3deg,transparent 0 20px,#b6d1ff12 21px 22px,transparent 25px 40px);mask-image:radial-gradient(ellipse at 70% 56%,#000,transparent 70%);animation:hero-water-sparkle 8s ease-in-out infinite alternate}
+@keyframes hero-mist-drift{from{transform:translate3d(-3%,0,0);opacity:.48}to{transform:translate3d(6%,6%,0);opacity:.86}}
+@keyframes hero-light-drift{from{transform:translate3d(-1%,0,0) scale(.97);opacity:.52}to{transform:translate3d(2%,1%,0) scale(1.08);opacity:.95}}
+@keyframes hero-water-sparkle{from{transform:translate3d(-1%,1%,0);opacity:.42}to{transform:translate3d(2%,-3%,0);opacity:.88}}
+@keyframes hero-stars{from{opacity:.32}to{opacity:.96}}
+/* No se ejecutan las animaciones de paisajes ocultos, ni cuando se reduce el movimiento. */
+.hero-air i{animation-play-state:paused}
+:root[data-motion="full"] #today-hero[data-scene="auto"][data-visible="true"][data-animate="true"][data-period="morning"] .hero-air-morning i,
+:root[data-motion="full"] #today-hero[data-scene="auto"][data-visible="true"][data-animate="true"][data-period="day"] .hero-air-day i,
+:root[data-motion="full"] #today-hero[data-scene="auto"][data-visible="true"][data-animate="true"][data-period="evening"] .hero-air-evening i,
+:root[data-motion="full"] #today-hero[data-scene="auto"][data-visible="true"][data-animate="true"][data-period="night"] .hero-air-night i{animation-play-state:running}
+:root[data-motion="reduced"] .hero-time-tile,:root[data-motion="reduced"] .hero-air{transition:none!important}
+@media(prefers-reduced-motion:reduce){.hero-time-tile,.hero-air{transition:none!important}.hero-air i{animation:none!important}}
+
+/* V0.10.11 — iluminación continua: el motor del agua mezcla la hora solar artística.
+   Estas capas aportan atmósfera y los filtros ligeros del modo sin WebGL. */
+.pond-light-surface{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+[data-scene="pond"]>.pond-light-surface{display:block}
+.pond-light-band,.pond-light-band i{position:absolute;inset:0;pointer-events:none}
+.pond-light-band{opacity:0}
+.pond-light-morning{background:radial-gradient(ellipse at 14% 6%,#ffe6b727,transparent 64%)}
+.pond-light-morning i{inset:-10%;background:radial-gradient(ellipse at 25% 56%,#ffedd046,transparent 44%),radial-gradient(ellipse at 75% 70%,#f6e4cd27,transparent 47%)}
+.pond-light-day{background:radial-gradient(ellipse at 42% 9%,#e2ffff20,transparent 67%)}
+.pond-light-day i{background:linear-gradient(117deg,transparent 25%,#f0fff21a 37%,transparent 49%,#eefff216 62%,transparent 73%)}
+.pond-light-evening{background:radial-gradient(ellipse at 92% 16%,#ffb95b36,transparent 60%)}
+.pond-light-evening i{background:linear-gradient(158deg,transparent 27%,#ffca6e29 42%,transparent 58%,#fbb16412 76%,transparent 86%)}
+.pond-light-night{background:radial-gradient(ellipse at 53% 49%,transparent 22%,#050b292e 100%)}
+.pond-light-night i{background:radial-gradient(ellipse at 66% 6%,#b3cdf61e,transparent 36%)}
+[data-scene="pond"] .pond-plant-layer{
+ filter:brightness(var(--pond-plant-bright,1)) saturate(var(--pond-plant-saturate,1)) sepia(var(--pond-plant-sepia,0));
+}
+[data-scene="pond"][data-pond-engine="2d"] :is(.pomo-pond-background,.date-scene-image){
+ filter:brightness(var(--pond-fallback-bright,1)) sepia(var(--pond-fallback-sepia,0)) saturate(var(--pond-fallback-saturate,1)) hue-rotate(var(--pond-fallback-hue,0deg));
+}
+[data-scene="pond"][data-pond-engine="2d"] :is(#pomo-pond-canvas,#today-hero-canvas){filter:brightness(var(--pond-fish-bright,1))}
+[data-pond-engine="2d"] .pond-light-morning{background:radial-gradient(ellipse at 13% 8%,#ffe0a654,transparent 70%),linear-gradient(115deg,#f8dda325,#cff2e719)}
+[data-pond-engine="2d"] .pond-light-day{background:radial-gradient(ellipse at 39% 12%,#b6f9f34c,transparent 70%),linear-gradient(120deg,#8fdcdb24,#33bcb522)}
+[data-pond-engine="2d"] .pond-light-evening{background:radial-gradient(ellipse at 94% 17%,#ffc35a70,transparent 66%),linear-gradient(105deg,#5d271322,#ff6b221c 70%)}
+[data-pond-engine="2d"] .pond-light-night{background:linear-gradient(120deg,#0309234a,#0f246825 55%,#060c242f)}
+#today-hero[data-scene="pond"] .date-scene-shade{background:linear-gradient(90deg,#071319d9 0%,#0713199a 30%,#07131920 65%,#0713193c 100%),linear-gradient(0deg,#07131942,transparent 55%)}
+:root[data-motion="full"] [data-animate="true"] .pond-light-morning[data-lit="true"] i{animation:pond-mist 22s ease-in-out infinite alternate}
+:root[data-motion="full"] [data-animate="true"] .pond-light-day[data-lit="true"] i{animation:pond-sun 15s ease-in-out infinite alternate}
+:root[data-motion="full"] [data-animate="true"] .pond-light-evening[data-lit="true"] i{animation:pond-sun 20s ease-in-out infinite alternate}
+:root[data-motion="full"] [data-animate="true"] .pond-light-night[data-lit="true"] i{animation:pond-moon 17s ease-in-out infinite alternate}
+@keyframes pond-mist{from{transform:translate3d(-4%,0,0);opacity:.46}to{transform:translate3d(5%,2%,0);opacity:.88}}
+@keyframes pond-sun{from{transform:scale(1.05) translateX(-2%);opacity:.46}to{transform:scale(1.10) translateX(3%);opacity:.92}}
+@keyframes pond-moon{from{opacity:.48;transform:scale(1.02)}to{opacity:.86;transform:scale(1.06)}}
+.pomo-scene:not([data-scene="pond"]) .pond-light-picker{display:none}
+.pomo-scene-tools{flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:600px){.pomo-scene:has(.pond-light-picker) .pomo-scene-toolbar{flex-wrap:wrap}.pomo-scene-tools{max-width:100%}.pond-light-picker select{max-width:137px}}
+@media(prefers-reduced-motion:reduce){.pond-light-band i{animation:none!important}}
+
+/* V0.10.11 — barra lateral plegable. La reserva horizontal de 68 px es
+   constante; solo se anima la caja de navegación, nunca el contenido. */
+.side-nav-icon,.side-fullscreen-label{display:none}
+:root[data-desktop-navigation="side"]{--side-rail:68px;--side-open:250px;scroll-padding-top:12px}
+:root[data-desktop-navigation="side"] .shell{padding-left:var(--side-rail);padding-top:0}
+:root[data-desktop-navigation="side"] .app-header{
+ position:fixed!important;inset:0 auto 0 0;width:var(--side-rail);height:100dvh;z-index:56;
+ overflow:hidden;isolation:isolate;transform:none;opacity:1;pointer-events:auto;
+ border:0;border-right:1px solid color-mix(in srgb,var(--line) 86%,var(--light-primary));
+ background:linear-gradient(170deg,color-mix(in srgb,var(--light-primary) 8%,var(--bg)),var(--bg) 48%,color-mix(in srgb,var(--light-secondary) 8%,var(--bg)))!important;
+ box-shadow:2px 0 12px #0002;
+}
+:root[data-desktop-navigation="side"] .app-header:is(:hover,:has(:focus-visible)){width:min(var(--side-open),calc(100vw - 28px));box-shadow:12px 0 42px #0004}
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header{transition:width .44s cubic-bezier(.22,.76,.22,1),box-shadow .44s ease}
+:root[data-desktop-navigation="side"] .app-header-inner{
+ width:var(--side-open);max-width:none;min-height:0;height:100%;margin:0;padding:14px 10px 12px;
+ display:flex;flex-direction:column;align-items:stretch;gap:16px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;
+}
+:root[data-desktop-navigation="side"] .app-header-inner::-webkit-scrollbar{display:none}
+:root[data-desktop-navigation="side"] .brand-home.logo{
+ display:flex;align-items:center;gap:5px;width:100%;min-height:48px;flex:none;padding:0 3px;
+ text-align:left;font-size:17px;font-weight:750;
+}
+:root[data-desktop-navigation="side"] .brand-home .logo-mark{width:42px;height:42px;flex:0 0 42px;margin-right:4px}
+:root[data-desktop-navigation="side"] .brand-home .version-label{font-size:9px;margin-left:2px}
+:root[data-desktop-navigation="side"] .top-nav.nav{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:5px;
+ width:100%;max-width:none;min-width:0;flex:0 0 auto;padding:0;border:0;border-radius:0;
+ background:none!important;box-shadow:none!important;overflow:visible;
+}
+:root[data-desktop-navigation="side"] .top-nav.nav button,
+:root[data-desktop-navigation="side"] .header-tools :is(.day-night-toggle,.app-fullscreen-toggle){
+ isolation:isolate;position:relative;width:100%;min-width:0;height:42px;min-height:42px;flex:none;
+ display:flex;align-items:center;justify-content:flex-start;gap:16px;padding:0 13px;
+ background:transparent!important;color:var(--muted)!important;border:0;border-radius:11px;
+ box-shadow:none!important;font-size:13px;font-weight:550;white-space:nowrap;text-align:left;
+}
+:root[data-desktop-navigation="side"] .top-nav.nav button::before,
+:root[data-desktop-navigation="side"] .header-tools button::before{
+ content:"";position:absolute;inset:0 auto 0 0;width:48px;border-radius:11px;background:transparent;z-index:-1;
+}
+:root[data-desktop-navigation="side"] .app-header:is(:hover,:has(:focus-visible)) :is(.top-nav button,.header-tools button)::before{width:100%}
+:root[data-desktop-navigation="side"][data-motion="full"] :is(.top-nav button,.header-tools button)::before{transition:width .44s cubic-bezier(.22,.76,.22,1),background-color .22s ease}
+:root[data-desktop-navigation="side"] .top-nav.nav button.active{color:var(--text)!important;font-weight:700}
+:root[data-desktop-navigation="side"] .top-nav.nav button.active::before{
+ background:color-mix(in srgb,var(--light-primary) 19%,var(--panel));
+ box-shadow:inset 2px 0 0 var(--light-primary);
+}
+:root[data-desktop-navigation="side"] :is(.top-nav.nav,.header-tools) button:hover{color:var(--text)!important}
+:root[data-desktop-navigation="side"] :is(.top-nav.nav,.header-tools) button:not(.active):hover::before{background:color-mix(in srgb,var(--panel) 85%,var(--light-primary) 15%)}
+:root[data-desktop-navigation="side"] .top-nav.nav button.active .side-nav-icon{color:var(--light-primary)}
+:root[data-desktop-navigation="side"] .app-header :is(.top-nav-glyph,.top-mode-glyph,.top-fullscreen-glyph,.report-nav-short){display:none!important}
+:root[data-desktop-navigation="side"] .app-header .side-nav-icon{display:block;flex:0 0 22px;width:22px;height:22px;pointer-events:none}
+:root[data-desktop-navigation="side"] .app-header :is(.side-nav-label,.header-status [data-cloud-status]){
+ display:inline-block;opacity:0;transform:translateX(-6px);white-space:nowrap;pointer-events:none;
+}
+:root[data-desktop-navigation="side"] .app-header:is(:hover,:has(:focus-visible)) :is(.side-nav-label,.header-status [data-cloud-status]){opacity:1;transform:translateX(0)}
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header :is(.side-nav-label,.header-status [data-cloud-status]){
+ transition:opacity .23s ease,transform .38s cubic-bezier(.22,.76,.22,1)
+}
+:root[data-desktop-navigation="side"] .header-tools{
+ display:flex;flex-direction:column;align-items:stretch;min-width:0;gap:4px;width:100%;max-width:none;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);
+}
+:root[data-desktop-navigation="side"] .header-tools .header-status{
+ display:flex;align-items:center;justify-content:flex-start;gap:23px;padding:12px 19px;width:100%;max-width:none;
+ font-size:11px;min-height:32px;overflow:hidden;text-align:left;
+}
+:root[data-desktop-navigation="side"] .header-status [data-cloud-status]{min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:158px}
+:root[data-desktop-navigation="side"] .header-tools .dot{width:9px;height:9px}
+:root[data-desktop-navigation="side"] .main.pomo-view .pomo-scene{--pomo-header-height:0px!important}
+:root[data-desktop-navigation="side"] .activity-dock{left:calc(50% + var(--side-rail)/2);width:min(1220px,calc(100% - var(--side-rail) - 32px))}
+:root[data-desktop-navigation="side"] .pomo-mini{max-width:min(360px,calc(100vw - var(--side-rail) - 20px))}
+:root[data-desktop-navigation="side"] .study-editor{scroll-margin-top:12px}
+@media(max-height:670px){
+ :root[data-desktop-navigation="side"] .app-header-inner{gap:8px;padding-top:7px;padding-bottom:6px}
+ :root[data-desktop-navigation="side"] .top-nav.nav{gap:2px}
+ :root[data-desktop-navigation="side"] .top-nav.nav button,:root[data-desktop-navigation="side"] .header-tools :is(.day-night-toggle,.app-fullscreen-toggle){height:37px;min-height:37px}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-desktop-navigation="side"] .app-header,:root[data-desktop-navigation="side"] .app-header *{transition:none!important}
+}
+
+/* V0.10.11 — navegación lateral de ancho invariable.
+   El recorte se compone en una sola superficie: abrir no desplaza el contenido. */
+.desktop-side-settings{display:none}
+:root[data-desktop-navigation="side"] .desktop-side-settings{display:block}
+:root[data-desktop-navigation="side"]{--side-peek:68px;--side-rail:68px;--side-open:min(250px,calc(100vw - 28px))}
+:root[data-desktop-navigation="side"][data-side-behavior="auto"]{--side-peek:5px;--side-rail:0px}
+:root[data-desktop-navigation="side"] .app-header,
+:root[data-desktop-navigation="side"] .app-header:is(:hover,:has(:focus-visible)){
+ width:var(--side-open);clip-path:inset(0 calc(100% - var(--side-peek)) 0 0);box-shadow:none;
+}
+:root[data-desktop-navigation="side"] .app-header:is(:hover,:has(:focus-visible)){
+ clip-path:inset(0 0 0 0);border-right-color:var(--line);
+}
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header{
+ transition:clip-path .88s cubic-bezier(.32,.03,.18,1),background-color .6s ease,border-color .6s ease;
+}
+:root[data-desktop-navigation="side"][data-side-appearance="glass"] .app-header{
+ background:linear-gradient(160deg,color-mix(in srgb,var(--light-primary) 10%,transparent),transparent 45%,color-mix(in srgb,var(--light-secondary) 8%,transparent)),color-mix(in srgb,var(--bg) 76%,transparent)!important;
+}
+:root[data-desktop-navigation="side"][data-side-behavior="auto"] .app-header:not(:hover):not(:has(:focus-visible)){
+ border-right-color:transparent;
+}
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header :is(.side-nav-label,.header-status [data-cloud-status]){
+ transition:opacity .54s cubic-bezier(.32,.04,.23,1),transform .76s cubic-bezier(.32,.04,.23,1);
+}
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header:is(:hover,:has(:focus-visible)) :is(.side-nav-label,.header-status [data-cloud-status]){
+ transition-delay:.10s;
+}
+:root[data-desktop-navigation="side"][data-motion="full"] :is(.top-nav button,.header-tools button)::before{
+ transition:width .88s cubic-bezier(.32,.03,.18,1),background-color .45s ease;
+}
+:root[data-motion="full"] .pomo-mini{animation:pomo-dock-arrive .55s cubic-bezier(.25,.04,.22,1) both}
+.pomo-mini.pomo-mini-ghost{animation:none!important;pointer-events:none;z-index:38}
+:root[data-motion="full"] .habit-cal-cell{transition:background-color .55s ease,border-color .55s ease,color .55s ease,box-shadow .55s ease,transform .35s ease,filter .3s ease}
+:root[data-motion="full"] .habit-cal-progress>span{transition:none}
+:root[data-motion="full"] .habit-cal-rate>strong{font-variant-numeric:tabular-nums;min-width:3ch}
+@media(prefers-reduced-motion:reduce){
+ :root[data-desktop-navigation="side"] .app-header,:root[data-desktop-navigation="side"] .app-header *{transition:none!important}
+}
+
+/* V0.10.11 — saludo personal, con espacio para nombres largos sin comprimir las acciones. */
+.topbar:has([data-chile-greeting])>div:first-child{min-width:0;flex:1}
+.topbar [data-chile-greeting]{overflow-wrap:anywhere;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
+.topbar:has([data-chile-greeting])>.top-actions{flex-shrink:0}
+@media(max-width:760px){
+ .topbar:has([data-chile-greeting]){flex-direction:column;align-items:stretch}
+ .topbar [data-chile-greeting]{font-size:clamp(25px,5.7vw,36px);line-height:1.16;text-wrap:pretty}
+ .topbar:has([data-chile-greeting])>.top-actions{justify-content:space-between;width:100%}
+}
+
+/* V0.10.11 — la lateral comparte la luz, el indicador y la curva de
+   movimiento de la cabecera superior. El contenido conserva su ancho. */
+:root[data-desktop-navigation="side"]{
+ --side-active-fill:var(--text);--side-active-ink:var(--bg);
+ --side-active-halo:0 2px 6px #0002;
+ --side-ease:cubic-bezier(.42,0,.24,1);
+}
+:root[data-desktop-navigation="side"][data-palette="dark"]{
+ --side-active-fill:color-mix(in srgb,var(--accent) 9%,#f6fff9);
+ --side-active-ink:#17241d;
+ --side-active-halo:0 0 12px color-mix(in srgb,var(--light-primary) 31%,transparent),0 0 3px #fff7;
+}
+:root[data-desktop-navigation="side"][data-palette="dark"][data-reel-palette]{
+ --side-active-fill:var(--text);--side-active-ink:var(--bg);
+ --side-active-halo:0 0 12px color-mix(in srgb,var(--light-primary) 31%,transparent),0 0 16px color-mix(in srgb,var(--light-secondary) 25%,transparent);
+}
+:root[data-desktop-navigation="side"] .app-header{
+ background:linear-gradient(170deg,color-mix(in srgb,var(--light-primary) 14%,var(--bg)),var(--bg) 45%,color-mix(in srgb,var(--light-secondary) 17%,var(--bg)))!important;
+ border-right-color:color-mix(in srgb,var(--light-secondary) 24%,var(--line));
+ box-shadow:inset -1px 0 0 color-mix(in srgb,var(--light-secondary) 18%,transparent);
+}
+:root[data-desktop-navigation="side"][data-side-appearance="glass"] .app-header{
+ background:linear-gradient(170deg,color-mix(in srgb,var(--light-primary) 14%,transparent),transparent 45%,color-mix(in srgb,var(--light-secondary) 17%,transparent)),color-mix(in srgb,var(--bg) 76%,transparent)!important;
+}
+:root[data-desktop-navigation="side"] :is(.top-nav.nav,.header-tools) button::before{
+ border-radius:999px;
+}
+:root[data-desktop-navigation="side"] .top-nav.nav button.active,
+:root[data-desktop-navigation="side"] .top-nav.nav button.active:hover{
+ color:var(--side-active-ink)!important;font-weight:750;
+}
+:root[data-desktop-navigation="side"] .top-nav.nav button.active::before{
+ background:var(--side-active-fill);box-shadow:var(--side-active-halo);
+}
+:root[data-desktop-navigation="side"] .top-nav.nav button.active .side-nav-icon{color:inherit}
+:root[data-desktop-navigation="side"] :is(.top-nav.nav,.header-tools) button:not(.active):hover::before{
+ background:linear-gradient(115deg,color-mix(in srgb,var(--light-primary) 13%,var(--panel)),color-mix(in srgb,var(--light-secondary) 13%,var(--panel)));
+}
+:root[data-desktop-navigation="side"] .header-tools button:is(.day-night-toggle,.app-fullscreen-toggle)::before{
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--light-primary) 24%,var(--line));
+}
+:root[data-desktop-navigation="side"][data-side-behavior="auto"] .app-header{
+ clip-path:none;transform:translate3d(calc(-100% + var(--side-peek)),0,0);
+ box-shadow:inset -2px 0 0 color-mix(in srgb,var(--light-primary) 55%,var(--line));
+}
+:root[data-desktop-navigation="side"][data-side-behavior="auto"] .app-header:is(:hover,:has(:focus-visible)){
+ clip-path:none;transform:translate3d(0,0,0);box-shadow:12px 0 42px #0003;
+}
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header{
+ transition:transform 1050ms var(--side-ease),clip-path 1050ms var(--side-ease),box-shadow .65s ease,border-color .65s ease;
+}
+:root[data-desktop-navigation="side"][data-motion="full"] :is(.top-nav button,.header-tools button)::before{
+ transition:width 1050ms var(--side-ease),background-color .42s ease,box-shadow .42s ease;
+}
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header :is(.side-nav-label,.header-status [data-cloud-status]){
+ transition:opacity .48s ease,transform .78s var(--side-ease);
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-desktop-navigation="side"] .app-header,:root[data-desktop-navigation="side"] .app-header *,:root[data-desktop-navigation="side"] .app-header *::before{transition:none!important}
+}
+
+/* V0.10.11 — la barra lateral usa dos capas transformadas en direcciones
+   opuestas. En modo iconos el contenido y los iconos no cambian de sitio.
+   La decisión de abrir/cerrar depende de una zona fija, no del hover
+   sobre una superficie animada; la espera de salida evita el parpadeo. */
+:root[data-desktop-navigation="side"]{
+ --side-shift:calc(var(--side-peek) - var(--side-open));
+ --side-inner-shift:calc(var(--side-open) - var(--side-peek));
+ --side-ease:cubic-bezier(.42,0,.24,1);
+}
+:root[data-desktop-navigation="side"][data-side-behavior="auto"]{
+ --side-inner-shift:0px;
+}
+:root[data-desktop-navigation="side"][data-side-expanded="true"]{
+ --side-shift:0px;--side-inner-shift:0px;
+}
+:root[data-desktop-navigation="side"] .app-header,
+:root[data-desktop-navigation="side"] .app-header:is(:hover,:has(:focus-visible)){
+ width:var(--side-open)!important;
+ clip-path:none!important;
+ transform:translate3d(var(--side-shift),0,0)!important;
+ box-shadow:inset -1px 0 0 color-mix(in srgb,var(--light-secondary) 22%,transparent),7px 0 24px #0002;
+ border-right-color:color-mix(in srgb,var(--light-secondary) 24%,var(--line));
+}
+:root[data-desktop-navigation="side"][data-side-behavior="auto"] .app-header,
+:root[data-desktop-navigation="side"][data-side-behavior="auto"] .app-header:is(:hover,:has(:focus-visible)){
+ box-shadow:inset -2px 0 0 color-mix(in srgb,var(--light-primary) 40%,var(--line)),8px 0 25px #0002;
+}
+:root[data-desktop-navigation="side"] .app-header-inner{
+ transform:translate3d(var(--side-inner-shift),0,0);
+}
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header,
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header:is(:hover,:has(:focus-visible)),
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header-inner{
+ transition:transform 1050ms var(--side-ease)!important;
+ will-change:transform;
+}
+:root[data-desktop-navigation="side"] .app-header :is(.side-nav-label,.header-status [data-cloud-status]),
+:root[data-desktop-navigation="side"] .app-header:is(:hover,:has(:focus-visible)) :is(.side-nav-label,.header-status [data-cloud-status]){
+ opacity:0;transform:translate3d(-5px,0,0);transition-delay:0s;
+}
+:root[data-desktop-navigation="side"][data-side-expanded="true"] .app-header :is(.side-nav-label,.header-status [data-cloud-status]){
+ opacity:1;transform:translate3d(0,0,0);
+}
+:root[data-desktop-navigation="side"][data-motion="full"] .app-header :is(.side-nav-label,.header-status [data-cloud-status]){
+ transition:opacity .35s ease,transform .50s var(--side-ease);
+}
+:root[data-desktop-navigation="side"][data-motion="full"][data-side-expanded="true"] .app-header :is(.side-nav-label,.header-status [data-cloud-status]){
+ transition-delay:.14s;
+}
+/* La píldora de icono permanece de ancho fijo. La píldora expandida se
+   funde encima sin recalcular el ancho, sombras o el texto cada cuadro. */
+:root[data-desktop-navigation="side"] :is(.top-nav button,.header-tools button)::before{
+ width:48px!important;transition:opacity .25s ease!important;
+}
+:root[data-desktop-navigation="side"] :is(.top-nav button,.header-tools button)::after{
+ content:"";position:absolute;inset:0;border-radius:999px;z-index:-1;
+ pointer-events:none;opacity:0;
+ transition:opacity .30s ease;
+}
+:root[data-desktop-navigation="side"] .top-nav button.active::after{
+ background:var(--side-active-fill);box-shadow:var(--side-active-halo);
+}
+:root[data-desktop-navigation="side"] :is(.top-nav button,.header-tools button):not(.active):hover::after{
+ background:linear-gradient(115deg,color-mix(in srgb,var(--light-primary) 13%,var(--panel)),color-mix(in srgb,var(--light-secondary) 13%,var(--panel)));
+}
+:root[data-desktop-navigation="side"] .header-tools button:is(.day-night-toggle,.app-fullscreen-toggle)::after{
+ box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--light-primary) 24%,var(--line));
+}
+:root[data-desktop-navigation="side"][data-side-expanded="true"] :is(.top-nav button,.header-tools button)::after{opacity:1}
+:root[data-desktop-navigation="side"][data-side-expanded="true"] :is(.top-nav button,.header-tools button)::before{opacity:0}
+:root[data-desktop-navigation="side"]:not([data-motion="full"]) :is(.app-header,.app-header-inner,.side-nav-label,.top-nav button,.header-tools button),
+:root[data-desktop-navigation="side"]:not([data-motion="full"]) :is(.top-nav button,.header-tools button)::before,
+:root[data-desktop-navigation="side"]:not([data-motion="full"]) :is(.top-nav button,.header-tools button)::after{transition:none!important}
+@media(prefers-reduced-motion:reduce){
+ :root[data-desktop-navigation="side"] .app-header,
+ :root[data-desktop-navigation="side"] .app-header-inner,
+ :root[data-desktop-navigation="side"] .app-header *,
+ :root[data-desktop-navigation="side"] .app-header *::before,
+ :root[data-desktop-navigation="side"] .app-header *::after{transition:none!important}
+}
