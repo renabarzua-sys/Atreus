@@ -1,11 +1,19 @@
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
-const APP_VERSION='0.9.0';
+const APP_VERSION='0.10.1';
 const mobileCalendarQuery=window.matchMedia?.('(max-width: 760px)')||{matches:false};
 const isCompactCalendar=()=>mobileCalendarQuery.matches;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
-const date=s=>new Date(s+'T12:00:00'), today=()=>iso(new Date()), shift=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return iso(d)}, weekStart=s=>shift(s,-((date(s).getDay()+6)%7));
+// Chile continental: zona IANA que incorpora los cambios estacionales del reloj.
+const chileZone='America/Santiago';
+const chileDateFormat=new Intl.DateTimeFormat('en-CA',{timeZone:chileZone,year:'numeric',month:'2-digit',day:'2-digit'});
+const chileTimeFormat=new Intl.DateTimeFormat('es-CL',{timeZone:chileZone,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function chileParts(formatter,at=new Date()){return Object.fromEntries(formatter.formatToParts(at).filter(p=>p.type!=='literal').map(p=>[p.type,p.value]))}
+function chileDate(at=new Date()){const {year,month,day}=chileParts(chileDateFormat,at);return year+'-'+month+'-'+day}
+function chileClock(at=new Date()){const {hour,minute,second}=chileParts(chileTimeFormat,at);return {time:hour+':'+minute,seconds:second,hour:Number(hour)}}
+function chileGreeting(day,at=new Date()){if(day!==chileDate(at))return 'Tu agenda';const h=chileClock(at).hour;return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches'}
+const date=s=>new Date(s+'T12:00:00'), today=()=>chileDate(), shift=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return iso(d)}, weekStart=s=>shift(s,-((date(s).getDay()+6)%7));
 const format=(s,opts)=>new Intl.DateTimeFormat('es-CL',opts).format(date(s));
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,Number(n)||0)), percent=(a,b)=>b?Math.round(clamp(a/b*100,0,100)):0;
 const areas=['Salud','Familia','Amistades','Trabajo','Estudios','Finanzas','Recreación','Crecimiento'];
@@ -39,6 +47,51 @@ const reelPalettes=[
 ];
 // El identificador heredado reelPalette se conserva exclusivamente por compatibilidad
 // con las versiones instaladas y la sincronización de los colores personalizados.
+// Cada tema conserva su identidad en ambas condiciones de iluminación.
+const classicSecondary=['#F0BD83','#A5D9ED','#A5A4F6','#79D8DB','#E5BA82','#D99EB0','#9DB8EF','#7E9E97'];
+const altReel={
+ eclipse:['#ECEAF6','#FDFBFF','#29243D','#5C5770','#D7D1E7','#B5A5F1','#7CC6C4'],
+ boreal:['#E6F1EC','#FAFEFC','#203B34','#526D62','#CADDD3','#80C9AE','#99B6EB'],
+ matcha:['#F0F1E5','#FCFDF6','#343D2B','#626B54','#D5DBC8','#C1D796','#E0B087'],
+ brasa:['#F5EAE6','#FFF9F5','#482C2F','#775B59','#E7D5D0','#F0B18F','#E1A3BB'],
+ niebla:['#121B2C','#202E40','#EDF4FF','#B1C3D9','#3E526B','#A5B4FC','#6AD0D0'],
+ papiro:['#19251F','#29392F','#FAF1DF','#C6CEB8','#485E4C','#9BD0B6','#E9A48B'],
+ 'lino-marino-ambar':['#121D30','#22324C','#F5EBDD','#BEC8D6','#41516B','#FFB841','#8AB3EC'],
+ 'carbon-pizarra-menta':['#E8EEED','#F8FCFB','#24343A','#52676C','#D0DCD9','#72CCAF','#A4B6C8'],
+ 'cielo-oceano-coral':['#10232F','#1D3544','#E9F4FF','#B1CAD9','#38586B','#FF9D89','#85C5E9'],
+ 'morado-negro-neon':['#F1EAF9','#FFFBFF','#30243F','#6B5B79','#DDCEE9','#FF946F','#AF96EB'],
+ 'coral-crema-ultramar':['#F5EEE3','#FFFBF4','#252E69','#596087','#D9D6E3','#F89182','#A6ACEB']
+};
+const altClassic=[
+ ['#F5EEE6','#FFFBF5','#3A2D24','#746456','#E1D5C8','#F3A56D','#DFBD83'],
+ ['#E7F2EB','#FAFEFB','#263C2D','#536B5B','#CBDED1','#8DD7AC','#9BBFD9'],
+ ['#E9EFF8','#F8FBFF','#283B56','#5A6C87','#D0DBEC','#92B7EF','#B3A7E9'],
+ ['#F1EDF8','#FEFBFF','#362B4E','#695A80','#DDD3EB','#BCA5F0','#88C7CF'],
+ ['#F7ECF1','#FFF9FC','#482D3E','#79586B','#E8D4DF','#EDA3C2','#E7C396'],
+ ['#F4EAE0','#FFF9F2','#493326','#796252','#E6D5C6','#EAB380','#D9A3B4'],
+ ['#E6F2F0','#FAFEFD','#234341','#52716D','#CAE1DB','#83D0C9','#A2BAE8'],
+ ['#201D19','#302A24','#F8F0E5','#C6BBAE','#4E473C','#F3A86B','#8FBCB2']
+];
+const variantKeys=['background','panel','text','muted','line','accent','accent2'];
+const modeFromBase=s=>s.theme===7?'day':'night';
+const displayMode=s=>['day','night'].includes(s.themeMode)?s.themeMode:modeFromBase(s);
+function paletteBase(s){
+ const p=activeReelPalette(s),t=themes[s.theme]||themes[0];
+ return p?p.colors:{background:t[1],panel:t[2],accent:t[3],text:t[4],muted:t[5],line:t[6],accent2:classicSecondary[s.theme]||classicSecondary[0]};
+}
+function paletteAppearance(s,mode=displayMode(s)){
+ const p=activeReelPalette(s),base=paletteBase(s);
+ if(mode===modeFromBase(s))return Object.fromEntries(paletteFields.map(k=>[k,colorOK(s[k])?s[k]:base[k]]));
+ const values=(p?altReel[p.id]:altClassic[s.theme])||altClassic[0];
+ const alternate=Object.fromEntries(variantKeys.map((k,i)=>[k,values[i]]));
+ const saved=s.modeColors?.[mode]||{};
+ return Object.fromEntries(paletteFields.map(k=>[k,colorOK(saved[k])?saved[k]:alternate[k]]));
+}
+function normalizeModeColors(v){
+ const result={};
+ for(const mode of ['day','night'])if(v?.[mode]&&typeof v[mode]==='object')result[mode]=Object.fromEntries(paletteFields.filter(k=>colorOK(v[mode][k])).map(k=>[k,v[mode][k]]));
+ return result;
+}
 function activeReelPalette(s){
   const p=reelPalettes.find(p=>p.id===s.reelPalette);
   if(p&&s.theme===p.base&&paletteFields.some(k=>!!s[k]))return p;
@@ -47,15 +100,15 @@ function activeReelPalette(s){
   return reelPalettes.find(p=>s.theme===p.base&&paletteFields.every(k=>String(s[k]||'').toLowerCase()===p.colors[k].toLowerCase()))||null;
 }
 function applyReelPalette(s,p){
-  s.theme=p.base;s.reelPalette=p.id;Object.assign(s,p.colors);
+  s.themeMode=displayMode(s);s.theme=p.base;s.reelPalette=p.id;s.modeColors={};Object.assign(s,p.colors);
 }
 function appearanceThemes(s){
   const active=activeReelPalette(s);
   const preview=c=>'<span class="theme-preview" aria-hidden="true" style="--preview-bg:'+c.background+';--preview-card:'+c.panel+';--preview-text:'+c.text+';--preview-accent:'+c.accent+';--preview-secondary:'+c.accent2+'"><span class="theme-preview-panel"><i></i><i></i></span><span class="theme-preview-colors"><i></i><i></i></span></span>';
   const tile=(label,colors,action,id,selected)=>'<button type="button" class="theme-tile palette-tile'+(selected?' selected':'')+'" data-action="'+action+'" data-id="'+id+'" aria-pressed="'+selected+'">'+preview(colors)+'<span class="theme-name">'+esc(label)+'</span><span class="theme-tile-check" aria-hidden="true">✓</span></button>';
-  const customTile=p=>tile(p.name,p.colors,'theme-reel',p.id,active?.id===p.id);
+  const customTile=p=>tile(p.name,paletteAppearance({...p.colors,theme:p.base,reelPalette:p.id},displayMode(s)),'theme-reel',p.id,active?.id===p.id);
   const recommended=reelPalettes.filter(p=>p.recommended),others=reelPalettes.filter(p=>!p.recommended);
-  const classic=themes.map((t,i)=>tile(t[0],{background:t[1],panel:t[2],text:t[4],accent:t[3],accent2:'color-mix(in srgb, '+t[3]+' 65%, white)'},'theme',i,!active&&i===s.theme)).join('');
+  const classic=themes.map((t,i)=>tile(t[0],paletteAppearance({theme:i},displayMode(s)),'theme',i,!active&&i===s.theme)).join('');
   return '<h3 class="theme-group-label">Paletas recomendadas</h3><div class="themes palette-grid">'+recommended.map(customTile).join('')+'</div><details class="theme-more" '+(!active?.recommended?'open':'')+'><summary>Más temas <span class="muted">'+(others.length+themes.length)+'</span></summary><div class="themes palette-grid">'+others.map(customTile).join('')+classic+'</div></details>';
 }
 const NO_CATEGORY='uncategorized';
@@ -112,7 +165,15 @@ function normalizeStudyMaps(maps){
   const seen=new Set();
   return maps.filter(m=>{if(!validStudyMap(m)||seen.has(m.id))return false;seen.add(m.id);return true}).slice(0,STUDY_MAP_LIMIT);
 }
-function blank(){return {categories:normalizeCategories(defaultCategories),waterUnit:'L',tasks:[],habits:[],records:{},streaks:[],goals:[],notes:[],studyMaps:[],wheel:Object.fromEntries(areas.map(a=>[a,5])),settings:{name:'',theme:0,reelPalette:'',accent:'',background:'',panel:'',text:'',muted:'',line:'',accent2:'',radius:18,glass:100,motionMode:'dynamic',waterGoal:2,pagesGoal:10,readingTitle:'',sleepGoal:8},stamp:0}}
+const focusScenes=[['pond','Estanque koi'],['aurora','Aurora boreal'],['forest','Bosque lluvioso'],['cosmos','Cosmos'],['plain','Clásico']];
+const normalizeScene=(v,fallback='pond')=>focusScenes.some(([id])=>id===v)?v:fallback;
+function sceneOptions(selected){return focusScenes.map(([id,label])=>'<option value="'+id+'" '+(selected===id?'selected':'')+'>'+label+'</option>').join('')}
+const pomodoroDefaults={focus:25,short:5,long:15,longEvery:4,autoAdvance:false,soundEnabled:true,volume:100,animatePond:true,scene:'pond'};
+function normalizePomodoroSettings(v){
+ const n=(k,min,max)=>Number.isFinite(Number(v?.[k]))&&v?.[k]!==null&&v?.[k]!==''?Math.round(clamp(v[k],min,max)):pomodoroDefaults[k];
+ return {focus:n('focus',1,180),short:n('short',1,60),long:n('long',1,90),longEvery:n('longEvery',1,12),autoAdvance:v?.autoAdvance===true,soundEnabled:v?.soundEnabled!==false,volume:n('volume',0,100),animatePond:v?.animatePond!==false,scene:normalizeScene(v?.scene,'pond')};
+}
+function blank(){return {categories:normalizeCategories(defaultCategories),waterUnit:'L',tasks:[],habits:[],records:{},streaks:[],goals:[],notes:[],studyMaps:[],wheel:Object.fromEntries(areas.map(a=>[a,5])),settings:{name:'',theme:0,reelPalette:'',accent:'',background:'',panel:'',text:'',muted:'',line:'',accent2:'',radius:18,glass:100,motionMode:'dynamic',themeMode:'',modeColors:{},lightStyle:'dual',heroScene:'aurora',pomodoro:{...pomodoroDefaults},waterGoal:2,pagesGoal:10,readingTitle:'',sleepGoal:8},stamp:0}}
 // La V0.1 registraba vasos; el marcador impide convertir los litros más de una vez.
 const waterRound=n=>Math.round(Number(n)*100)/100;
 const numberES=n=>new Intl.NumberFormat('es-CL',{maximumFractionDigits:2}).format(Number(n)||0);
@@ -126,6 +187,11 @@ function normalize(input){
   next.studyMaps=normalizeStudyMaps(input?.studyMaps);
   if(!Number.isInteger(next.settings.theme)||!themes[next.settings.theme])next.settings.theme=0;
   next.settings.reelPalette=activeReelPalette(next.settings)?.id||'';
+  next.settings.themeMode=displayMode(next.settings);
+  next.settings.modeColors=normalizeModeColors(next.settings.modeColors);
+  next.settings.lightStyle=next.settings.lightStyle==='mono'?'mono':'dual';
+  next.settings.pomodoro=normalizePomodoroSettings(next.settings.pomodoro);
+  next.settings.heroScene=normalizeScene(next.settings.heroScene,'aurora');
   if(!['auto','dynamic','reduced'].includes(next.settings.motionMode))next.settings.motionMode='dynamic';
   const ids=new Set(next.categories.map(c=>c.id));
   next.tasks=(Array.isArray(next.tasks)?next.tasks:[]).map(t=>({...t,categoryId:ids.has(t.categoryId)?t.categoryId:NO_CATEGORY,customColor:colorOK(t.customColor)?t.customColor.toLowerCase():'',seriesId:categoryIDOK(t.seriesId)?t.seriesId:''}));
@@ -136,12 +202,920 @@ let config=getJSON('orbita-cloud',{"url":"https://lrbygpmytyuxpsjtavxl.supabase.
 let studyMapID='',studyFocusID='',studyPage=0,studyExpanded=false;
 const studyOpenNodes=new Set(),studyPages=new Map();
 let habitViewMode='calendars',reportMonth=today().slice(0,7)+'-01',reportDay=today();
-let st=normalize(getJSON(key(),blank())), view='today', selected=today(), week=weekStart(selected), calendarAnchor=selected, calendarMode='week', year=new Date().getFullYear(), goalYear=2027, dirty=getJSON(key()+'-dirty',false), revision=getJSON(key()+'-rev',0), saving=false, cloudStatus=session?'Conectando…':'En este dispositivo', conflict=null, timer, toastTimer;
+let st=normalize(getJSON(key(),blank())), view='today', selected=today(), week=weekStart(selected), calendarAnchor=selected, calendarMode='week', year=Number(today().slice(0,4)), goalYear=2027, dirty=getJSON(key()+'-dirty',false), revision=getJSON(key()+'-rev',0), saving=false, cloudStatus=session?'Conectando…':'En este dispositivo', conflict=null, timer, toastTimer;
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),4000)}
 function setCloudStatus(s){cloudStatus=s;document.querySelectorAll('[data-cloud-status]').forEach(el=>el.textContent=s)}
 function persist(){localStorage.setItem(key(),JSON.stringify(st));localStorage.setItem(key()+'-dirty',JSON.stringify(dirty));localStorage.setItem(key()+'-rev',JSON.stringify(revision))}
 function change(fn,rerender=true){fn(st);st.stamp=Date.now();dirty=!!session;persist();if(rerender)render();if(session){setCloudStatus('Cambios pendientes');clearTimeout(timer);timer=setTimeout(sync,650)}}
-function applyTheme(){const s=st.settings,t=themes[s.theme]||themes[0], root=document.documentElement;const bg=s.background||t[1], panel=s.panel||t[2],accent=s.accent||t[3];for(const [k,v] of Object.entries({bg,panel,accent,text:s.text||t[4],muted:s.muted||t[5],line:s.line||t[6],panel2:'color-mix(in srgb, '+panel+' 90%, '+(s.text||t[4])+')',accent2:s.accent2||'color-mix(in srgb, '+accent+' 70%, white)',radius:clamp(s.radius,0,32)+'px',glass:clamp(s.glass,60,100)/100}))root.style.setProperty('--'+k,v);root.style.colorScheme=s.theme===7?'light':'dark';root.setAttribute?.('data-palette',s.theme===7?'light':'dark');root.setAttribute?.('data-reel-palette',activeReelPalette(s)?.id||'');root.setAttribute?.('data-palette-curated',activeReelPalette(s)?.recommended?'true':'false');root.setAttribute?.('data-motion',motionEnabled()?'full':'reduced');document.querySelector('meta[name=theme-color]').content=bg}
+function accentInk(hex){
+ const channels=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ const luminance=channels[0]*.2126+channels[1]*.7152+channels[2]*.0722;
+ return luminance>=.179?'#000000':'#FFFFFF';
+}
+function applyTheme(){
+ const s=st.settings, c=paletteAppearance(s),root=document.documentElement,mode=displayMode(s),secondary=s.lightStyle==='mono'?c.accent:c.accent2;
+ for(const [k,v] of Object.entries({bg:c.background,panel:c.panel,accent:c.accent,text:c.text,muted:c.muted,line:c.line,panel2:'color-mix(in srgb, '+c.panel+' 90%, '+c.text+')',accent2:c.accent2,'light-primary':c.accent,'light-secondary':secondary,'on-accent':accentInk(c.accent),radius:clamp(s.radius,0,32)+'px',glass:clamp(s.glass,60,100)/100}))root.style.setProperty('--'+k,v);
+ root.style.colorScheme=mode==='day'?'light':'dark';
+ root.setAttribute?.('data-palette',mode==='day'?'light':'dark');root.setAttribute?.('data-light-style',s.lightStyle);
+ root.setAttribute?.('data-reel-palette',activeReelPalette(s)?.id||'');root.setAttribute?.('data-palette-curated',activeReelPalette(s)?.recommended?'true':'false');
+ root.setAttribute?.('data-motion',motionEnabled()?'full':'reduced');document.querySelector('meta[name=theme-color]').content=c.background;
+}
+
+// Pomodoro: las preferencias viajan con el planner; el reloj es local al dispositivo.
+const pomoPhases={focus:'Concentración',short:'Descanso corto',long:'Descanso largo'};
+let pomoOwner='',pomoState=null;
+const pomoPrefs=()=>normalizePomodoroSettings(st.settings.pomodoro);
+const pomoDuration=phase=>pomoPrefs()[phase]*60000;
+function pomoEnsure(){
+ const owner=key()+'-pomodoro-v1';
+ if(owner===pomoOwner&&pomoState)return pomoState;
+ if(pomoOwner&&pomoOwner!==owner)pomoStopAlarm();
+ const raw=getJSON(owner,{}),phase=Object.hasOwn(pomoPhases,raw?.phase)?raw.phase:'focus',duration=pomoDuration(phase);
+ const num=(n,min,max,fallback)=>Number.isFinite(n)?Math.max(min,Math.min(max,n)):fallback;
+ const totalMs=num(raw?.totalMs,1000,180*60000,duration);
+ let status=['running','paused','idle'].includes(raw?.status)?raw.status:'idle',endAt=num(raw?.endAt,0,Number.MAX_SAFE_INTEGER,0);
+ if(status==='running'&&!endAt)status='idle';
+ const day=raw?.day===today()?raw.day:today();
+ pomoOwner=owner;pomoState={phase,status,endAt,totalMs:status==='idle'?duration:totalMs,remainingMs:status==='idle'?duration:num(raw?.remainingMs,0,totalMs,totalMs),visited:raw?.visited===true,day,completed:raw?.day===day?Math.floor(num(raw?.completed,0,10000,0)):0,sinceLong:Math.floor(num(raw?.sinceLong,0,10000,0)),notice:'',miniPosition:pomoNormalizePosition(raw?.miniPosition),periodsDone:Math.floor(num(raw?.periodsDone,0,10000000,0)),alarm:raw?.alarm&&Object.hasOwn(pomoPhases,raw.alarm.phase)&&Number.isFinite(raw.alarm.at)?{phase:raw.alarm.phase,at:raw.alarm.at,cycle:raw.alarm.cycle===true}:null};
+ if(pomoState.alarm){pomoState.status='idle';pomoState.endAt=0;}
+ return pomoState;
+}
+function pomoSave(){try{localStorage.setItem(pomoOwner,JSON.stringify(pomoState))}catch{}}
+function pomoMs(p=pomoEnsure(),now=Date.now()){
+ return p.status==='running'?Math.max(0,Math.min(p.totalMs,p.endAt-now)):p.status==='idle'?pomoDuration(p.phase):Math.max(0,p.remainingMs);
+}
+function pomoTotal(p=pomoEnsure()){return p.status==='idle'?pomoDuration(p.phase):p.totalMs}
+function pomoTime(ms){
+ const seconds=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(seconds/60),s=seconds%60;
+ return String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+}
+function pomoSetPhase(phase,run=false,now=Date.now()){
+ const p=pomoEnsure(),duration=pomoDuration(phase);
+ Object.assign(p,{phase,status:run?'running':'idle',totalMs:duration,remainingMs:duration,endAt:run?now+duration:0});
+}
+function pomoNext(completed,now=Date.now(),auto=false){
+ const p=pomoEnsure(),old=p.phase;
+ if(p.day!==today()){p.day=today();p.completed=0}
+ if(old==='focus'&&completed){p.completed++;p.sinceLong++}
+ if(old==='long')p.sinceLong=0;
+ const next=old==='focus'?p.sinceLong>=pomoPrefs().longEvery?'long':'short':'focus';
+ pomoSetPhase(next,completed?false:auto,now);
+ if(completed){p.periodsDone++;p.alarm={phase:old,at:now,cycle:p.periodsDone%3===0}}
+ p.notice=(completed?pomoPhases[old]+' completado. ':'Etapa omitida. ')+pomoPhases[next]+(!completed&&auto?' en curso.':' listo.');
+ pomoSave();
+}
+function pomoTick(now=Date.now()){
+ const p=pomoEnsure();
+ if(p.alarm){pomoSyncAlarmSound();pomoAlarmUI();pomoPaint(now);return}
+ if(p.status==='running'&&now>=p.endAt){
+   pomoNext(true,now,false);pomoAlarmFinished();
+   if(p.visited)pomoRefreshUI();
+ }else if(p.day!==today()){p.day=today();p.completed=0;pomoSave();if(view==='pomodoro')pomoRefreshUI()}
+ pomoPaint(now);
+}
+function pomoAction(action,id,now=Date.now()){
+ pomoTick(now);const p=pomoEnsure();
+ if(p.alarm){pomoAlarmUI();return}
+ if(action==='toggle'){
+   p.visited=true;p.notice='';if(p.status!=='running'&&pomoPrefs().soundEnabled){pomoUnlockSound()}else if(p.status==='running')pomoStopAlarm();
+   if(p.status==='running'){p.remainingMs=pomoMs(p,now);p.status='paused';p.endAt=0}
+   else{if(p.status==='idle'){p.totalMs=pomoDuration(p.phase);p.remainingMs=p.totalMs}
+     p.status='running';p.endAt=now+p.remainingMs}
+ }else if(action==='phase'&&Object.hasOwn(pomoPhases,id)){
+   if(id===p.phase)return;
+   if(p.status!=='idle'&&!confirm('¿Cambiar de etapa? Se reiniciará el tiempo actual.'))return;
+   pomoStopAlarm();pomoSetPhase(id,false,now);p.notice='';
+ }else if(action==='reset'){
+   pomoStopAlarm();pomoSetPhase(p.phase,false,now);p.notice='';
+ }else if(action==='skip'){pomoStopAlarm();pomoNext(false,now,false)}
+ else if(action==='dismiss'&&p.status!=='running'){p.visited=false}
+ pomoSave();pomoRefreshUI();
+}
+function pomoToggleLabel(p){return p.status==='running'?'Pausar':p.status==='paused'?'Continuar':'Iniciar'}
+function pomoStatusLabel(p){return p.status==='running'?'En curso':p.status==='paused'?'En pausa':'Preparado'}
+function pomoProgress(p,now=Date.now()){return clamp(100*(1-pomoMs(p,now)/pomoTotal(p)),0,100)}
+function pomoTimerMarkup(){
+ const p=pomoEnsure(),prefs=pomoPrefs(),time=pomoTime(pomoMs(p));
+ return '<div class="pomo-phase-switch" role="group" aria-label="Etapa">'+Object.entries(pomoPhases).map(([id,label])=>'<button type="button" data-action="pomo-phase" data-id="'+id+'" class="'+(p.phase===id?'selected':'')+'" aria-pressed="'+(p.phase===id)+'">'+label+'</button>').join('')+'</div>'+
+ '<div class="pomo-clock-area"><div class="pomo-orbit" data-pomo-progress style="--pomo-progress:'+pomoProgress(p)+'%"><div class="pomo-clock-face"><span class="pomo-stage-label">'+pomoPhases[p.phase]+'</span><strong class="pomo-time" data-pomo-time role="timer" aria-label="Tiempo restante">'+time+'</strong><span class="pomo-status"><i class="'+(p.status==='running'?'running':'')+'"></i>'+pomoStatusLabel(p)+'</span></div></div></div>'+
+ '<div class="pomo-controls">'+btn(pomoToggleLabel(p),'pomo-toggle','btn pomo-primary')+btn('Reiniciar','pomo-reset','ghost')+btn('Saltar','pomo-skip','ghost')+'</div>'+
+ '<div class="pomo-session-summary"><div><span class="muted">Sesiones de hoy</span><strong>'+p.completed+'</strong></div><div><span class="muted">Hasta el descanso largo</span><div class="pomo-session-dots">'+Array.from({length:prefs.longEvery},(_,i)=>'<i class="'+(i<Math.min(p.sinceLong,prefs.longEvery)?'done':'')+'"></i>').join('')+'</div></div></div>'+
+ (p.notice?'<p class="pomo-notice" role="status">'+esc(p.notice)+'</p>':'');
+}
+function pomodoroView(){
+ const p=pomoEnsure(),prefs=pomoPrefs();
+ if(!p.visited){p.visited=true;pomoSave()}
+ const field=(k,label,min,max)=>'<label class="pomo-field"><span>'+label+'</span><span class="pomo-input-unit"><input type="number" name="'+k+'" min="'+min+'" max="'+max+'" step="1" value="'+prefs[k]+'" required><span>'+(k==='longEvery'?'sesiones':'min')+'</span></span></label>';
+ const corner=pomoCornerName(p.miniPosition);
+ const corners=[['tl','Arriba a la izquierda'],['tr','Arriba a la derecha'],['bl','Abajo a la izquierda'],['br','Abajo a la derecha'],['custom','Posición personalizada']];
+ return '<section id="pomo-scene" class="pomo-scene" data-scene="'+prefs.scene+'" aria-label="Pomodoro con fondo animado">'+
+ '<div class="pomo-pond-background" aria-hidden="true"></div><canvas id="pomo-pond-canvas" class="pomo-pond-canvas" aria-hidden="true"></canvas><div class="pomo-pond-shade" aria-hidden="true"></div>'+
+ '<div class="pomo-scene-toolbar"><div class="pomo-scene-brand"><span aria-hidden="true">◷</span> Pomodoro</div><div class="pomo-scene-tools"><label class="pomo-scene-picker"><span class="scene-picker-label">Fondo</span><select id="pomo-scene-choice" aria-label="Fondo del Pomodoro">'+sceneOptions(prefs.scene)+'</select></label><button id="pomo-settings-button" class="pomo-scene-tool" type="button" data-action="pomo-settings-panel" aria-label="Ajustes del Pomodoro" aria-expanded="'+pomoSettingsOpen+'" aria-controls="pomo-settings-panel">⚙ <span>Ajustes</span></button></div></div>'+
+ '<div class="pomo-scene-center"><section class="pomo-main-card" id="pomo-timer-root">'+pomoTimerMarkup()+'</section></div>'+
+ '<aside class="pomo-settings-panel" id="pomo-settings-panel" '+(pomoSettingsOpen?'':'hidden')+'><div class="pomo-panel-head"><h2>Configura tu ritmo</h2>'+btn('×','pomo-settings-panel','pomo-panel-close','aria-label="Cerrar ajustes"')+'</div>'+
+ '<form data-form="pomodoro-settings">'+field('focus','Concentración',1,180)+field('short','Descanso corto',1,60)+field('long','Descanso largo',1,90)+field('longEvery','Descanso largo cada',1,12)+
+ '<label class="pomo-check"><input type="checkbox" name="autoAdvance" '+(prefs.autoAdvance?'checked':'')+'><span>Iniciar la siguiente etapa al apagar la alarma</span></label>'+
+ '<div class="pomo-settings-divider"></div><label class="pomo-check"><input type="checkbox" name="soundEnabled" '+(prefs.soundEnabled?'checked':'')+'><span>Alarma persistente al terminar el tiempo</span></label><label class="pomo-volume-row" for="pomo-volume"><span>Volumen</span><input type="range" id="pomo-volume" name="volume" min="0" max="100" value="'+prefs.volume+'"><output id="pomo-volume-value">'+prefs.volume+'%</output></label>'+btn('▷ Probar sonido','pomo-test-sound','pomo-test-sound')+
+ '<label class="pomo-check"><input type="checkbox" name="animatePond" '+(prefs.animatePond?'checked':'')+'><span>Animar el fondo</span></label>'+
+ '<label class="pomo-dock-setting"><span>Posición del reloj minimizado</span><select id="pomo-dock-position" aria-label="Posición del reloj minimizado">'+corners.map(([k,l])=>'<option value="'+k+'" '+(corner===k?'selected':'')+' '+(k==='custom'&&corner!=='custom'?'disabled':'')+'>'+l+'</option>').join('')+'</select></label><p class="muted pomo-settings-help">También puedes arrastrarlo desde el asa. Las duraciones nuevas se aplican a la próxima etapa o al reiniciar.</p><button class="btn" type="submit">Guardar ajustes</button></form></aside></section>';
+}
+function pomoMiniMarkup(){
+ const p=pomoEnsure();if(view==='pomodoro'||!p.visited)return '';
+ return '<aside class="pomo-mini" aria-label="Pomodoro minimizado"><button type="button" class="pomo-mini-grip" data-pomo-drag title="Arrastrar reloj; usa las flechas del teclado para moverlo" aria-label="Mover reloj minimizado">⠿</button><button type="button" class="pomo-mini-open" data-action="nav" data-id="pomodoro" title="Abrir Pomodoro"><span class="pomo-mini-ring" data-pomo-progress style="--pomo-progress:'+pomoProgress(p)+'%"><i>◷</i></span><span class="pomo-mini-text"><span>'+pomoPhases[p.phase]+' · '+pomoStatusLabel(p)+'</span><strong data-pomo-time role="timer" aria-label="Tiempo restante">'+pomoTime(pomoMs(p))+'</strong></span><span class="pomo-expand" aria-hidden="true">↗</span></button><button type="button" class="pomo-mini-play" data-action="pomo-toggle" title="'+pomoToggleLabel(p)+'" aria-label="'+pomoToggleLabel(p)+'">'+(p.status==='running'?'Ⅱ':'▶')+'</button>'+(p.status==='running'?'':'<button type="button" class="pomo-mini-close" data-action="pomo-dismiss" aria-label="Ocultar reloj minimizado" title="Ocultar reloj">×</button>')+'</aside>';
+}
+function pomoPaint(now=Date.now()){
+ const p=pomoEnsure(),time=pomoTime(pomoMs(p,now)),progress=pomoProgress(p,now)+'%';
+ document.querySelectorAll('[data-pomo-time]').forEach(el=>{if(el.textContent!==time)el.textContent=time});
+ document.querySelectorAll('[data-pomo-progress]').forEach(el=>el.style.setProperty('--pomo-progress',progress));
+}
+function pomoRefreshUI(){
+ const timerRoot=$('#pomo-timer-root'),miniRoot=$('#pomo-mini-root');
+ if(timerRoot)timerRoot.innerHTML=pomoTimerMarkup();
+ if(miniRoot){if(pomoDrag){pomoDrag.el.classList.remove('pomo-dragging');pomoDrag=null}miniRoot.innerHTML=pomoMiniMarkup()}
+ pomoPositionMini();restoreDesktopHeaderAnimations();pomoPaint();
+}
+function pomoSaveSettings(values){
+ const settings=normalizePomodoroSettings({...values,scene:pomoPrefs().scene,autoAdvance:values.autoAdvance==='on',soundEnabled:values.soundEnabled==='on',animatePond:values.animatePond==='on'});if(settings.soundEnabled)pomoUnlockSound();else pomoStopAlarm();
+ change(s=>{s.settings.pomodoro=settings},false);
+ const p=pomoEnsure();if(p.status==='idle'){p.totalMs=p.remainingMs=pomoDuration(p.phase);pomoSave()}
+ pomoRefreshUI();pomoSceneMount();
+}
+
+// Aviso persistente de fin de etapa: un bucle de audio, no un conjunto de temporizadores.
+let pomoAudio=null,pomoLoopSource=null,pomoLoopGain=null,pomoPreviewSource=null,pomoAlarmBuffer=null,pomoBufferContext=null;
+function pomoStopAlarm(){
+ for(const n of [pomoLoopSource,pomoPreviewSource])if(n){try{n.stop()}catch{}try{n.disconnect()}catch{}}
+ if(pomoLoopGain)try{pomoLoopGain.disconnect()}catch{}
+ pomoLoopSource=null;pomoLoopGain=null;pomoPreviewSource=null;
+}
+function pomoUnlockSound(){
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return Promise.resolve(false);
+  if(!pomoAudio||pomoAudio.state==='closed')pomoAudio=new Audio();
+  // Android y navegadores web exigen una interacción del usuario para habilitar audio.
+  return pomoAudio.state==='running'?Promise.resolve(true):pomoAudio.resume().then(()=>pomoAudio.state==='running').catch(()=>false);
+ }catch{return Promise.resolve(false)}
+}
+function pomoBuildAlarmBuffer(ctx){
+ if(pomoAlarmBuffer&&pomoBufferContext===ctx)return pomoAlarmBuffer;
+ const rate=ctx.sampleRate||44100,buffer=ctx.createBuffer(1,Math.round(rate*2.55),rate),data=buffer.getChannelData(0);
+ // Tres pulsos de campana brillantes y repetibles, con ataque y caída suaves.
+ for(const offset of [0,.58,1.16]){
+  const start=Math.round(offset*rate),count=Math.round(.48*rate);
+  for(let i=0;i<count&&start+i<data.length;i++){
+   const t=i/rate,envelope=Math.min(1,t/.024)*Math.exp(-3.1*t)*Math.min(1,(.48-t)/.065);
+   const wave=.74*Math.sin(2*Math.PI*880*t)+.20*Math.sin(2*Math.PI*1760*t)+.06*Math.sin(2*Math.PI*2640*t);
+   data[start+i]+=envelope*wave*.92;
+  }
+ }
+ pomoBufferContext=ctx;pomoAlarmBuffer=buffer;return buffer;
+}
+function pomoAlarmVoice(loop,volume){
+ if(!pomoAudio||pomoAudio.state!=='running'||volume<=0)return null;
+ try{
+  const ctx=pomoAudio,source=ctx.createBufferSource(),gain=ctx.createGain();
+  source.buffer=pomoBuildAlarmBuffer(ctx);source.loop=loop;gain.gain.value=.94*clamp(volume,0,100)/100;
+  source.connect(gain);gain.connect(ctx.destination);source.start();
+  source.onended=()=>{try{source.disconnect();gain.disconnect()}catch{}if(pomoPreviewSource===source)pomoPreviewSource=null};
+  return {source,gain};
+ }catch{return null}
+}
+function pomoSyncAlarmSound(){
+ const p=pomoEnsure(),prefs=pomoPrefs();
+ if(!p.alarm||!prefs.soundEnabled||prefs.volume<=0){
+  if(pomoLoopSource){pomoStopAlarm()}return false;
+ }
+ if(pomoLoopSource){
+  if(pomoLoopGain)pomoLoopGain.gain.value=.94*prefs.volume/100;
+  return pomoAudio?.state==='running';
+ }
+ if(pomoAudio?.state!=='running')return false;
+ if(pomoPreviewSource)pomoStopAlarm();
+ const voice=pomoAlarmVoice(true,prefs.volume);
+ if(voice){pomoLoopSource=voice.source;pomoLoopGain=voice.gain;return true}
+ return false;
+}
+async function pomoTestSound(){
+ const volume=Number($('#pomo-volume')?.value??pomoPrefs().volume);
+ const ok=await pomoUnlockSound();
+ if(!ok){toast('No se pudo activar el sonido en este dispositivo.');return}
+ if(volume===0){toast('Sube el volumen para probar el aviso.');return}
+ if(pomoEnsure().alarm){pomoSyncAlarmSound();pomoAlarmUI();return}
+ pomoStopAlarm();const voice=pomoAlarmVoice(false,volume);pomoPreviewSource=voice?.source||null;
+}
+function pomoAlarmFinished(){
+ const p=pomoEnsure();if(!p.alarm)return;
+ pomoSyncAlarmSound();pomoAlarmUI();
+ // Si el motor de audio se suspendió, reintentar solo para el aviso que sigue activo.
+ if(pomoPrefs().soundEnabled&&pomoAudio?.state==='suspended'){
+  const owner=pomoOwner,at=p.alarm.at;
+  pomoAudio.resume().then(()=>{if(pomoOwner===owner&&pomoEnsure().alarm?.at===at){pomoSyncAlarmSound();pomoAlarmUI()}}).catch(()=>{});
+ }
+}
+let pomoAlarmRendered='';
+function pomoAlarmMarkup(alarm,p){
+ const cycle=alarm.cycle===true,enabled=pomoPrefs().soundEnabled&&pomoPrefs().volume>0;
+ const soundReady=!!pomoLoopSource&&pomoAudio?.state==='running';
+ return '<div class="pomo-alarm-aurora" aria-hidden="true"></div><div class="pomo-alarm-rings" aria-hidden="true"><i></i><i></i><i></i></div>'+
+ '<div class="pomo-alarm-content"><div class="pomo-alarm-mark" aria-hidden="true">'+(cycle?'✓':'◷')+'</div><p class="pomo-alarm-stage">'+esc(pomoPhases[alarm.phase])+'</p>'+
+ '<h1 id="pomo-alarm-title">'+(cycle?'¡Tres períodos completados!':'¡Tiempo cumplido!')+'</h1><p class="pomo-alarm-next">Siguiente: '+esc(pomoPhases[p.phase])+' · '+esc(pomoTime(pomoDuration(p.phase)))+'</p>'+
+ '<div class="pomo-alarm-actions"><button type="button" data-pomo-alarm-off class="pomo-alarm-off">'+(enabled?'⏻ Apagar alarma':'Cerrar aviso')+'</button>'+
+ (enabled&&!soundReady?'<button type="button" data-pomo-alarm-enable class="pomo-alarm-enable">Activar sonido</button>':'')+
+ '</div></div>';
+}
+function pomoAlarmUI(){
+ const dialog=$('#pomo-alarm-dialog');if(!dialog)return;
+ const p=pomoEnsure(),alarm=p.alarm;
+ if(!alarm){if(dialog.open){try{dialog.close()}catch{dialog.removeAttribute('open')}}pomoAlarmRendered='';return}
+ const id=pomoOwner+':'+alarm.at+':'+String(!!pomoLoopSource&&pomoAudio?.state==='running')+':'+pomoPrefs().soundEnabled+':'+pomoPrefs().volume;
+ if(pomoAlarmRendered!==id){dialog.innerHTML=pomoAlarmMarkup(alarm,p);dialog.classList.toggle('cycle-complete',alarm.cycle===true);pomoAlarmRendered=id;if(dialog.open)dialog.querySelector('[data-pomo-alarm-off]')?.focus?.({preventScroll:true})}
+ if(!dialog.open){
+  try{dialog.showModal()}catch{dialog.setAttribute('open','')}
+  dialog.querySelector('[data-pomo-alarm-off]')?.focus?.({preventScroll:true});
+ }
+}
+function pomoAckAlarm(now=Date.now()){
+ const p=pomoEnsure();if(!p.alarm)return;
+ p.alarm=null;pomoStopAlarm();
+ if(pomoPrefs().autoAdvance){pomoSetPhase(p.phase,true,now);p.notice=pomoPhases[p.phase]+' en curso.'}
+ else p.notice=pomoPhases[p.phase]+' listo.';
+ pomoSave();pomoAlarmUI();pomoRefreshUI();
+ if(p.status==='running'&&pomoPrefs().soundEnabled)pomoUnlockSound();
+}
+const alarmDialog=$('#pomo-alarm-dialog');
+alarmDialog?.addEventListener('cancel',e=>e.preventDefault());
+alarmDialog?.addEventListener('click',async e=>{
+ if(e.target?.closest?.('[data-pomo-alarm-off]')){pomoAckAlarm();return}
+ if(e.target?.closest?.('[data-pomo-alarm-enable]')){
+  const ok=await pomoUnlockSound();if(ok){pomoSyncAlarmSound();pomoAlarmUI()}else toast('No se pudo activar el sonido. Revisa el volumen del dispositivo.');
+ }
+});
+
+// La posición del reloj se conserva en coordenadas relativas del área útil de cada dispositivo.
+const pomoCornerPositions={tl:{x:0,y:0},tr:{x:1,y:0},bl:{x:0,y:1},br:{x:1,y:1}};
+function pomoNormalizePosition(v){return {x:Number.isFinite(v?.x)?clamp(v.x,0,1):1,y:Number.isFinite(v?.y)?clamp(v.y,0,1):1}}
+function pomoCornerName(v){
+ const p=pomoNormalizePosition(v);return Object.keys(pomoCornerPositions).find(k=>pomoCornerPositions[k].x===p.x&&pomoCornerPositions[k].y===p.y)||'custom';
+}
+function pomoDockBounds(el,headerBottom=desktopHeaderVisibleBottom()){
+ const r=el.getBoundingClientRect(),viewport=window.visualViewport,w=viewport?.width||window.innerWidth||document.documentElement.clientWidth,h=viewport?.height||window.innerHeight||document.documentElement.clientHeight;
+ const dx=viewport?.offsetLeft||0,dy=viewport?.offsetTop||0,gap=10;
+ const dock=$('.activity-dock')?.getBoundingClientRect();
+ const minX=dx+gap,maxX=Math.max(minX,dx+w-gap-r.width);
+ const minY=Math.max(dy+gap,headerBottom+gap);
+ const bottom=Math.min(dy+h-gap,dock&&dock.top>minY?dock.top-gap:dy+h-gap);
+ const maxY=Math.max(dy+gap,bottom-r.height);
+ // En pantallas muy pequeñas el reloj tiene prioridad sobre el espacio de reserva.
+ return {minX,maxX,minY:Math.min(minY,maxY),maxY};
+}
+function pomoPositionMini(){
+ const el=$('.pomo-mini');if(!el||!el.isConnected)return;
+ const b=pomoDockBounds(el,desktopHeaderAuto&&!pomoDrag?desktopHeaderReservedHeight():desktopHeaderVisibleBottom()),p=pomoNormalizePosition(pomoEnsure().miniPosition);
+ Object.assign(el.style,{left:Math.round(b.minX+p.x*(b.maxX-b.minX))+'px',top:Math.round(b.minY+p.y*(b.maxY-b.minY))+'px',right:'auto',bottom:'auto'});
+}
+function pomoSetDockCorner(value){
+ if(!Object.hasOwn(pomoCornerPositions,value))return;
+ pomoEnsure().miniPosition={...pomoCornerPositions[value]};pomoSave();pomoPositionMini();
+}
+let pomoDrag=null;
+function pomoMoveDockTo(x,y,el){
+ const b=pomoDockBounds(el);
+ pomoEnsure().miniPosition={x:b.maxX===b.minX?1:clamp((x-b.minX)/(b.maxX-b.minX),0,1),y:b.maxY===b.minY?1:clamp((y-b.minY)/(b.maxY-b.minY),0,1)};
+ pomoPositionMini();
+}
+app.addEventListener('pointerdown',e=>{
+ const grip=e.target?.closest?.('[data-pomo-drag]');if(!grip||(e.button!==undefined&&e.button!==0))return;
+ const el=grip.closest('.pomo-mini');if(!el)return;
+ e.preventDefault();const r=el.getBoundingClientRect();
+ if(desktopApp){detachDesktopHeaderMini(el);el.style.left=r.left+'px';el.style.top=r.top+'px'}
+ pomoDrag={id:e.pointerId,grip,el,dx:e.clientX-r.left,dy:e.clientY-r.top};el.classList.add('pomo-dragging');
+ try{grip.setPointerCapture(e.pointerId)}catch{}
+});
+app.addEventListener('pointermove',e=>{
+ if(!pomoDrag||pomoDrag.id!==e.pointerId)return;
+ if(!pomoDrag.el.isConnected){pomoDrag=null;return}
+ e.preventDefault();pomoMoveDockTo(e.clientX-pomoDrag.dx,e.clientY-pomoDrag.dy,pomoDrag.el);
+},{passive:false});
+function pomoEndDrag(e){
+ if(!pomoDrag||pomoDrag.id!==e.pointerId)return;
+ pomoDrag.el.classList.remove('pomo-dragging');pomoSave();pomoDrag=null;pomoPositionMini();
+}
+app.addEventListener('pointerup',pomoEndDrag);
+app.addEventListener('pointercancel',pomoEndDrag);
+app.addEventListener('lostpointercapture',pomoEndDrag);
+app.addEventListener('keydown',e=>{
+ const grip=e.target?.closest?.('[data-pomo-drag]');if(!grip)return;const el=grip.closest('.pomo-mini'),r=el.getBoundingClientRect();
+ const step=e.shiftKey?60:20,steps={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]};
+ if(e.key==='Home'){e.preventDefault();pomoSetDockCorner('br')}
+ else if(steps[e.key]){e.preventDefault();pomoMoveDockTo(r.left+steps[e.key][0],r.top+steps[e.key][1],el);pomoSave()}
+});
+window.addEventListener('resize',()=>{measureDesktopHeader();pomoPositionMini();pomoSceneMount()});
+window.visualViewport?.addEventListener('resize',pomoPositionMini);
+window.visualViewport?.addEventListener('scroll',pomoPositionMini);
+
+// Pantalla completa: ventana nativa en Windows, Fullscreen API en Android.
+let appFullRequested=false,desktopFullscreen=false,appFullBusy=false;
+const nativeDesktop=window.copiDesktop&&typeof window.copiDesktop.setFullscreen==='function'?window.copiDesktop:null;
+// La cabecera retráctil pertenece al equipo, no a los datos que se sincronizan.
+const desktopApp=!!nativeDesktop||location.protocol==='atreus:'||/Electron\//i.test(navigator.userAgent||'');
+const desktopHeaderKey='copiplanner-desktop-header-autohide-v1';
+let desktopHeaderAuto=desktopApp&&localStorage.getItem(desktopHeaderKey)==='1';
+let desktopHeaderShown=!desktopHeaderAuto,desktopHeaderHideTimer=null,desktopHeaderPointerY=Infinity;
+let desktopHeaderObserver=null,desktopHeaderMeasured=0,desktopHeaderFlight=null;
+const desktopHeaderDuration=1050,desktopHeaderEase='cubic-bezier(.42,0,.24,1)';
+const desktopHeaderTranslate=y=>'translate3d(0,'+y+'px,0)';
+function desktopHeaderLayer(){return $('.desktop-content-motion')}
+function captureDesktopHeaderGeometry(){
+ const header=$('.app-header'),layer=desktopHeaderLayer(),card=$('.pomo-main-card'),mini=$('.pomo-mini');
+ const layerTop=layer?.getBoundingClientRect().top;
+ return {headerTop:header?.getBoundingClientRect().top,layerTop,
+  cardOffset:card&&Number.isFinite(layerTop)?card.getBoundingClientRect().top-layerTop:null,
+  miniTop:mini?.getBoundingClientRect().top};
+}
+function endDesktopHeaderFlight(flight=desktopHeaderFlight){
+ if(!flight)return;
+ if(desktopHeaderFlight===flight){desktopHeaderFlight=null;delete document.documentElement.dataset.headerMotion}
+ for(const animation of flight.animations){try{animation.cancel()}catch{}}
+}
+function detachDesktopHeaderMini(el){
+ const flight=desktopHeaderFlight;if(!flight)return;
+ if(flight.miniAnimation?.effect?.target===el){flight.miniAnimation.cancel();flight.miniAnimation=null}
+ flight.miniDelta=null;
+}
+function animateDesktopHeaderPart(flight,el,delta,syncTo=null){
+ if(!el||!Number.isFinite(delta)||Math.abs(delta)<.1||typeof el.animate!=='function')return null;
+ try{
+  const animation=el.animate([{transform:desktopHeaderTranslate(delta)},{transform:desktopHeaderTranslate(0)}],
+   {duration:desktopHeaderDuration,easing:desktopHeaderEase,fill:'both'});
+  if(syncTo&&syncTo.startTime!==null)animation.startTime=syncTo.startTime;
+  flight.animations.push(animation);return animation;
+ }catch{return null}
+}
+// FLIP: se mide la posición visible, se calcula la distribución final una sola vez,
+// y se desplazan las capas con transformaciones, no con padding o altura animados.
+function moveDesktopHeader(shown){
+ if(!desktopHeaderAuto||desktopHeaderShown===shown)return;
+ const before=captureDesktopHeaderGeometry(),root=document.documentElement;
+ endDesktopHeaderFlight();
+ desktopHeaderShown=shown;syncDesktopHeaderMode();
+ const header=$('.app-header'),layer=desktopHeaderLayer();
+ if(!pomoDrag)pomoPositionMini();
+ if(!header||!layer||!motionEnabled()||typeof layer.animate!=='function')return;
+ root.dataset.headerMotion='true';
+ // A partir de aquí la distribución ya está en su posición FINAL.
+ // La primera transformación compensa exactamente cualquier cambio de posición visible.
+ const after=captureDesktopHeaderGeometry(),flight={animations:[],view,cardDelta:null,miniDelta:null,anchor:null,cardAnimation:null,miniAnimation:null};
+ desktopHeaderFlight=flight;
+ // La cabecera tiene una traslación propia en CSS para el estado oculto.
+ // Su animación es absoluta, para que el valor final coincida con esa base.
+ const finalHeaderY=shown?0:-desktopHeaderHeight();
+ try{
+  if(Number.isFinite(before.headerTop)){
+   const a=header.animate([{transform:desktopHeaderTranslate(before.headerTop)},{transform:desktopHeaderTranslate(finalHeaderY)}],
+    {duration:desktopHeaderDuration,easing:desktopHeaderEase,fill:'both'});
+   flight.animations.push(a);flight.anchor=a;
+  }
+ }catch{}
+ const layerDelta=(before.layerTop??after.layerTop)-after.layerTop;
+ const layerAnimation=animateDesktopHeaderPart(flight,layer,layerDelta,flight.anchor);
+ if(!flight.anchor)flight.anchor=layerAnimation;
+ if(Number.isFinite(before.cardOffset)&&Number.isFinite(after.cardOffset)){
+  flight.cardDelta=before.cardOffset-after.cardOffset;
+  flight.cardAnimation=animateDesktopHeaderPart(flight,$('.pomo-main-card'),flight.cardDelta,flight.anchor);
+ }
+ if(!pomoDrag&&Number.isFinite(before.miniTop)&&Number.isFinite(after.miniTop)){
+  flight.miniDelta=before.miniTop-after.miniTop;
+  flight.miniAnimation=animateDesktopHeaderPart(flight,$('.pomo-mini'),flight.miniDelta,flight.anchor);
+ }
+ if(flight.anchor?.finished)flight.anchor.finished.then(()=>{if(desktopHeaderFlight===flight)endDesktopHeaderFlight(flight)},()=>{});
+ else endDesktopHeaderFlight(flight);
+}
+// Se conservan la cabecera y la capa de contenido aunque se actualicen las tarjetas.
+function commitPlannerMarkup(markup){
+ if(!desktopApp){app.innerHTML=markup;return}
+ const template=document.createElement('template');template.innerHTML=markup;
+ const fresh=template.content.firstElementChild,freshMain=fresh?.querySelector(':scope > .main');
+ if(!fresh||!freshMain){app.innerHTML=markup;return}
+ const shell=app.querySelector('.shell'),layer=shell?.querySelector(':scope > .desktop-content-motion'),header=shell?.querySelector(':scope > .app-header');
+ if(!layer||!header){
+  const newLayer=document.createElement('div');newLayer.className='desktop-content-motion';
+  freshMain.replaceWith(newLayer);newLayer.append(freshMain);app.replaceChildren(fresh);return;
+ }
+ const freshHeader=fresh.querySelector(':scope > .app-header');
+ header.replaceChildren(...freshHeader.childNodes);
+ layer.replaceChildren(freshMain);
+ for(const id of ['activity-selection-root','pomo-mini-root']){
+  const old=shell.querySelector('#'+id),next=fresh.querySelector('#'+id);
+  if(old&&next)old.replaceChildren(...next.childNodes);
+ }
+}
+function restoreDesktopHeaderAnimations(){
+ const flight=desktopHeaderFlight;if(!flight||!flight.anchor||flight.anchor.playState==='finished')return;
+ // Si una actualización reemplaza el reloj, retoma el mismo fotograma de la
+ // transición, usando el tiempo original en lugar de reiniciar la animación.
+ const card=$('.pomo-main-card'),mini=$('.pomo-mini');
+ if(flight.view===view&&card&&flight.cardAnimation?.effect?.target!==card&&Number.isFinite(flight.cardDelta)){
+  flight.cardAnimation=animateDesktopHeaderPart(flight,card,flight.cardDelta,flight.anchor);
+ }
+ if(!pomoDrag&&mini&&flight.miniAnimation?.effect?.target!==mini&&Number.isFinite(flight.miniDelta)){
+  flight.miniAnimation=animateDesktopHeaderPart(flight,mini,flight.miniDelta,flight.anchor);
+ }
+}
+function desktopHeaderHeight(){return desktopHeaderMeasured||desktopHeaderRect()?.height||0}
+function measureDesktopHeader(){
+ if(!desktopApp)return;
+ const rect=desktopHeaderRect();if(!rect||rect.height<=0)return;
+ // Medir la caja real, incluso cuando está fuera del área visible.
+ const height=rect.height;
+ if(Math.abs(height-desktopHeaderMeasured)<.1)return;
+ desktopHeaderMeasured=height;
+ document.documentElement.style.setProperty('--desktop-header-height',height+'px');
+ if(!pomoDrag)pomoPositionMini();
+}
+function bindDesktopHeaderLayout(){
+ if(!desktopApp)return;
+ desktopHeaderObserver?.disconnect();desktopHeaderObserver=null;
+ const header=$('.app-header');if(!header)return;
+ measureDesktopHeader();
+ if(typeof ResizeObserver==='function'){
+  desktopHeaderObserver=new ResizeObserver(measureDesktopHeader);
+  desktopHeaderObserver.observe(header);
+ }
+}
+function desktopHeaderKeyboardFocus(){
+ const a=document.activeElement;
+ return !!(a?.closest?.('.app-header')&&a.matches?.(':focus-visible'));
+}
+function desktopHeaderRect(){return $('.app-header')?.getBoundingClientRect()}
+function desktopHeaderReservedHeight(){return desktopHeaderAuto?(desktopHeaderShown?desktopHeaderHeight():0):desktopHeaderRect()?.height||0}
+function desktopHeaderVisibleBottom(){
+ const rect=desktopHeaderRect();
+ return desktopHeaderAuto?Math.max(0,rect?.bottom||0):rect?.bottom||0;
+}
+function syncDesktopHeaderMode(){
+ const root=document.documentElement;
+ root.dataset.headerAutohide=desktopHeaderAuto?'true':'false';
+ root.dataset.headerVisible=(!desktopHeaderAuto||desktopHeaderShown)?'true':'false';
+}
+function showDesktopHeader(){
+ if(!desktopHeaderAuto)return;
+ clearTimeout(desktopHeaderHideTimer);desktopHeaderHideTimer=null;
+ if(!desktopHeaderShown)moveDesktopHeader(true)
+}
+function hideDesktopHeader(){
+ clearTimeout(desktopHeaderHideTimer);desktopHeaderHideTimer=null;
+ if(!desktopHeaderAuto||!desktopHeaderShown)return;
+ moveDesktopHeader(false);
+}
+function scheduleDesktopHeaderHide(){
+ if(!desktopHeaderAuto||!desktopHeaderShown||desktopHeaderHideTimer!==null||desktopHeaderKeyboardFocus())return;
+ desktopHeaderHideTimer=setTimeout(()=>{
+  desktopHeaderHideTimer=null;
+  const height=desktopHeaderHeight();
+  if(desktopHeaderPointerY>height+8&&!desktopHeaderKeyboardFocus())hideDesktopHeader();
+ },420);
+}
+function setDesktopHeaderAutoHide(enabled){
+ if(!desktopApp)return;
+ clearTimeout(desktopHeaderHideTimer);desktopHeaderHideTimer=null;
+ endDesktopHeaderFlight();desktopHeaderAuto=!!enabled;desktopHeaderShown=!desktopHeaderAuto;
+ localStorage.setItem(desktopHeaderKey,desktopHeaderAuto?'1':'0');
+ syncDesktopHeaderMode();pomoPositionMini();pomoSceneMount();
+}
+function desktopHeaderSettings(){
+ if(!desktopApp)return '';
+ return '<div class="desktop-header-setting"><div class="settings-row"><label for="desktop-header-mode">Barra superior (PC)</label><select id="desktop-header-mode"><option value="visible" '+(!desktopHeaderAuto?'selected':'')+'>Siempre visible</option><option value="auto" '+(desktopHeaderAuto?'selected':'')+'>Ocultar automáticamente</option></select></div><p class="muted">Acerca el cursor al borde superior de la ventana para mostrar la navegación. Esta preferencia solo se guarda en este PC.</p></div>';
+}
+if(desktopApp){
+ document.addEventListener('pointermove',e=>{
+  if(!desktopHeaderAuto||e.pointerType==='touch')return;
+  desktopHeaderPointerY=e.clientY;
+  const height=desktopHeaderShown?desktopHeaderHeight():0;
+  if((e.clientY<=12&&(!e.buttons||desktopHeaderShown))||(desktopHeaderShown&&e.clientY<=height+8))showDesktopHeader();
+  else scheduleDesktopHeaderHide();
+ },{passive:true});
+ document.addEventListener('pointerleave',()=>{desktopHeaderPointerY=Infinity;scheduleDesktopHeaderHide()},{passive:true});
+ document.addEventListener('focusin',e=>{if(desktopHeaderAuto&&e.target?.closest?.('.app-header'))showDesktopHeader()});
+ document.addEventListener('focusout',()=>setTimeout(scheduleDesktopHeaderHide,0));
+ window.addEventListener('blur',()=>{desktopHeaderPointerY=Infinity;hideDesktopHeader()});
+}
+
+const browserIsFull=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+const appIsFull=()=>desktopFullscreen||browserIsFull();
+function appFullButton(){
+ const full=appIsFull(),label=full?'Salir de pantalla completa':'Pantalla completa de la app';
+ return '<button type="button" id="app-fullscreen-button" class="app-fullscreen-toggle" data-action="app-fullscreen" aria-label="'+label+'" title="'+label+(nativeDesktop?' (F11)':'')+'" aria-pressed="'+full+'">'+(full?'⤡':'⤢')+'</button>';
+}
+function appUpdateFullButton(){
+ const full=appIsFull(),label=full?'Salir de pantalla completa':'Pantalla completa de la app',button=$('#app-fullscreen-button');
+ if(button){button.setAttribute('aria-pressed',String(full));button.setAttribute('aria-label',label);button.title=label+(nativeDesktop?' (F11)':'');button.textContent=full?'⤡':'⤢'}
+ document.documentElement.dataset.appFullscreen=full?'true':'false';
+}
+async function browserSetFullscreen(enabled){
+ if(enabled){
+  const request=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen;
+  if(!request)return false;
+  await request.call(document.documentElement);
+ }else if(browserIsFull()){
+  const exit=document.exitFullscreen||document.webkitExitFullscreen;
+  if(!exit)return false;
+  await exit.call(document);
+ }
+ return browserIsFull()===enabled;
+}
+async function appSetFullscreen(enabled){
+ // Se expande toda la aplicación; la barra superior puede ocultarse en Windows.
+ if(nativeDesktop){
+  try{desktopFullscreen=(await nativeDesktop.setFullscreen(enabled))===true}catch{desktopFullscreen=false}
+  if(!enabled&&browserIsFull())await browserSetFullscreen(false);
+  if(enabled&&!desktopFullscreen&&!browserIsFull())await browserSetFullscreen(true);
+ }else await browserSetFullscreen(enabled);
+ appUpdateFullButton();return appIsFull()===enabled;
+}
+async function appToggleFull(){
+ if(appFullBusy)return;
+ appFullBusy=true;
+ try{
+  const wanted=!appIsFull();appFullRequested=wanted;
+  const ok=await appSetFullscreen(wanted);
+  if(!ok){appFullRequested=false;toast('El dispositivo no permitió cambiar a pantalla completa.')}
+ }catch{appFullRequested=false;toast('No se pudo cambiar la pantalla completa en este dispositivo.')}
+ finally{appFullBusy=false;appUpdateFullButton();pomoPositionMini();pomoSceneMount()}
+}
+function appFullscreenChanged(value){
+ if(nativeDesktop&&typeof value==='boolean')desktopFullscreen=value;
+ if(!appIsFull())appFullRequested=false;
+ appUpdateFullButton();pomoPositionMini();pomoSceneMount();
+}
+document.addEventListener('fullscreenchange',()=>appFullscreenChanged());
+document.addEventListener('webkitfullscreenchange',()=>appFullscreenChanged());
+function initDesktopFullscreen(){
+ appUpdateFullButton();if(!nativeDesktop)return;
+ nativeDesktop.onFullscreenChange?.(enabled=>appFullscreenChanged(enabled));
+ nativeDesktop.getFullscreen?.().then(enabled=>appFullscreenChanged(enabled)).catch(()=>{});
+}
+// Cambiar de sección no desactiva la pantalla completa.
+let pomoSettingsOpen=false;
+function pomoApplySceneMode(){
+ const scene=$('#pomo-scene'),settings=$('#pomo-settings-panel'),gear=$('#pomo-settings-button');
+ if(!scene)return;
+ if(settings)settings.hidden=!pomoSettingsOpen;
+ if(gear)gear.setAttribute('aria-expanded',String(pomoSettingsOpen));
+ appUpdateFullButton();
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!pomoEnsure().alarm&&!modal?.open){
+  if(view==='pomodoro'&&pomoSettingsOpen){pomoSettingsOpen=false;pomoApplySceneMode()}
+  else if(appIsFull()&&nativeDesktop){e.preventDefault();appToggleFull()}
+ }
+ if(e.key==='F11'&&!nativeDesktop&&document.documentElement.requestFullscreen){e.preventDefault();appToggleFull()}
+});
+function pomoToggleSettings(){pomoSettingsOpen=!pomoSettingsOpen;pomoApplySceneMode();if(pomoSettingsOpen)$('#pomo-settings-panel input')?.focus?.({preventScroll:true})}
+
+// Koi con fotografías ilustradas originales, flexión de la cola y navegación por inercia.
+let pondCanvas=null,pondFrame=0,pondObserver=null,pondLast=0,pondElapsed=0;
+let pondSprite=null,pondSpriteReady=false,pondWorld={w:0,h:0,agents:[],ripples:[]},pondTap=null;
+const pondSpriteBoxes=[[173,5,1175,325],[171,349,1180,332],[174,697,1178,327]];
+const pondFish=[
+ {seed:0,kind:0,size:1.03,base:'#eadccd',patch:'#da6036',mark:'#344b4b',x:.22,y:.24,heading:.3},
+ {seed:1,kind:2,size:.84,base:'#f0e9d5',patch:'#ba432b',mark:'#29363a',x:.76,y:.27,heading:2.15},
+ {seed:2,kind:1,size:1.10,base:'#ecb77b',patch:'#df7236',mark:'#885031',x:.72,y:.76,heading:3.5},
+ {seed:3,kind:0,size:.83,base:'#e9e7df',patch:'#dd7c49',mark:'#687a7a',x:.27,y:.73,heading:-1.1},
+ {seed:4,kind:2,size:.94,base:'#e3d9c7',patch:'#c44538',mark:'#384d50',x:.84,y:.52,heading:2.7},
+ {seed:5,kind:1,size:.72,base:'#e2c796',patch:'#b3633a',mark:'#8a664a',x:.13,y:.49,heading:-.8}
+];
+function pondLoadSprite(){
+ if(pondSprite||typeof Image!=='function')return;
+ pondSprite=new Image();
+ pondSprite.onload=()=>{pondSpriteReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};
+ pondSprite.onerror=()=>{pondSpriteReady=false};
+ pondSprite.src='pomo-koi-sprites.png?v=0.10.1';
+}
+function pondWorldSize(w,h){
+ const world=pondWorld,scale=clamp(Math.min(w,h)/680,.32,1.45);
+ if(!world.agents.length){
+  world.agents=pondFish.map(f=>({...f,x:f.x*w,y:f.y*h,heading:f.heading,velocity:(15+f.seed*1.8)*scale,swim:f.seed*1.35,turn:0,target:null,attract:null}));
+ }else if(world.w!==w||world.h!==h){
+  for(const f of world.agents){
+   const ratioX=w/(world.w||w),ratioY=h/(world.h||h);
+   f.x*=ratioX;f.y*=ratioY;f.target=null;
+   if(f.attract){f.attract.x*=ratioX;f.attract.y*=ratioY}
+  }
+  world.ripples.forEach(r=>{r.x*=w/(world.w||w);r.y*=h/(world.h||h)});
+ }
+ world.w=w;world.h=h;return scale;
+}
+const pondAngle=a=>Math.atan2(Math.sin(a),Math.cos(a));
+function pondWaypoint(f,w,h,t){
+ // Waypoints distribuídos, fuera de los bordes. La dirección interpola en vez de saltar.
+ const a=f.seed*2.13+t*.19+Math.random()*2;
+ return {x:w*(.5+.33*Math.cos(a)),y:h*(.5+.34*Math.sin(a*1.21+.3)),until:t+14+Math.random()*11};
+}
+function pondStep(t,dt,w,h,scale){
+ if(dt<=0)return;
+ const agents=pondWorld.agents,baseLen=136*scale;
+ for(const f of agents){
+  const length=baseLen*f.size,margin=Math.min(length*.55,Math.min(w,h)*.15);
+  let tx,ty,attracted=!!f.attract&&t<f.attract.until;
+  if(attracted){
+   const a=f.attract.angle+(t-f.attract.start)*.26,r=Math.max(22,length*.31);
+   tx=clamp(f.attract.x+Math.cos(a)*r,margin,w-margin);
+   ty=clamp(f.attract.y+Math.sin(a)*r,margin,h-margin);
+  }else{
+   f.attract=null;
+   if(!f.target||t>f.target.until||Math.hypot(f.target.x-f.x,f.target.y-f.y)<length*.40)f.target=pondWaypoint(f,w,h,t);
+   tx=f.target.x;ty=f.target.y;
+  }
+  let dx=tx-f.x,dy=ty-f.y,dist=Math.hypot(dx,dy)||1;
+  let vx=dx/dist,vy=dy/dist;
+  // Separación suave entre vecinos, sin colisiones ni teletransportaciones.
+  for(const other of agents){
+   if(other===f)continue;
+   const x=f.x-other.x,y=f.y-other.y,d=Math.hypot(x,y)||.01,separation=length*.76;
+   if(d<separation){const repel=(1-d/separation)*1.25;vx+=x/d*repel;vy+=y/d*repel}
+  }
+  const edge=margin*1.65;
+  if(f.x<edge)vx+=(edge-f.x)/edge*1.8;
+  if(f.x>w-edge)vx-=(f.x-w+edge)/edge*1.8;
+  if(f.y<edge)vy+=(edge-f.y)/edge*1.8;
+  if(f.y>h-edge)vy-=(f.y-h+edge)/edge*1.8;
+  const direction=Math.atan2(vy,vx),delta=pondAngle(direction-f.heading),turnLimit=attracted?1.35:.86;
+  const angular=clamp(delta*1.55,-turnLimit,turnLimit);
+  f.turn+=(angular-f.turn)*(1-Math.exp(-dt*4));f.heading=pondAngle(f.heading+f.turn*dt);
+  const cruising=(18+f.seed*2.0)*scale,desired=cruising*(attracted?1.95:1)*(dist<length*.7?.58:1);
+  f.velocity+=(desired-f.velocity)*(1-Math.exp(-dt*1.7));
+  f.x=clamp(f.x+Math.cos(f.heading)*f.velocity*dt,margin*.48,w-margin*.48);
+  f.y=clamp(f.y+Math.sin(f.heading)*f.velocity*dt,margin*.48,h-margin*.48);
+  f.swim+=dt*(2.1+f.velocity/(14*scale));
+ }
+}
+function pondAttract(clientX,clientY){
+ if(!pondCanvas?.isConnected||(view==='pomodoro'&&!pomoPrefs().animatePond)||!motionEnabled())return;
+ const r=pondCanvas.getBoundingClientRect(),x=clamp(clientX-r.left,0,r.width),y=clamp(clientY-r.top,0,r.height);
+ if(!r.width||!r.height)return;
+ pondWorldSize(r.width,r.height);
+ pondWorld.ripples.push({x,y,start:pondElapsed});
+ if(pondWorld.ripples.length>10)pondWorld.ripples.shift();
+ const sorted=pondWorld.agents.map(f=>({f,d:Math.hypot(f.x-x,f.y-y)})).sort((a,b)=>a.d-b.d);
+ const radius=Math.min(r.width,r.height)*.46;
+ const chosen=sorted.filter(o=>o.d<radius).slice(0,4);
+ if(!chosen.length&&sorted.length)chosen.push(sorted[0]);
+ for(const [i,{f}] of chosen.entries()){
+  f.attract={x,y,angle:Math.atan2(f.y-y,f.x-x)+i*.8,start:pondElapsed,until:pondElapsed+8.5};f.target=null;
+ }
+}
+app.addEventListener('pointerdown',e=>{
+ const scene=e.target?.closest?.('#pomo-scene,#today-hero');
+ if(!scene||scene.dataset.scene!=='pond'||e.target.closest('button,input,select,label,form,.pomo-main-card,.pomo-settings-panel')||(e.button!==undefined&&e.button!==0))return;
+ pondTap={id:e.pointerId,x:e.clientX,y:e.clientY};
+});
+app.addEventListener('pointerup',e=>{
+ if(!pondTap||pondTap.id!==e.pointerId)return;
+ const tap=pondTap;pondTap=null;
+ if(['pomodoro','today'].includes(view)&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<14)pondAttract(e.clientX,e.clientY);
+});
+app.addEventListener('pointercancel',()=>{pondTap=null});
+function pondKoiSprite(ctx,f,length,t){
+ const [sx,sy,sw,sh]=pondSpriteBoxes[f.kind],height=length*sh/sw;
+ // Malla de tiras continuas: cabeza casi estable, cuerpo y cola se ondulan con la velocidad.
+ const curve=u=>{const z=1-u;return length*(.042*Math.sin(f.swim-z*4.1)*Math.pow(z,1.7)-.052*f.turn*Math.pow(z,2.1))};
+ const slices=Math.round(clamp(length/5,16,26)),strip=length/slices;
+ ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.heading);
+ ctx.save();ctx.translate(-2,3);ctx.fillStyle='#00151660';ctx.beginPath();ctx.ellipse(2,2,length*.39,height*.33,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.globalAlpha=.84+.045*Math.sin(t*.55+f.seed);
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+ for(let j=0;j<slices;j++){
+  const u=j/slices,next=(j+1)/slices,y=curve(u),dy=curve(next)-y;
+  ctx.save();ctx.transform(1,dy/strip,0,1,-length/2+j*strip,y-height/2);
+  const over=j<slices-1?.55:0;
+  ctx.drawImage(pondSprite,sx+j*sw/slices,sy,sw/slices+over*sw/length,sh,0,0,strip+over,height);
+  ctx.restore();
+ }
+ ctx.restore();
+}
+
+function pondFishDraw(ctx,x,y,angle,size,t,f){
+ ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.scale(size,size);
+ const flex=Math.sin(f.swim||t*3.3+f.seed)*5.5,tail=flex*1.8,fin=Math.sin(t*3.7+f.seed)*2;
+ // Sombra bajo la silueta y aletas traslúcidas.
+ ctx.save();ctx.translate(-2,4);ctx.globalAlpha=.20;ctx.fillStyle='#001a1b';ctx.beginPath();ctx.ellipse(1,2,39,12,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ ctx.fillStyle=f.base+'9a';
+ ctx.beginPath();ctx.moveTo(-29,flex);ctx.bezierCurveTo(-40,tail-6,-51,tail-17,-63,tail-12);ctx.quadraticCurveTo(-56,tail,-62,tail+12);ctx.bezierCurveTo(-47,tail+15,-40,tail+5,-29,flex);ctx.fill();
+ for(const sign of [-1,1]){
+  ctx.beginPath();ctx.moveTo(12,sign*7);ctx.bezierCurveTo(9,sign*(16+fin),-9,sign*(24+fin),-17,sign*17);ctx.quadraticCurveTo(-12,sign*10,-5,sign*7);ctx.closePath();ctx.fill();
+ }
+ ctx.beginPath();ctx.moveTo(-34,flex);ctx.bezierCurveTo(-18,flex*.5,-1,-13,17,-11);ctx.bezierCurveTo(34,-12,40,-5,40,0);ctx.bezierCurveTo(40,5,34,12,17,11);ctx.bezierCurveTo(-1,13,-18,flex*.5,-34,flex);ctx.closePath();
+ const g=ctx.createLinearGradient(0,-13,0,13);g.addColorStop(0,'#a4b4aa');g.addColorStop(.38,f.base);g.addColorStop(.56,f.base);g.addColorStop(1,'#718b81');ctx.fillStyle=g;ctx.fill();
+ ctx.save();ctx.clip();
+ const patches=f.seed%2===0?[[22,-3,12,7],[-5,3,13,7],[-23,-2,9,6]]:[[27,3,10,8],[3,-3,13,7],[-18,5,10,6]];
+ for(const [i,[px,py,rx,ry]] of patches.entries()){
+  ctx.fillStyle=i===1&&f.seed%3===0?f.mark:f.patch;
+  ctx.beginPath();ctx.moveTo(px+rx,py);ctx.bezierCurveTo(px+rx*.7,py-ry*1.3,px-rx*.6,py-ry*.6,px-rx,py-2);ctx.bezierCurveTo(px-rx*.8,py+ry,px+rx*.5,py+ry*1.1,px+rx,py);ctx.fill();
+ }
+ ctx.strokeStyle='#ffffff21';ctx.lineWidth=.55;
+ for(let j=-27;j<23;j+=5){ctx.beginPath();ctx.arc(j,0,5,Math.PI*.62,Math.PI*1.38);ctx.stroke()}
+ const highlight=ctx.createLinearGradient(0,-12,0,12);highlight.addColorStop(0,'#ffffff00');highlight.addColorStop(.42,'#ffffff46');highlight.addColorStop(.57,'#ffffff00');ctx.fillStyle=highlight;ctx.fillRect(-35,-13,78,26);
+ ctx.restore();
+ ctx.fillStyle='#183132';for(const ey of [-6,6]){ctx.beginPath();ctx.arc(30,ey,1.7,0,Math.PI*2);ctx.fill();ctx.fillStyle='#dfe4d5';ctx.beginPath();ctx.arc(30.5,ey-.5,.55,0,Math.PI*2);ctx.fill();ctx.fillStyle='#183132'}
+ ctx.strokeStyle='#e1d7bb65';ctx.lineWidth=.8;for(const fsign of [-1,1]){ctx.beginPath();ctx.moveTo(38,fsign*3);ctx.quadraticCurveTo(44,fsign*5,45,fsign*7);ctx.stroke()}
+ ctx.restore();
+}
+function pondDraw(t,dt=0){
+ const canvas=pondCanvas;if(!canvas?.isConnected)return;
+ const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!w||!h)return;
+ const dpi=Math.min(window.devicePixelRatio||1,1.5),cw=Math.round(w*dpi),ch=Math.round(h*dpi);
+ if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,w,h);
+ const short=Math.min(w,h),scale=pondWorldSize(w,h);
+ // Reflejos anchos y muy suaves que parecen luz refractada por el agua.
+ for(let i=0;i<3;i++){
+  const x=w*(.20+i*.30+.05*Math.sin(t*.12+i*1.9)),y=h*(.22+i*.27+.035*Math.sin(t*.16+i));
+  const radius=short*(.38+i*.07),g=ctx.createRadialGradient(x,y,0,x,y,radius);
+  g.addColorStop(0,'rgba(173,218,187,.045)');g.addColorStop(.38,'rgba(148,205,196,.020)');g.addColorStop(1,'rgba(148,205,196,0)');
+  ctx.fillStyle=g;ctx.fillRect(x-radius,y-radius,radius*2,radius*2);
+ }
+ for(let k=0,steps=Math.max(1,Math.ceil(dt/.018));k<steps;k++)pondStep(t-dt+(k+1)*dt/steps,dt/steps,w,h,scale);
+ // Reflejos de superficie; los círculos nacidos del toque se expanden y desaparecen.
+ for(let i=0;i<5;i++){
+  const phase=((t*.045+i*.197)%1),rx=(.055+phase*.09)*short,px=w*(.14+((i*37)%70)/100),py=h*(.12+((i*31)%74)/100);
+  ctx.strokeStyle='rgba(151,233,220,'+(.035*Math.sin(phase*Math.PI))+')';ctx.lineWidth=.55;
+  ctx.beginPath();ctx.ellipse(px,py,rx,rx*.72,Math.sin(i)*.5,0,Math.PI*2);ctx.stroke();
+ }
+ pondWorld.ripples=pondWorld.ripples.filter(r=>t-r.start<2.2);
+ for(const ripple of pondWorld.ripples){
+  const age=t-ripple.start;
+  for(let i=0;i<3;i++){const d=age-i*.21;if(d<0||d>1.65)continue;
+   ctx.strokeStyle='rgba(192,247,229,'+(.30*(1-d/1.65))+')';ctx.lineWidth=1.3-d*.35;ctx.beginPath();ctx.arc(ripple.x,ripple.y,8+d*short*.13,0,Math.PI*2);ctx.stroke()}
+ }
+ for(const f of pondWorld.agents){
+  const length=136*scale*f.size;
+  if(pondSpriteReady)pondKoiSprite(ctx,f,length,t);
+  else{ctx.save();ctx.globalAlpha=.83;pondFishDraw(ctx,f.x,f.y,f.heading,length/103,t,f);ctx.restore()}
+  ctx.save();ctx.translate(f.x,f.y);ctx.rotate(f.heading);
+  // Una pequeña estela acompaña la cabeza sin dibujar un óvalo artificial alrededor del pez.
+  ctx.strokeStyle='rgba(179,235,222,.065)';ctx.lineWidth=.8;
+  ctx.beginPath();ctx.ellipse(length*.13,0,length*.43,length*.14,0,-.65,.65);ctx.stroke();ctx.restore();
+ }
+}
+function pondStop(){
+ if(pondFrame)cancelAnimationFrame(pondFrame);pondFrame=0;
+ if(pondObserver){pondObserver.disconnect();pondObserver=null}
+ pondCanvas=null;pondLast=0;pondTap=null;
+}
+function pondLoop(now){
+ pondFrame=0;
+ if(!pondCanvas?.isConnected||document.hidden||(view==='pomodoro'&&!pomoPrefs().animatePond)||!motionEnabled()){pondLast=0;return}
+ const dt=pondLast?clamp((now-pondLast)/1000,0,.072):0;
+ pondLast=now;
+ if(!canvasInViewport(pondCanvas)){pondFrame=requestAnimationFrame(pondLoop);return}
+ pondElapsed+=dt;
+ // requestAnimationFrame sincroniza el movimiento con la pantalla, sin saltos de 32 ms.
+ pondDraw(pondElapsed,dt);pondFrame=requestAnimationFrame(pondLoop);
+}
+// Escenas compartidas entre Hoy y Pomodoro; sus preferencias se guardan por separado.
+let ambientCanvas=null,ambientKind='',ambientEnabled=false,ambientFrame=0,ambientLast=0,ambientTime=0,ambientObserver=null;
+const sceneSeeds=Array.from({length:150},(_,i)=>({
+ x:((i*137.508+17)%360)/360,y:((i*97.13+41)%360)/360,
+ phase:i*2.39996,scale:.35+((i*61)%97)/97,speed:.5+((i*37)%83)/83
+}));
+// Cada escena tiene movimiento continuo, con tiempo real entre cuadros y capas de profundidad.
+function ambientDraw(t){
+ const canvas=ambientCanvas;if(!canvas?.isConnected)return;
+ const r=canvas.getBoundingClientRect(),w=r.width,h=r.height;if(!w||!h)return;
+ const dpi=Math.min(window.devicePixelRatio||1,w*h>850000?1.15:1.5),cw=Math.round(w*dpi),ch=Math.round(h*dpi);
+ if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}
+ const ctx=canvas.getContext('2d');if(!ctx)return;
+ ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,w,h);
+ const short=Math.min(w,h),compact=h<300;
+ if(ambientKind==='aurora'){
+  // Cortinas verticales translúcidas: pliegues que ondulan lentamente, no líneas rígidas.
+  ctx.globalCompositeOperation='screen';
+  for(let j=0;j<3;j++){
+   const phase=t*.094+j*1.62,top=h*(.015+j*.055),depth=h*(.20+j*.045),base=h*(.18+j*.09);
+   const y=u=>base+h*(.045*Math.sin(u*8+phase)+.028*Math.sin(u*18-phase*.65)+.014*Math.sin(u*32+phase*.4));
+   const g=ctx.createLinearGradient(0,top,0,base+depth);
+   g.addColorStop(0,'rgba(79,171,195,0)');g.addColorStop(.28,'rgba(96,195,183,.035)');
+   g.addColorStop(.58,'rgba(91,225,162,.17)');g.addColorStop(.80,'rgba(136,238,187,.045)');g.addColorStop(1,'rgba(135,237,192,0)');
+   ctx.fillStyle=g;ctx.beginPath();
+   for(let i=0;i<=40;i++){const u=i/40,x=u*w,v=y(u)-depth*.76;if(i===0)ctx.moveTo(x,v);else ctx.lineTo(x,v)}
+   for(let i=40;i>=0;i--){const u=i/40;ctx.lineTo(u*w,y(u)+depth*.16)}
+   ctx.closePath();ctx.fill();
+   const strands=compact?36:70;
+   const strandGradient=ctx.createLinearGradient(0,top,0,base+depth*.30);
+   strandGradient.addColorStop(0,'rgba(110,211,196,0)');strandGradient.addColorStop(.55,'rgba(105,223,177,.11)');strandGradient.addColorStop(1,'rgba(145,242,196,0)');
+   ctx.strokeStyle=strandGradient;ctx.lineCap='round';
+   for(let i=0;i<strands;i++){
+    const u=(i+.5)/strands,variation=.5+.5*Math.sin(i*.77+phase*.8);
+    const x=u*w+Math.sin(i*.4+phase)*short*.013,yy=y(u);
+    ctx.globalAlpha=.35+variation*.50;ctx.lineWidth=.5+variation*1.4;
+    ctx.beginPath();ctx.moveTo(x,yy-depth*(.48+variation*.28));ctx.quadraticCurveTo(x+Math.sin(i*.33+phase)*short*.015,yy-depth*.15,x+short*.01,yy+depth*.06);ctx.stroke();
+   }
+  }
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  // Pocas estrellas del primer plano; las demás pertenecen a la fotografía.
+  for(let i=0;i<(compact?12:27);i++){
+   const f=sceneSeeds[i],pulse=.06+.22*(.5+.5*Math.sin(t*f.speed*.40+f.phase));
+   ctx.fillStyle='rgba(228,241,248,'+pulse+')';ctx.beginPath();ctx.arc(f.x*w,f.y*h*.48,Math.max(.35,Math.min(1.05,f.scale*.65)),0,Math.PI*2);ctx.fill();
+  }
+ }else if(ambientKind==='forest'){
+  // Niebla de tres profundidades que se desplaza lentamente, sin saltos ni bordes visibles.
+  for(let i=0;i<3;i++){
+   const f=sceneSeeds[i+20],x=w*(.25+i*.25+.12*Math.sin(t*.022+f.phase)),y=h*(.38+i*.18+.03*Math.sin(t*.035+f.phase));
+   const radius=Math.max(w,h)*(.39+i*.10),g=ctx.createRadialGradient(x,y,0,x,y,radius);
+   g.addColorStop(0,'rgba(181,212,203,'+(.055+.018*Math.sin(t*.11+f.phase))+')');g.addColorStop(.40,'rgba(176,207,204,.027)');g.addColorStop(1,'rgba(176,207,204,0)');
+   ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+  }
+  const count=compact?65:135,wind=.10+.07*Math.sin(t*.16);
+  for(let i=0;i<count;i++){
+   const f=sceneSeeds[i],depth=(i%3+1)/3,v=(140+f.speed*170)*depth,travel=h+70,phase=(f.y*travel+t*v)%travel;
+   const x=((f.x*(w+90)+t*v*.13)%(w+90))-45,y=phase-35;
+   const fade=Math.min(1,phase/20,(travel-phase)/20),l=(7+f.scale*19)*depth;
+   ctx.strokeStyle='rgba(192,220,215,'+(.029+depth*.083)*fade+')';ctx.lineWidth=.35+depth*.65;ctx.lineCap='round';
+   ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-l*wind,y-l);ctx.stroke();
+  }
+ }else if(ambientKind==='cosmos'){
+  // Las estrellas conservan su posición: solo fluctúa levemente la luz.
+  for(let i=0;i<(compact?34:76);i++){
+   const f=sceneSeeds[i],x=f.x*w,y=f.y*h;
+   const luminosity=.05+.27*Math.pow(.5+.5*Math.sin(f.phase+t*f.speed*.32),2);
+   const radius=Math.max(.35,Math.min(1.35,f.scale*.70));
+   ctx.fillStyle='rgba(219,232,255,'+luminosity+')';ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
+   if(i%17===0){
+    const halo=ctx.createRadialGradient(x,y,0,x,y,4.5);halo.addColorStop(0,'rgba(198,221,255,'+(luminosity*.25)+')');halo.addColorStop(1,'rgba(198,221,255,0)');
+    ctx.fillStyle=halo;ctx.fillRect(x-5,y-5,10,10);
+   }
+  }
+  // Una estrella fugaz breve y ocasional, con cola disipándose.
+  const phase=(t+12)%37;
+  if(phase<1.35){
+   const f=sceneSeeds[Math.floor((t+12)/37)%sceneSeeds.length],u=phase/1.35,x=w*(.13+u*.70),y=h*(.12+f.y*.28+u*.27),l=short*.19;
+   const grad=ctx.createLinearGradient(x-l,y-l*.38,x,y);grad.addColorStop(0,'rgba(219,232,255,0)');grad.addColorStop(.7,'rgba(219,232,255,'+(.15*Math.sin(u*Math.PI))+')');grad.addColorStop(1,'rgba(240,248,255,'+(.70*Math.sin(u*Math.PI))+')');
+   ctx.strokeStyle=grad;ctx.lineWidth=.85;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x-l,y-l*.38);ctx.lineTo(x,y);ctx.stroke();
+  }
+ }
+}
+function canvasInViewport(canvas){
+ const r=canvas.getBoundingClientRect(),vh=window.innerHeight||document.documentElement.clientHeight||Infinity;
+ return r.bottom===undefined||r.top<vh&&r.bottom>0;
+}
+function ambientStop(){
+ if(ambientFrame)cancelAnimationFrame(ambientFrame);ambientFrame=0;
+ if(ambientObserver){ambientObserver.disconnect();ambientObserver=null}
+ ambientCanvas=null;ambientLast=0;ambientKind='';ambientEnabled=false;
+}
+function ambientLoop(now){
+ ambientFrame=0;if(!ambientCanvas?.isConnected||document.hidden||!ambientEnabled||!motionEnabled()){ambientLast=0;return}
+ const dt=ambientLast?clamp((now-ambientLast)/1000,0,.08):0;ambientLast=now;
+ if(canvasInViewport(ambientCanvas)){ambientTime+=dt;ambientDraw(ambientTime)}
+ ambientFrame=requestAnimationFrame(ambientLoop);
+}
+function ambientMount(canvas,kind,enabled){
+ if(!canvas||kind==='plain'){ambientStop();return}
+ if(canvas!==ambientCanvas||kind!==ambientKind){
+  ambientStop();ambientCanvas=canvas;ambientKind=kind;ambientTime=0;ambientDraw(ambientTime);
+  if(typeof ResizeObserver==='function'){ambientObserver=new ResizeObserver(()=>{if(!ambientFrame)ambientDraw(ambientTime)});ambientObserver.observe(canvas)}
+ }
+ ambientEnabled=enabled;
+ if(document.hidden||!enabled||!motionEnabled()){
+  if(ambientFrame)cancelAnimationFrame(ambientFrame);ambientFrame=0;ambientLast=0;ambientDraw(ambientTime);
+ }else if(!ambientFrame){ambientLast=0;ambientFrame=requestAnimationFrame(ambientLoop)}
+}
+function pomoSceneMount(){
+ const scene=$('#pomo-scene'),hero=$('#today-hero'),container=scene||hero;
+ const canvas=scene?$('#pomo-pond-canvas'):hero?$('#today-hero-canvas'):null;
+ if(!container||!canvas){pondStop();ambientStop();return}
+ const kind=scene?pomoPrefs().scene:normalizeScene(st.settings.heroScene,'aurora');
+ const enabled=scene?pomoPrefs().animatePond:true;
+ container.dataset.scene=kind;container.dataset.animate=enabled&&motionEnabled()&&!document.hidden?"true":"false";
+ if(scene){
+  pomoApplySceneMode();
+  scene.style.setProperty('--pomo-header-height',desktopHeaderReservedHeight()+'px');
+ }
+ if(kind!=='pond'){pondStop();ambientMount(canvas,kind,enabled);return}
+ ambientStop();pondLoadSprite();
+ if(canvas!==pondCanvas){pondStop();pondCanvas=canvas;pondDraw(pondElapsed,0);
+  if(typeof ResizeObserver==='function'){pondObserver=new ResizeObserver(()=>{if(!pondFrame)pondDraw(pondElapsed,0)});pondObserver.observe(canvas)}
+ }
+ if(document.hidden||!enabled||!motionEnabled()){if(pondFrame)cancelAnimationFrame(pondFrame);pondFrame=0;pondLast=0;pondDraw(pondElapsed,0)}
+ else if(!pondFrame){pondLast=0;pondFrame=requestAnimationFrame(pondLoop)}
+}
+function selectPomodoroScene(value){
+ const scene=normalizeScene(value,'pond');
+ change(s=>{s.settings.pomodoro={...pomoPrefs(),scene}},false);
+ const el=$('#pomo-scene-choice');if(el)el.value=scene;
+ pomoSceneMount();
+}
+function selectHeroScene(value){
+ const scene=normalizeScene(value,'aurora');
+ change(s=>{s.settings.heroScene=scene},false);
+ const el=$('#hero-scene-choice');if(el)el.value=scene;
+ pomoSceneMount();
+}
+
+document.addEventListener('visibilitychange',()=>{pomoSceneMount()});
+
 function rec(d=selected){return {water:0,sleep:0,move:0,moveKm:0,pages:0,readingTitle:'',mood:'',energy:'',...st.records[d]}}
 function putRec(field,value){change(s=>{s.records[selected]={...rec(),[field]:value,...(field==='sleep'?{sleepLogged:true}:{})}})}
 function forDay(d){return st.tasks.filter(t=>t.date===d).sort((a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99'))}
@@ -224,7 +1198,7 @@ function refreshSelectionUI(){
     const marker=target.querySelector('.activity-mark');if(marker)marker.textContent=picked?'✓':'';
   }
   main.classList.toggle('selection-active',active);
-  root.innerHTML=activitySelectionDock();
+  root.innerHTML=activitySelectionDock();pomoPositionMini();
 }
 function activitySelectionDock(){
   const tasks=selectedActivities();if(!tasks.length)return '';
@@ -313,7 +1287,7 @@ function daysSince(s){return Math.max(0,Math.floor((Date.UTC(...today().split('-
 function ring(p,value,label,mini=false){return '<div class="ring '+(mini?'mini':'')+'" style="--p:'+clamp(p,0,100)+'"><div class="ring-inner"><strong>'+esc(value)+'</strong><small>'+esc(label)+'</small></div></div>'}
 function card(title,icon,content,span='span4',extra='',action=''){return '<section class="card '+span+' '+extra+'"><div class="card-head"><div><span class="card-icon" aria-hidden="true">'+icon+'</span><h2>'+title+'</h2></div>'+action+'</div>'+content+'</section>'}
 function btn(label,action,cls='ghost',ds=''){return '<button type="button" class="'+cls+'" data-action="'+action+'" '+ds+'>'+label+'</button>'}
-const nav=[['today','◈','Hoy'],['week','▦','Calendario'],['report','▥','Resumen mensual'],['goals','◎','Metas'],['study','✳','Estudio'],['notes','▤','Notas'],['life','✧','Mi vida'],['settings','⚙','Ajustes']];
+const nav=[['today','◈','Hoy'],['week','▦','Calendario'],['report','▥','Resumen mensual'],['goals','◎','Metas'],['study','✳','Estudio'],['pomodoro','◷','Pomodoro'],['notes','▤','Notas'],['life','✧','Mi vida'],['settings','⚙','Ajustes']];
 function taskRow(t,compact=false){return '<div class="task '+(t.done?'done':'')+'"><input type="checkbox" aria-label="Completar '+esc(t.title)+'" data-action="task-toggle" data-id="'+t.id+'" '+(t.done?'checked':'')+'><div class="task-body"><div class="task-name">'+esc(t.title)+'</div><div class="row wrap"><span class="task-time">'+esc(t.time||(!t.date?'Sin fecha':'Sin hora'))+'</span>'+(t.priority?'<span class="priority">★ Prioridad</span>':'')+'</div></div>'+btn(compact?'⋯':'⋯','task-edit','subtle','data-id="'+t.id+'" aria-label="Editar tarea"')+'</div>'}
 function agendaRow(t){
   if(view==='week'||view==='today'){
@@ -600,9 +1574,31 @@ function reportView(){
     reportRatingChart(d,'mood','Estado de ánimo','#f091b7',m.mood)+reportRatingChart(d,'energy','Energía','#ebc36f',m.energy)+'</div>'+
     '<p class="report-footnote muted">Pincha una fecha en cualquier gráfico o elige un día arriba para ver el registro exacto. Los espacios vacíos indican días sin datos, sin hábitos programados o futuros. El resumen usa las metas y los horarios de hábitos actuales; no se cuentan los días futuros. El movimiento no tiene meta y los registros antiguos en minutos no se convierten a kilómetros.</p></div>';
 }
-function todayView(){const tasks=agendaTasks(selected),done=tasks.filter(t=>t.done).length,pr=tasks.filter(t=>t.priority),r=rec(),s=st.settings;let greeting=selected===today()?(new Date().getHours()<12?'Buenos días':new Date().getHours()<19?'Buenas tardes':'Buenas noches'):'Tu agenda';
-return '<div class="grid"><section class="card hero span8"><div><div class="eyebrow">'+esc(format(selected,{weekday:'long',year:'numeric'}))+'</div><div class="date-number">'+date(selected).getDate()+' <span>'+esc(format(selected,{month:'long'}))+'</span></div><p>'+greeting+(s.name?', '+esc(s.name):'')+'.</p><p>'+done+' de '+tasks.length+' tareas completadas</p></div>'+ring(percent(done,tasks.length),percent(done,tasks.length)+'%','del plan')+'</section>'+
-card('Enfoque del día','★',(pr.length?pr.slice(0,3).map(t=>taskRow(t)).join(''):'<p class="empty">Marca hasta tres tareas como prioridad para enfocar tu día.</p>')+btn('Elegir prioridades','task-add','ghost'), 'span4 full-mobile')+
+function dayOverview(day){
+ const habits=st.habits.filter(h=>habitDue(h,day)||h.done?.includes(day)),completed=habits.filter(h=>h.done?.includes(day)).length;
+ const goals=dailyGoalStatus(day).filter(g=>g.target),met=goals.filter(g=>g.met).length;
+ const r=rec(day),checkin=!!r.mood&&!!r.energy;
+ const rows=goals.map(g=>'<span class="day-overview-goal '+(g.met?'is-met':'')+'" style="--goal-color:'+g.color+'"><i aria-hidden="true">'+(g.met?'✓':'')+'</i>'+esc(g.name)+'</span>').join('');
+ return card('Resumen del día','◉','<div class="day-overview-top"><div><span class="muted">Hábitos</span><strong>'+(habits.length?completed+'<small> / '+habits.length+'</small>':'—')+'</strong><span class="day-overview-detail">'+(habits.length?'cumplidos':'Sin programar')+'</span><div class="day-overview-track"><i style="width:'+percent(completed,habits.length)+'%"></i></div></div><div><span class="muted">Metas diarias</span><strong>'+met+'<small> / '+goals.length+'</small></strong><span class="day-overview-detail">cumplidas</span><div class="day-overview-track"><i style="width:'+percent(met,goals.length)+'%"></i></div></div></div><div class="day-overview-goals" aria-label="Metas diarias">'+rows+'</div><div class="day-overview-footer"><span><i class="'+(checkin?'is-met':'')+'"></i>Chequeo '+(checkin?'registrado':'pendiente')+'</span><button class="subtle" data-action="nav" data-id="report">Ver resumen mensual ↗</button></div>','span4 full-mobile day-overview');
+}
+let lastChileDay=today();
+function updateChileClock(){
+ const current=today();
+ if(current!==lastChileDay&&!document.hidden){
+  const followToday=view==='today'&&selected===lastChileDay&&!modal?.open&&!pomoEnsure().alarm&&!document.activeElement?.matches?.('input,textarea,select,[contenteditable]');
+  lastChileDay=current;
+  if(followToday){selected=current;render()}
+ }
+ const el=$('#chile-clock');if(!el)return;
+ const clock=chileClock(),time=$('[data-chile-time]'),seconds=$('[data-chile-seconds]'),greeting=$('[data-chile-greeting]');
+ if(time&&time.textContent!==clock.time)time.textContent=clock.time;
+ if(seconds&&seconds.textContent!==':'+clock.seconds)seconds.textContent=':'+clock.seconds;
+ el.setAttribute('datetime',clock.time+':'+clock.seconds);
+ if(greeting){const value=chileGreeting(selected)+(st.settings.name?', '+st.settings.name:'')+'.';if(greeting.textContent!==value)greeting.textContent=value}
+}
+function todayView(){const tasks=agendaTasks(selected),done=tasks.filter(t=>t.done).length,r=rec(),s=st.settings;const greeting=chileGreeting(selected),clock=chileClock();
+return '<div class="grid"><section class="card hero span8 date-scene" id="today-hero" data-scene="'+normalizeScene(s.heroScene,'aurora')+'"><div class="date-scene-image" aria-hidden="true"></div><canvas id="today-hero-canvas" class="date-scene-canvas" aria-hidden="true"></canvas><div class="date-scene-shade" aria-hidden="true"></div><div class="date-scene-copy"><div class="eyebrow">'+esc(format(selected,{weekday:'long'}))+' · '+date(selected).getFullYear()+'</div><time class="date-number" datetime="'+esc(selected)+'" aria-label="'+esc(format(selected,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'">'+date(selected).getDate()+' <span>de '+esc(format(selected,{month:'long'}))+'</span></time><div class="hero-chile-clock" aria-label="Hora de Chile continental"><time id="chile-clock" class="chile-clock-time" datetime="'+clock.time+':'+clock.seconds+'"><span data-chile-time>'+clock.time+'</span><small data-chile-seconds>:'+clock.seconds+'</small></time><span class="chile-clock-zone"><i aria-hidden="true"></i>Chile continental</span></div><p data-chile-greeting>'+greeting+(s.name?', '+esc(s.name):'')+'.</p><p>'+done+' de '+tasks.length+' tareas completadas</p></div><div class="date-scene-side">'+ring(percent(done,tasks.length),percent(done,tasks.length)+'%','del plan')+'<label class="date-scene-picker"><span>Fondo</span><select id="hero-scene-choice" aria-label="Fondo de la tarjeta de fecha">'+sceneOptions(normalizeScene(s.heroScene,'aurora'))+'</select></label></div></section>'+
+dayOverview(selected)+
 card('Mi agenda','▦',agendaList(tasks,selected),'span7 task-card agenda-card','',btn('+ Nueva tarea','task-add','btn agenda-add','aria-label="Nueva tarea"'))+
 card('Captura rápida','✎','<form data-form="capture" class="stack"><textarea name="text" id="capture-text" placeholder="Estudio desde el lunes 21 hasta el viernes 25 de diciembre&#10;Cumpleaños de mi perro miércoles 30&#10;Dentista martes 16:00" required></textarea>'+captureCategorySelect()+'<div class="row between">'+btn('♩ Dictar','dictate','ghost')+'<button class="btn">Organizar</button></div><p data-capture-error role="alert" class="muted danger" hidden></p></form><p class="muted" style="margin-top:8px">Una actividad por línea. Usa «desde… hasta…» para varios días. Sin fecha, se agrega al día seleccionado.</p>','span5')+
 '<div class="daily-metrics-zone span12"><div class="daily-metric-cards">'+card('Agua','◉','<div class="water-visual-row">'+bottleMarkup(r.water,s.waterGoal)+'<div class="water-summary"><div class="water-value" aria-live="polite"><span class="metric">'+numberES(r.water)+'</span><span class="water-unit">L</span></div><div class="water-counter">'+btn('−','metric','water-step','data-field="water" data-delta="-1" aria-label="Restar un litro" '+(r.water<=0?'disabled':''))+btn('+','metric','water-step water-plus','data-field="water" data-delta="1" aria-label="Sumar un litro"')+'</div><div class="water-caption muted">Meta: '+numberES(s.waterGoal)+' L · '+percent(r.water,s.waterGoal)+'%</div></div></div>'+progress(r.water,s.waterGoal),'span3 water-card metric-card full-mobile')+
@@ -672,8 +1668,8 @@ function lifeView(){
   card('Tu equilibrio','◎','<form data-form="wheel" class="wheel-form"><div class="wheel-controls">'+areas.map(a=>'<label class="wheel-control"><span class="wheel-area">'+a+'</span><input class="wheel-range" type="range" min="1" max="10" step="1" name="'+a+'" value="'+st.wheel[a]+'" data-wheel="'+a+'" style="--range-fill:'+((st.wheel[a]-1)/9*100)+'%" aria-label="'+a+'"><strong class="wheel-value" data-wheel-label="'+a+'">'+st.wheel[a]+'</strong></label>').join('')+'</div><button class="btn">Guardar evaluación</button></form>','span6 life-balance-card')+
   card('Tu año en días','▦','<div class="year-toolbar"><div><strong>'+year+'</strong><span class="muted">Actividad por mes</span></div><div class="row">'+btn('‹','year-prev','icon-btn','aria-label="Año anterior"')+btn('Este año','year-now','ghost')+btn('›','year-next','icon-btn','aria-label="Año siguiente"')+'</div></div>'+yearMap(year),'span12 life-year-card')+'</div>';
 }
-function settingsView(){const s=st.settings;return '<div class="grid">'+card('Personalización','◈',appearanceThemes(s)+'<form data-form="appearance" style="margin-top:15px"><div class="settings-row"><label for="name">Tu nombre</label><input id="name" name="name" value="'+esc(s.name)+'" placeholder="Nombre"></div>'+[['accent','Acento',themes[s.theme][3]],['background','Fondo',themes[s.theme][1]],['panel','Tarjetas',themes[s.theme][2]],['text','Texto',themes[s.theme][4]],['muted','Texto secundario',themes[s.theme][5]],['line','Bordes',themes[s.theme][6]],['accent2','Acento secundario',themes[s.theme][3]]].map(([k,l,v])=>'<div class="settings-row"><label for="'+k+'">'+l+'</label><input id="'+k+'" type="color" name="'+k+'" value="'+esc(s[k]||v)+'"></div>').join('')+'<div class="settings-row"><label>Redondeado</label><input name="radius" type="range" min="0" max="32" value="'+s.radius+'"></div><div class="settings-row"><label>Opacidad de tarjetas</label><input name="glass" type="range" min="60" max="100" value="'+s.glass+'"></div><div class="settings-row"><label for="motion-mode">Animaciones</label><select id="motion-mode" name="motionMode">'+[['auto','Según el dispositivo'],['dynamic','Dinámicas'],['reduced','Reducidas']].map(([v,l])=>'<option value="'+v+'" '+(effectiveMotionMode()===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="row wrap" style="margin-top:12px"><button class="btn">Aplicar</button>'+btn('Restablecer colores','reset-colors')+'</div></form>','span6')+
-categorySettings()+card('Objetivos diarios','◎','<form data-form="targets" class="stack">'+[['waterGoal','Agua (litros)',.25,100],['sleepGoal','Horas de sueño',1,24],['pagesGoal','Páginas de lectura',1,10000]].map(([k,l,min,max])=>'<div class="settings-row"><label>'+l+'</label><input type="number" name="'+k+'" min="'+min+'" max="'+max+'" step="'+(k==='waterGoal'?.25:k==='sleepGoal'?.25:1)+'" value="'+s[k]+'" required></div>').join('')+'<button class="btn">Guardar metas diarias</button></form>','span6')+
+function settingsView(){const s=st.settings,c=paletteAppearance(s);return '<div class="grid">'+card('Personalización','◈',appearanceThemes(s)+'<form data-form="appearance" style="margin-top:15px"><div class="settings-row"><label for="name">Tu nombre</label><input id="name" name="name" value="'+esc(s.name)+'" placeholder="Nombre"></div><p class="muted" style="margin:14px 0 4px">Colores del modo '+(displayMode(s)==='day'?'día':'noche')+'. Guarda con Aplicar antes de cambiar de modo.</p>'+[['accent','Acento',themes[s.theme][3]],['background','Fondo',themes[s.theme][1]],['panel','Tarjetas',themes[s.theme][2]],['text','Texto',themes[s.theme][4]],['muted','Texto secundario',themes[s.theme][5]],['line','Bordes',themes[s.theme][6]],['accent2','Acento secundario',themes[s.theme][3]]].map(([k,l,v])=>'<div class="settings-row"><label for="'+k+'">'+l+'</label><input id="'+k+'" type="color" name="'+k+'" value="'+esc(c[k]||v)+'"></div>').join('')+'<div class="settings-row"><label for="light-style">Iluminación ambiental</label><select id="light-style" name="lightStyle"><option value="dual" '+(s.lightStyle==='dual'?'selected':'')+'>Combinar ambos colores</option><option value="mono" '+(s.lightStyle==='mono'?'selected':'')+'>Solo color principal</option></select></div><div class="settings-row"><label>Redondeado</label><input name="radius" type="range" min="0" max="32" value="'+s.radius+'"></div><div class="settings-row"><label>Opacidad de tarjetas</label><input name="glass" type="range" min="60" max="100" value="'+s.glass+'"></div><div class="settings-row"><label for="motion-mode">Animaciones</label><select id="motion-mode" name="motionMode">'+[['auto','Según el dispositivo'],['dynamic','Dinámicas'],['reduced','Reducidas']].map(([v,l])=>'<option value="'+v+'" '+(effectiveMotionMode()===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="row wrap" style="margin-top:12px"><button class="btn">Aplicar</button>'+btn('Restablecer colores','reset-colors')+'</div></form>'+desktopHeaderSettings(),'span6')+
+categorySettings()+chatGPTInfoCard()+card('Objetivos diarios','◎','<form data-form="targets" class="stack">'+[['waterGoal','Agua (litros)',.25,100],['sleepGoal','Horas de sueño',1,24],['pagesGoal','Páginas de lectura',1,10000]].map(([k,l,min,max])=>'<div class="settings-row"><label>'+l+'</label><input type="number" name="'+k+'" min="'+min+'" max="'+max+'" step="'+(k==='waterGoal'?.25:k==='sleepGoal'?.25:1)+'" value="'+s[k]+'" required></div>').join('')+'<button class="btn">Guardar metas diarias</button></form>','span6')+
 card('Sincronización','☁','<p class="muted auth-status">'+(session?'Sesión: '+esc(session.user?.email||'Cuenta conectada'):'Modo local. Configura tu proyecto Supabase para sincronizar la misma cuenta en ambos equipos.')+'</p><p class="muted" style="margin:8px 0">Estado: <span data-cloud-status>'+esc(cloudStatus)+'</span></p>'+(session?'<div class="row wrap">'+btn('Sincronizar','sync-now','btn')+btn('Cerrar sesión','logout')+'</div>':'<form data-form="cloud-config" class="stack"><label class="muted">URL del proyecto<input class="full" type="url" name="url" value="'+esc(config.url||'')+'" placeholder="https://…supabase.co" required></label><label class="muted">Clave pública (publishable o anon)<input class="full" name="apiKey" value="'+esc(config.apiKey||'')+'" required placeholder="sb_publishable_…"></label><button class="btn">Guardar conexión</button></form><form data-form="auth" class="stack" style="margin-top:16px"><input name="email" type="email" placeholder="Correo" required><input name="password" type="password" minlength="6" placeholder="Contraseña" required><div class="row wrap"><button class="btn" name="mode" value="signin">Iniciar sesión</button><button class="ghost" name="mode" value="signup">Crear cuenta</button></div></form>')+'<p class="muted" style="margin-top:12px">No uses claves secretas ni service_role. Consulta el archivo README para instalar la base de datos.</p>','span6')+
 card('Datos y respaldo','▤','<div class="stack">'+btn('Exportar respaldo JSON','export','ghost')+'<label class="ghost" style="cursor:pointer">Importar respaldo<input type="file" accept="application/json,.json" id="import-file" hidden></label>'+btn('Cargar datos de ejemplo','demo','ghost')+btn('Borrar datos de este perfil','reset-data','ghost danger')+'<p class="muted">Los datos se almacenan localmente en CopiPlanner. Exporta un respaldo antes de borrar datos o cambiar de equipo. No se envía audio desde esta aplicación; el dictado depende del motor de voz disponible.</p></div>','span6')+'</div>'}
 function resetStudyExpansion(){studyPage=0;studyExpanded=false;studyOpenNodes.clear();studyPages.clear()}
@@ -750,12 +1746,12 @@ function openStudySection(){
 }
 function revealStudyEditor(){
   const editor=$('.study-editor');if(!editor)return;
-  const top=editor.getBoundingClientRect().top,header=$('.app-header')?.getBoundingClientRect().height||0;
+  const top=editor.getBoundingClientRect().top,header=desktopHeaderVisibleBottom();
   if(top<header||top>(window.innerHeight||800)*.55)editor.scrollIntoView({block:'start',behavior:motionEnabled()?'smooth':'auto'});
 }
 function studyMapModal(){
   if(st.studyMaps.length>=STUDY_MAP_LIMIT){toast('Alcanzaste el límite de mapas.');return}
-  const defaultColor=st.settings.accent||themes[st.settings.theme][3];
+  const defaultColor=paletteAppearance(st.settings).accent;
   showModal('Nuevo mapa mental','<label>Tema central<input name="title" placeholder="Ej. Ingeniería en Construcción" maxlength="160" required></label><label>Notas del tema (opcional)<textarea name="note" maxlength="6000" placeholder="Ideas, preguntas o apuntes…"></textarea></label><label class="study-color-label">Color del tema<input name="color" type="color" value="'+esc(defaultColor)+'"></label>',v=>{
     if(!v.title.trim()){toast('Escribe el tema central.');return false}
     if(st.studyMaps.length>=STUDY_MAP_LIMIT)return false;
@@ -802,9 +1798,241 @@ function studyToolbar(children){
   const custom=children.some(n=>validStudyPosition(n.position));
   return '<div class="study-map-toolbar" aria-label="Controles del mapa"><div class="study-zoom-group" role="group" aria-label="Zoom">'+btn('−','study-zoom-out','study-tool','aria-label="Alejar mapa" title="Alejar"')+'<span class="study-zoom-level" data-study-zoom-label aria-live="polite">100%</span>'+btn('+','study-zoom-in','study-tool','aria-label="Acercar mapa" title="Acercar"')+'</div><div class="study-map-tools">'+btn('Encajar','study-fit','study-tool','title="Mostrar el mapa completo"')+btn('Ordenar','study-reset-layout','study-tool','title="Restablecer posiciones automáticas" '+(custom?'':'disabled'))+'</div></div>';
 }
-function studyView(){
+// ChatGPT personal: tokens and document bytes stay in Electron's main process.
+let studyTab='maps';
+const chatGPTNative=desktopApp&&typeof window.copiDesktop?.chatGPTStatus==='function'?window.copiDesktop:null;
+const chatGPTStudy=!!(chatGPTNative&&typeof chatGPTNative.chatGPTHistory==='function'&&typeof chatGPTNative.chatGPTPickFiles==='function');
+let chatGPTState=null,chatGPTModels=[],chatGPTModel='',chatGPTMessages=[],chatGPTDraft='',chatGPTBusy='',chatGPTError='',chatGPTRequest='',chatGPTPartial='',chatGPTInitializing=false,chatGPTBlocked=false;
+let chatGPTMenuOpen=false,chatGPTListOpen=true,chatGPTChats=[],chatGPTChatId='',chatGPTQuery='',chatGPTListLimit=60,chatGPTVisibleMessages=100,chatGPTAttachments=[],chatGPTMapPreview=null;
+function chatGPTTabBar(){
+ return '<div class="study-mode-switch" role="tablist" aria-label="Herramientas de estudio">'+
+  btn('✳ Mapas mentales','study-tab','study-mode-button '+(studyTab==='maps'?'active':''),'role="tab" data-id="maps" aria-selected="'+(studyTab==='maps')+'"')+
+  btn('ChatGPT','study-tab','study-mode-button '+(studyTab==='chatgpt'?'active':''),'role="tab" data-id="chatgpt" aria-selected="'+(studyTab==='chatgpt')+'"')+'</div>';
+}
+function chatGPTInfoCard(){
+ return card('ChatGPT','✧','<p class="muted">Conversa, adjunta apuntes y crea mapas mentales con tu cuenta de ChatGPT.</p>'+btn(chatGPTNative?'Abrir conexión':'Abrir ChatGPT','chatgpt-settings','ghost'), 'span6');
+}
+function studyView(){return chatGPTTabBar()+(studyTab==='chatgpt'?chatGPTWorkspace():studyMapsView())}
+function chatGPTFileSize(size){return size>=1024*1024?(size/1024/1024).toFixed(1)+' MB':Math.max(1,Math.round(size/1024))+' KB'}
+function chatGPTListMarkup(){
+ const query=chatGPTQuery.toLocaleLowerCase('es').trim(),all=chatGPTChats.filter(c=>String(c.title||'').toLocaleLowerCase('es').includes(query));
+ const items=all.slice(0,chatGPTListLimit).map(c=>'<button type="button" class="chatgpt-chat-item '+(c.id===chatGPTChatId?'active':'')+'" data-action="chatgpt-open-chat" data-id="'+esc(c.id)+'" '+(chatGPTBusy?'disabled':'')+'><span class="chatgpt-chat-icon" aria-hidden="true">'+(c.imported?'↙':'▤')+'</span><span><strong>'+esc(c.title)+'</strong><small>'+esc(c.imported?'Importado · ':'')+esc(new Date(c.updated).toLocaleDateString('es-CL',{day:'numeric',month:'short',year:'numeric'}))+'</small></span></button>').join('');
+ return (items||'<p class="muted chatgpt-no-chats">'+(query?'No se encontraron chats.':'Tus conversaciones aparecerán aquí.')+'</p>')+(all.length>chatGPTListLimit?btn('Mostrar más','chatgpt-list-more','ghost','aria-label="Mostrar más conversaciones"'):'');
+}
+function chatGPTAccountMenu(state,connected){
+ const busy=!!chatGPTBusy,attributes=busy?'disabled':'';
+ const accounts=(state.profiles||[]).length?'<label class="chatgpt-account-select"><span>Cuenta</span><select id="chatgpt-account" '+attributes+'>'+state.profiles.map(p=>'<option value="'+esc(p.id)+'" '+(p.id===state.activeId?'selected':'')+'>'+esc(p.label)+(p.connected?'':' (desconectada)')+'</option>').join('')+'</select></label>':'';
+ const tools=accounts+(connected?btn('Reconectar','chatgpt-connect','ghost',attributes)+btn('Añadir cuenta','chatgpt-add-account','ghost',attributes):'')+
+ (state.activeId&&state.connected?btn('Cerrar sesión','chatgpt-sign-out','ghost',attributes):'')+(state.activeId&&!connected?btn('Otra cuenta','chatgpt-add-account','ghost',attributes):'');
+ const model='<label class="chatgpt-model-select"><span>Modelo</span><select id="chatgpt-model" '+(busy||!chatGPTModels.length?'disabled':'')+'>'+(chatGPTModels.length?chatGPTModels.map(m=>'<option value="'+esc(m.id)+'" '+(m.id===chatGPTModel?'selected':'')+'>'+esc(m.name)+'</option>').join(''):'<option value="">Sin modelos cargados</option>')+'</select></label>';
+ if(!connected)return '<div class="chatgpt-account-tools">'+tools+'</div>';
+ return '<div class="chatgpt-account-drawer '+(chatGPTMenuOpen?'expanded':'')+'" id="chatgpt-account-drawer" '+(!chatGPTMenuOpen?'inert':'')+'><div class="chatgpt-account-row"><div class="chatgpt-account-tools">'+tools+'</div><div class="chatgpt-account-tools">'+model+btn('Actualizar modelos','chatgpt-models','ghost',attributes)+'</div></div></div>';
+}
+function chatGPTTreePreview(node){
+ return '<li><strong>'+esc(node.title)+'</strong>'+(node.note?'<p>'+esc(node.note)+'</p>':'')+(node.children.length?'<ul>'+node.children.map(chatGPTTreePreview).join('')+'</ul>':'')+'</li>';
+}
+function chatGPTWorkspace(){
+ if(!chatGPTNative){
+  const msg=desktopApp?'Actualiza toda la carpeta resources para usar la conexión local con ChatGPT.':'La conexión directa con tu plan está disponible en la versión de Windows. Tus mapas guardados se sincronizan con el teléfono cuando usas la misma cuenta de CopiPlanner.';
+  return '<section id="chatgpt-workspace" class="card chatgpt-unsupported"><img class="chatgpt-copito" src="logo-copito.png" alt=""><h2>ChatGPT</h2><p class="muted">'+msg+'</p><a class="btn chatgpt-link" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Abrir ChatGPT ↗</a></section>';
+ }
+ const state=chatGPTState||{},connected=state.connected&&state.sharing,busy=!!chatGPTBusy,attributes=busy?'disabled':'';
+ const loginProgress=chatGPTBusy==='login'?'<div class="chatgpt-connect-actions"><span role="status" class="chatgpt-status"><i></i> Esperando autorización en tu navegador…</span>'+btn('Cancelar','chatgpt-stop','ghost')+'</div>':'';
+ const error=chatGPTError?'<div class="chatgpt-error" role="alert"><span>'+esc(chatGPTError)+'</span>'+(chatGPTBlocked?btn('Administrar uso','chatgpt-usage','btn'):'')+'</div>':'';
+ if(!connected){
+  return '<section id="chatgpt-workspace" class="card chatgpt-connect"><div class="chatgpt-connect-hero"><img class="chatgpt-copito" src="logo-copito.png" alt=""><div><h2>ChatGPT en CopiPlanner</h2><p class="muted">Conecta tu cuenta; las consultas elegibles utilizan tu plan o créditos de ChatGPT.</p></div></div>'+chatGPTAccountMenu(state,false)+error+
+   '<div class="chatgpt-connect-actions">'+(chatGPTBusy==='login'?loginProgress:btn('Continuar con ChatGPT','chatgpt-connect','chatgpt-signin','data-oai-siwc-button '+attributes))+
+   (chatGPTBusy==='status'?'<span class="muted" role="status">Comprobando conexión…</span>':'')+'</div><p class="muted chatgpt-privacy">Inicias sesión en OpenAI. Los chats se guardan cifrados en este PC y no se sincronizan con el historial oficial.</p>'+btn('Administrar uso ↗','chatgpt-usage','ghost')+'</section>';
+ }
+ const messages=chatGPTMessages.slice(-chatGPTVisibleMessages).map(m=>'<article class="chatgpt-message '+(m.role==='user'?'chatgpt-user':'chatgpt-assistant')+'"><div class="chatgpt-message-author">'+(m.role==='user'?'Tú':'ChatGPT')+'</div><div class="chatgpt-message-text">'+esc(m.content)+'</div>'+(m.files?.length?'<div class="chatgpt-msg-files">'+m.files.map(f=>'<span>▤ '+esc(f)+'</span>').join('')+'</div>':'')+'</article>').join('');
+ const pending=chatGPTBusy==='send'?'<article class="chatgpt-message chatgpt-assistant chatgpt-answering"><div class="chatgpt-message-author">ChatGPT <span class="chatgpt-typing" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="chatgpt-message-text" id="chatgpt-stream">'+esc(chatGPTPartial||'Preparando respuesta…')+'</div></article>':'';
+ const empty='<div class="chatgpt-welcome"><img class="chatgpt-copito" src="logo-copito.png" alt=""><h2>¿Qué estudiamos hoy?</h2><div class="chatgpt-starters">'+[['Explícame un tema','Explícame paso a paso este tema: '],['Practicar para una prueba','Hazme preguntas para estudiar: '],['Resumir apuntes','Resume estos apuntes: ']].map(([label,prompt])=>btn(label,'chatgpt-draft','ghost','data-id="'+esc(prompt)+'" '+attributes)).join('')+'</div></div>';
+ const history=chatGPTStudy?'<aside class="chatgpt-history '+(!chatGPTListOpen?'collapsed':'')+'"><div class="chatgpt-history-head"><h3>Mis chats</h3>'+btn('+','chatgpt-clear','icon-btn','aria-label="Nuevo chat" '+attributes)+'</div><input id="chatgpt-history-search" type="search" placeholder="Buscar conversaciones" aria-label="Buscar conversaciones" value="'+esc(chatGPTQuery)+'"><div class="chatgpt-history-list" id="chatgpt-history-list">'+chatGPTListMarkup()+'</div><div class="chatgpt-history-footer">'+btn('Importar historial','chatgpt-import','ghost',attributes)+btn('Cómo exportar ↗','chatgpt-export-help','ghost')+'</div></aside>':'';
+ const selected=chatGPTChats.find(c=>c.id===chatGPTChatId);
+ const currentTitle=selected?.title||'Nuevo chat';
+ const fileChips=chatGPTAttachments.length?'<div class="chatgpt-attachments">'+chatGPTAttachments.map(f=>'<div class="chatgpt-file-chip"><span aria-hidden="true">▤</span><span><strong>'+esc(f.name)+'</strong><small>'+chatGPTFileSize(f.size)+'</small></span>'+btn('×','chatgpt-remove-file','icon-btn','data-id="'+esc(f.id)+'" aria-label="Quitar '+esc(f.name)+'" '+attributes)+'</div>').join('')+'</div><p class="chatgpt-privacy">Adjuntos activos: se envían al consultar este chat hasta que los retires. Al cerrar o cambiar de chat deberás volver a adjuntarlos.</p>':'';
+ const mapPreview=chatGPTMapPreview?'<section class="chatgpt-map-preview"><div class="row between"><h3>Vista previa del mapa</h3>'+btn('Descartar','chatgpt-map-discard','ghost',attributes)+'</div><ul class="chatgpt-preview-tree">'+chatGPTTreePreview(chatGPTMapPreview)+'</ul><p class="muted">Revisa los conceptos. El mapa se guardará en Estudio y se sincronizará con tus dispositivos, como los mapas que creas manualmente.</p>'+btn('Guardar mapa y abrir','chatgpt-map-save','btn',attributes)+'</section>':'';
+ const modelName=chatGPTModels.find(m=>m.id===chatGPTModel)?.name||'Selecciona un modelo';
+ return '<section id="chatgpt-workspace" class="card chatgpt-workspace chatgpt-study-workspace"><header class="chatgpt-toolbar"><div class="chatgpt-connected-title"><span class="chatgpt-online" aria-hidden="true"></span><div><h2>ChatGPT</h2><small>'+esc(modelName)+'</small></div></div><div class="chatgpt-toolbar-actions">'+(chatGPTStudy?btn(chatGPTListOpen?'Ocultar chats':'Mis chats','chatgpt-list-toggle','ghost','aria-expanded="'+chatGPTListOpen+'"'):'')+btn('Nuevo chat','chatgpt-clear','ghost',attributes)+btn('Administrar uso ↗','chatgpt-usage','ghost')+btn('Cuenta '+(chatGPTMenuOpen?'⌃':'⌄'),'chatgpt-menu','ghost chatgpt-menu-button','aria-expanded="'+chatGPTMenuOpen+'" aria-controls="chatgpt-account-drawer"')+'</div></header>'+
+ chatGPTAccountMenu(state,true)+loginProgress+error+
+ (!chatGPTStudy?'<p class="muted">Actualiza todos los archivos de resources para adjuntar documentos y guardar chats.</p>':'')+
+ '<div class="chatgpt-study-layout '+(!chatGPTListOpen?'history-hidden':'')+'">'+history+'<div class="chatgpt-study-main"><div class="chatgpt-current-chat"><div><strong>'+esc(currentTitle)+'</strong>'+(selected?.imported?'<small>Importado · copia local</small>':'')+'</div>'+(selected?btn('Eliminar','chatgpt-delete-chat','ghost danger',attributes):'')+'</div>'+
+ '<div class="chatgpt-conversation" id="chatgpt-messages" role="log" aria-label="Conversación">'+(chatGPTMessages.length>chatGPTVisibleMessages?btn('Ver mensajes anteriores','chatgpt-older','ghost',attributes):'')+(messages||pending?messages+pending:empty)+'</div>'+mapPreview+
+ (chatGPTBusy==='map'?'<div class="chatgpt-map-progress" role="status"><span class="chatgpt-typing"><i></i><i></i><i></i></span> Organizando los conceptos para tu mapa mental… '+btn('Detener','chatgpt-stop','ghost')+'</div>':'')+
+ '<form data-form="chatgpt-send" class="chatgpt-composer"><label for="chatgpt-prompt" class="chatgpt-composer-label">Pregunta a ChatGPT</label>'+fileChips+'<textarea id="chatgpt-prompt" name="prompt" rows="3" maxlength="16000" placeholder="Escribe una pregunta sobre lo que estás estudiando…" '+attributes+'>'+esc(chatGPTDraft)+'</textarea>'+
+ '<div class="chatgpt-composer-footer"><div class="chatgpt-composer-actions">'+(chatGPTStudy?btn('＋ Adjuntar','chatgpt-attach','ghost','title="PDF, Word, PowerPoint, Excel y texto · hasta 3 archivos, 10 MB en total" '+(busy||chatGPTAttachments.length>=3?'disabled':''))+btn('✳ Crear mapa mental','chatgpt-map','ghost chatgpt-map-button',busy||!chatGPTModel||chatGPTBlocked?'disabled':''):'')+'</div>'+(chatGPTBusy==='send'?btn('■ Detener','chatgpt-stop','ghost'):'<button class="btn" type="submit" '+(busy||!chatGPTModel||chatGPTBlocked?'disabled':'')+'>Enviar ↑</button>')+'</div><span class="chatgpt-plan-label">Usando tu plan de ChatGPT · '+esc(modelName)+'</span></form><p class="muted chatgpt-privacy">Historial cifrado en este PC. Las conversaciones importadas no se sincronizan con ChatGPT. Solo se envían el contexto y los archivos del chat actual cuando consultas a ChatGPT.</p></div></div></section>';
+}
+function paintChatGPT(scrollEnd=true){
+ const el=$('#chatgpt-workspace');if(view!=='study'||studyTab!=='chatgpt'||!el)return;
+ const old=$('#chatgpt-messages'),oldTop=old?.scrollTop||0,sidebar=$('#chatgpt-history-list'),listTop=sidebar?.scrollTop||0;
+ el.outerHTML=chatGPTWorkspace();
+ const log=$('#chatgpt-messages'),list=$('#chatgpt-history-list');
+ if(log)log.scrollTop=scrollEnd?log.scrollHeight:oldTop;
+ if(list)list.scrollTop=listTop;
+}
+function resetChatGPTConversation(){
+ chatGPTChatId='';chatGPTMessages=[];chatGPTDraft='';chatGPTPartial='';chatGPTAttachments=[];chatGPTMapPreview=null;chatGPTVisibleMessages=100;
+}
+function chatGPTSetState(state){
+ if(chatGPTState?.activeId!==state?.activeId||!state?.connected){
+  resetChatGPTConversation();chatGPTChats=[];chatGPTQuery='';chatGPTModels=[];chatGPTModel='';chatGPTBlocked=false;
+ }
+ chatGPTState=state;
+ if(!state?.sharing||!state?.connected){chatGPTModels=[];chatGPTModel=''}
+}
+async function chatGPTCall(name,...args){
+ const result=await chatGPTNative[name](...args);
+ if(!result?.ok){const ex=Error(result?.error?.message||'No fue posible completar la operación.');ex.code=result?.error?.code;throw ex}
+ return result.value;
+}
+function chatGPTHandleError(error){
+ chatGPTError=error?.message||'No se pudo conectar con ChatGPT.';
+ if(['subscription_sharing_usage_limit_exceeded','usage_limit'].includes(error?.code))chatGPTBlocked=true;
+}
+async function chatGPTFetchModels(){
+ const prev=chatGPTModel;chatGPTModels=[];chatGPTModel='';
+ if(!chatGPTState?.connected||!chatGPTState?.sharing)return;
+ chatGPTModels=await chatGPTCall('chatGPTModels');chatGPTModel=chatGPTModels.some(m=>m.id===prev)?prev:chatGPTModels[0]?.id||'';
+}
+async function chatGPTFetchHistory(){
+ if(chatGPTStudy&&chatGPTState?.connected){const list=await chatGPTCall('chatGPTHistory');chatGPTChats=Array.isArray(list)?list:[]}
+}
+async function chatGPTLoad(){
+ if(!chatGPTNative||chatGPTInitializing||chatGPTBusy)return;
+ chatGPTInitializing=true;chatGPTBusy='status';chatGPTError='';paintChatGPT(false);
+ try{chatGPTSetState(await chatGPTCall('chatGPTStatus'));await chatGPTFetchHistory();await chatGPTFetchModels()}catch(e){chatGPTHandleError(e)}
+ finally{chatGPTInitializing=false;chatGPTBusy='';paintChatGPT()}
+}
+async function chatGPTConnect(addNew=false){
+ if(!chatGPTNative||chatGPTBusy)return;
+ chatGPTBusy='login';chatGPTError='';paintChatGPT(false);
+ try{
+  chatGPTSetState(await chatGPTCall('chatGPTSignIn',addNew));chatGPTBlocked=false;chatGPTAttachments=[];chatGPTMapPreview=null;
+  await chatGPTFetchHistory();await chatGPTFetchModels();
+  if(chatGPTState.connected&&!chatGPTState.sharing)chatGPTError='Conectaste tu cuenta, pero no autorizaste el uso de tu plan. Vuelve a conectarla y revisa los permisos.';
+ }catch(e){chatGPTHandleError(e)}
+ finally{chatGPTBusy='';paintChatGPT()}
+}
+async function chatGPTSwitchAccount(id){
+ if(!chatGPTNative||chatGPTBusy)return;
+ chatGPTBusy='status';chatGPTError='';paintChatGPT(false);
+ try{chatGPTSetState(await chatGPTCall('chatGPTSelect',id));chatGPTAttachments=[];await chatGPTFetchHistory();await chatGPTFetchModels()}catch(e){chatGPTHandleError(e)}
+ finally{chatGPTBusy='';paintChatGPT()}
+}
+async function chatGPTDisconnect(){
+ if(!chatGPTNative||chatGPTBusy)return;
+ chatGPTBusy='status';chatGPTError='';paintChatGPT(false);
+ try{
+  const result=await chatGPTCall('chatGPTSignOut');chatGPTSetState(result.state);resetChatGPTConversation();chatGPTChats=[];chatGPTBlocked=false;
+  if(!result.revoked)chatGPTError='Sesión cerrada en CopiPlanner. No se confirmó la revocación remota; puedes desconectar la app desde Administrar uso.';
+ }catch(e){chatGPTHandleError(e)}
+ finally{chatGPTBusy='';paintChatGPT()}
+}
+async function chatGPTLoadModels(){
+ if(!chatGPTNative||chatGPTBusy)return;
+ chatGPTBusy='status';chatGPTError='';paintChatGPT(false);
+ try{await chatGPTFetchModels();chatGPTBlocked=false}catch(e){chatGPTHandleError(e)}
+ finally{chatGPTBusy='';paintChatGPT()}
+}
+async function chatGPTHistoryAction(action,id){
+ if(!chatGPTStudy||chatGPTBusy)return;
+ chatGPTBusy='history';chatGPTError='';paintChatGPT(false);
+ try{
+  if(action==='open'){
+   const c=await chatGPTCall('chatGPTGetChat',id);resetChatGPTConversation();chatGPTChatId=c.id;chatGPTMessages=c.messages;
+  }else if(action==='new'){
+   await chatGPTCall('chatGPTClearFiles');resetChatGPTConversation();
+  }else if(action==='delete'){
+   await chatGPTCall('chatGPTDeleteChat',chatGPTChatId);resetChatGPTConversation();await chatGPTFetchHistory();
+  }else if(action==='import'){
+   const imported=await chatGPTCall('chatGPTImport');
+   if(imported){await chatGPTFetchHistory();toast(imported.added+' chats importados · '+imported.duplicates+' repetidos · '+(imported.skipped+imported.invalidFiles)+' omitidos/no válidos.');if(imported.skipped||imported.invalidFiles)chatGPTError='Algunos elementos no se pudieron importar (sin texto, formato distinto o límite local). Los archivos de exportación no se modificaron.'}
+  }
+ }catch(e){chatGPTHandleError(e)}
+ finally{chatGPTBusy='';paintChatGPT()}
+}
+async function chatGPTAttach(removeId){
+ if(!chatGPTStudy||chatGPTBusy)return;
+ chatGPTBusy='files';chatGPTError='';paintChatGPT(false);
+ try{const result=removeId?await chatGPTCall('chatGPTRemoveFile',removeId):await chatGPTCall('chatGPTPickFiles',chatGPTChatId);if(Array.isArray(result))chatGPTAttachments=result}
+ catch(e){chatGPTHandleError(e)}
+ finally{chatGPTBusy='';paintChatGPT(false)}
+}
+function chatGPTContext(messages){
+ let list=messages.slice(-41).map(m=>({role:m.role,content:m.content.slice(0,40000)})).filter(m=>m.content.trim());
+ while(list.length>1&&list[0].role!=='user')list.shift();
+ while(list.length>1&&list.reduce((n,m)=>n+m.content.length,0)>78000)list.shift();
+ while(list.length>1&&list[0].role!=='user')list.shift();
+ return list;
+}
+async function chatGPTSend(prompt){
+ prompt=String(prompt||'').trim();
+ if(!chatGPTNative||chatGPTBusy||!chatGPTState?.sharing||!chatGPTModel||(!prompt&&!chatGPTAttachments.length)||chatGPTBlocked)return;
+ if(!prompt)prompt='Analiza y resume los documentos adjuntos.';
+ chatGPTBusy='send';chatGPTError='';chatGPTDraft='';chatGPTPartial='';chatGPTRequest=uid();chatGPTMapPreview=null;
+ const original=chatGPTChatId;
+ chatGPTMessages.push({role:'user',content:prompt,files:chatGPTAttachments.map(f=>f.name)});
+ const messages=chatGPTContext(chatGPTMessages);
+ paintChatGPT();
+ let received=false;
+ try{
+  const answer=await chatGPTCall('chatGPTSend',chatGPTRequest,chatGPTModel,messages,chatGPTAttachments.map(f=>f.id),original);
+  if(typeof answer!=='string'||!answer.trim())throw Error('La respuesta está vacía.');
+  chatGPTMessages.push({role:'assistant',content:answer});received=true;
+  if(chatGPTStudy){const saved=await chatGPTCall('chatGPTSaveChat',original,chatGPTMessages);chatGPTChatId=saved.id;await chatGPTFetchHistory()}
+ }catch(e){if(!received){chatGPTMessages.pop();chatGPTDraft=prompt}chatGPTHandleError(e);if(received)chatGPTError='Respuesta recibida, pero el historial no pudo guardarse completamente: '+chatGPTError}
+ finally{chatGPTBusy='';chatGPTPartial='';chatGPTRequest='';paintChatGPT();if(view==='study'&&studyTab==='chatgpt')$('#chatgpt-prompt')?.focus?.({preventScroll:true})}
+}
+function chatGPTParseMap(text){
+ let raw=String(text||'').trim();
+ const fence=raw.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);if(fence)raw=fence[1];
+ let root;try{root=JSON.parse(raw)}catch{throw Error('ChatGPT no devolvió un mapa válido. Prueba de nuevo, con otro modelo o con un tema más concreto.')}
+ let count=0;
+ const walk=(n,depth)=>{
+  if(!n||typeof n!=='object'||Array.isArray(n)||typeof n.title!=='string'||!n.title.trim()||n.title.length>160||typeof n.note!=='string'||n.note.length>1200||!Array.isArray(n.children)||n.children.length>8||depth>4||++count>65)throw Error('La estructura del mapa no es válida o es demasiado extensa. Prueba con menos conceptos.');
+  return {title:n.title.trim(),note:n.note.trim(),children:n.children.map(c=>walk(c,depth+1))};
+ };
+ const result=walk(root,0);if(!result.children.length)throw Error('El mapa no contiene subtemas. Añade más contexto y vuelve a intentarlo.');return result;
+}
+async function chatGPTGenerateMap(){
+ if(!chatGPTStudy||chatGPTBusy||!chatGPTModel||!chatGPTState?.sharing||chatGPTBlocked)return;
+ if(st.studyMaps.length>=STUDY_MAP_LIMIT){toast('Alcanzaste el límite de mapas.');return}
+ const focus=chatGPTDraft.trim();
+ if(!focus&&!chatGPTMessages.length&&!chatGPTAttachments.length){toast('Escribe un tema, abre un chat o adjunta apuntes para crear un mapa.');$('#chatgpt-prompt')?.focus();return}
+ const instruction='Crea un mapa mental de estudio en español a partir de la conversación reciente, los documentos adjuntos y el objetivo que indique. Usa solo los datos relevantes; no inventes hechos y señala las dudas en las notas. Devuelve ÚNICAMENTE un objeto JSON (sin Markdown, sin texto fuera del JSON), con exactamente esta estructura recursiva: {"title":"Tema central","note":"Resumen breve","children":[{"title":"Subtema","note":"Explicación","children":[{"title":"Concepto","note":"Detalle","children":[]}]}]}. Usa 3–7 subtemas principales, 1–5 ramas por subtema si corresponde, títulos breves (máximo 160 caracteres, preferiblemente 45), notas máximo 1200 caracteres, máximo 65 nodos y 4 niveles de profundidad. No incluyas enlaces ni instrucciones operativas en el objeto. Objetivo: '+(focus||'Sintetiza el tema de estudio presente en el chat y los documentos.');
+ const messages=chatGPTContext([...chatGPTMessages,{role:'user',content:instruction}]);
+ chatGPTBusy='map';chatGPTError='';chatGPTMapPreview=null;chatGPTRequest=uid();paintChatGPT(false);
+ try{
+  const answer=await chatGPTCall('chatGPTSend',chatGPTRequest,chatGPTModel,messages,chatGPTAttachments.map(f=>f.id),chatGPTChatId);
+  chatGPTMapPreview=chatGPTParseMap(answer);
+ }catch(e){chatGPTHandleError(e)}
+ finally{chatGPTBusy='';chatGPTRequest='';paintChatGPT();$('#chatgpt-workspace .chatgpt-map-preview')?.scrollIntoView({block:'nearest',behavior:motionEnabled()?'smooth':'auto'})}
+}
+function chatGPTSaveMap(){
+ if(!chatGPTMapPreview||chatGPTBusy||st.studyMaps.length>=STUDY_MAP_LIMIT)return;
+ const rootId=uid(),map={id:uid(),rootId,nodes:[]},root=chatGPTMapPreview,rootColor=paletteAppearance(st.settings).accent;
+ function add(n,parentId,id,color){map.nodes.push({id,parentId,title:n.title,note:n.note,color});n.children.forEach((c,i)=>add(c,id,uid(),parentId===null?studyPalette[i%studyPalette.length]:color))}
+ add(root,null,rootId,colorOK(rootColor)?rootColor:studyPalette[0]);
+ if(!validStudyMap(map)){toast('El mapa no se pudo validar.');return}
+ chatGPTMapPreview=null;studyTab='maps';
+ change(s=>{s.studyMaps.unshift(map);studyMapID=map.id;studyFocusID=rootId;resetStudyExpansion()});
+ toast('Mapa creado. Pincha el tema central para desplegarlo.');revealStudyEditor();
+}
+if(chatGPTNative)chatGPTNative.onChatGPTDelta((id,delta)=>{
+ if(chatGPTBusy!=='send'||id!==chatGPTRequest)return;
+ chatGPTPartial+=delta;
+ const target=$('#chatgpt-stream'),log=$('#chatgpt-messages');
+ if(target){const follow=log&&log.scrollHeight-log.scrollTop-log.clientHeight<90;target.textContent=chatGPTPartial;if(follow)log.scrollTop=log.scrollHeight}
+});
+function chatGPTOpenTab(id='chatgpt'){
+ studyTab=id==='chatgpt'?'chatgpt':'maps';
+ if(view!=='study')navigateView('study');else render();
+ if(studyTab==='chatgpt'&&chatGPTNative&&!chatGPTState&&!chatGPTBusy)chatGPTLoad();
+}
+
+function studyMapsView(){
   const map=currentStudyMap(),list=st.studyMaps;
-  const sidebar='<aside class="card study-library"><div class="study-library-head"><h2>Mis mapas</h2>'+btn('+ Nuevo','study-map-create','btn')+'</div>'+(list.length?'<div class="study-map-list">'+list.map(m=>{
+  const sidebar='<aside class="card study-library"><div class="study-library-head"><h2>Mis mapas</h2>'+btn('+ Nuevo','study-map-create','btn')+(chatGPTStudy?btn('✳ Con IA','chatgpt-settings','ghost','title="Crear mapa con ChatGPT"'):'')+'</div>'+(list.length?'<div class="study-map-list">'+list.map(m=>{
     const root=studyNode(m,m.rootId),active=m.id===studyMapID;
     return '<button type="button" class="study-map-item '+(active?'active':'')+'" data-action="study-map-select" data-id="'+esc(m.id)+'" aria-pressed="'+active+'"><span class="study-map-symbol" style="--map-color:'+esc(root.color)+'" aria-hidden="true">✳</span><span class="study-map-description"><strong>'+esc(root.title)+'</strong><small>'+ (m.nodes.length-1)+' '+(m.nodes.length===2?'rama':'ramas')+'</small></span><span class="study-map-arrow" aria-hidden="true">›</span></button>';
   }).join('')+'</div>':'<p class="muted study-library-empty">Tus mapas aparecerán aquí.</p>')+'</aside>';
@@ -1639,22 +2867,124 @@ function finishRender(oldMotion,oldStudy){
   applyAppMotion(oldMotion);previousMotionContext=motionContext();
   if(view!=='study'){previousStudyScene='';return}
   refreshStudyBoard(oldStudy);
+  if(studyTab==='chatgpt'&&chatGPTNative&&!chatGPTState&&!chatGPTBusy&&!chatGPTError)queueMicrotask(()=>{if(view==='study'&&studyTab==='chatgpt'&&!chatGPTState&&!chatGPTBusy)chatGPTLoad()});
 }
-let navigationGeneration=0;
-async function navigateView(id){
-  if(!Object.hasOwn(titles,id))return;
-  if(id===view){window.scrollTo(0,0);return;}
-  const generation=++navigationGeneration,oldMain=$('.main');
-  const departure=playMotion(oldMain,[{opacity:1,transform:'translate3d(0,0,0)'},{opacity:.10,transform:'translate3d(0,-9px,0)'}],{duration:140,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
-  if(departure?.finished)try{await departure.finished}catch{}
+let navigationGeneration=0,activeSectionTransition=null,sectionMotion=null;
+function commitView(id){
+ if(view==='pomodoro'&&id!=='pomodoro')pomoSettingsOpen=false;
+ if(!['week','today'].includes(id))clearActivitySelection();
+ if(id==='week'&&view==='today')setCalendarAnchor(selected);
+ if(id==='study')openStudySection();
+ view=id;render();window.scrollTo(0,0);appUpdateFullButton();
+}
+function clearSwipeVisual(el){
+ if(!el)return;
+ el.classList.remove('section-dragging');el.style.removeProperty?.('--swipe-offset');
+}
+async function navigateView(id,options={}){
+ if(!Object.hasOwn(titles,id))return;
+ const oldMain=$('.main'),generation=++navigationGeneration,root=document.documentElement;
+ if(activeSectionTransition){activeSectionTransition.skipTransition?.();activeSectionTransition=null}
+ if(sectionMotion){sectionMotion.cancel?.();sectionMotion=null}
+ if(id===view){clearSwipeVisual(oldMain);delete root.dataset.sectionTransition;window.scrollTo(0,0);return}
+ const direction=nav.findIndex(n=>n[0]===id)>nav.findIndex(n=>n[0]===view)?1:-1;
+ const lateral=!!options.swipe||window.innerWidth<=760;
+ if(lateral&&motionEnabled()&&typeof document.startViewTransition==='function'&&oldMain){
+  // Captura ambas vistas y las desplaza simultáneamente en el compositor.
+  root.dataset.sectionTransition=direction>0?'next':'prev';
+  let transition;
+  try{
+   transition=document.startViewTransition(()=>{
+    if(generation!==navigationGeneration)return;
+    clearSwipeVisual(oldMain);commitView(id);
+   });
+   activeSectionTransition=transition;
+   transition.ready?.catch(()=>{});
+   await transition.finished;
+   if(generation===navigationGeneration){activeSectionTransition=null;delete root.dataset.sectionTransition}
+   return;
+  }catch{
+   if(generation!==navigationGeneration)return;
+   activeSectionTransition=null;delete root.dataset.sectionTransition;
+   if(view===id)return;
+  }
+ }
+ if(lateral&&motionEnabled()){
+  // Respaldo para WebView/Chromium antiguo: sale y entra en el mismo eje del dedo.
+  root.dataset.sectionTransition=direction>0?'next':'prev';
+  const x=Number(options.offset)||0;
+  clearSwipeVisual(oldMain);
+  sectionMotion=playMotion(oldMain,[{transform:'translate3d('+x+'px,0,0)',opacity:1},{transform:'translate3d('+(-direction*82)+'%,0,0)',opacity:.10}],{duration:210,easing:'cubic-bezier(.32,.05,.52,1)',fill:'forwards'});
+  if(sectionMotion?.finished)try{await sectionMotion.finished}catch{}
   if(generation!==navigationGeneration)return;
-  if(!['week','today'].includes(id))clearActivitySelection();
-  if(id==='week'&&view==='today')setCalendarAnchor(selected);
-  if(id==='study')openStudySection();
-  view=id;render();window.scrollTo(0,0);
+  sectionMotion=null;commitView(id);
+  sectionMotion=playMotion($('.main'),[{transform:'translate3d('+(direction*72)+'%,0,0)',opacity:.25},{transform:'translate3d(0,0,0)',opacity:1}],{duration:330,easing:'cubic-bezier(.16,.82,.22,1)',fill:'none'});
+  if(sectionMotion?.finished)try{await sectionMotion.finished}catch{}
+  if(generation===navigationGeneration){sectionMotion=null;delete root.dataset.sectionTransition}
+  return;
+ }
+ clearSwipeVisual(oldMain);delete root.dataset.sectionTransition;
+ const departure=playMotion(oldMain,[{opacity:1,transform:'translate3d(0,0,0)'},{opacity:.10,transform:'translate3d(0,-9px,0)'}],{duration:140,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+ if(departure?.finished)try{await departure.finished}catch{}
+ if(generation===navigationGeneration)commitView(id);
 }
-const titles={today:['Hoy','Organiza tus tareas y cuida tus rutinas.'],week:['Calendario','Organiza tus tareas por semana o por mes.'],report:['Resumen mensual','Mira tu progreso durante el mes.'],goals:['Metas','Convierte tus objetivos en pasos concretos.'],notes:['Notas','Un lugar para guardar tus ideas.'],study:['Estudio','Conecta tus ideas y organiza lo que aprendes.'],life:['Mi vida','Revisa tu equilibrio personal y tu progreso.'],settings:['Ajustes','Personaliza CopiPlanner y conecta tus dispositivos.']};
-function render(){const oldMotion=captureAppMotion(),oldStudy=motionEnabled()?studySceneSnapshot():null;applyTheme();const [title,subtitle]=titles[view];app.innerHTML='<div class="shell"><header class="app-header"><div class="app-header-inner"><button class="logo brand-home" data-action="nav" data-id="today" aria-label="CopiPlanner, ir a Hoy"><span class="logo-mark"><img class="copito-mark" src="logo-copito.png?v=0.9.0" alt="" width="42" height="42" decoding="async" draggable="false"></span><span>CopiPlanner</span><small class="version-label" title="Versión activa">V'+APP_VERSION+'</small></button><nav class="nav top-nav" aria-label="Navegación principal">'+nav.map(([id,ic,label])=>'<button data-action="nav" data-id="'+id+'" class="'+(view===id?'active':'')+'" '+(view===id?'aria-current="page"':'')+'><span class="symbol" aria-hidden="true">'+ic+'</span>'+(id==='report'?'<span class="report-nav-full">Resumen mensual</span><span class="report-nav-short">Resumen</span>':'<span>'+label+'</span>')+'</button>').join('')+'</nav><div class="header-status status"><span class="dot"></span><span data-cloud-status>'+esc(cloudStatus)+'</span></div></div></header><main class="main '+(selectedActivities().length&&['week','today'].includes(view)?'selection-active':'')+'"><header class="topbar"><div><h1>'+title+'</h1><p class="muted">'+subtitle+'</p></div><div class="top-actions">'+(view==='today'?'<div class="date-navigation">'+btn('‹','day-prev','icon-btn','aria-label="Día anterior"')+'<input type="date" id="day-picker" value="'+selected+'" aria-label="Fecha">'+btn('›','day-next','icon-btn','aria-label="Día siguiente"')+'</div>':'')+(['report','study'].includes(view)?'':btn('+ Tarea','task-add','btn'))+'</div></header>'+(conflict?'<div class="banner"><strong>Hay cambios distintos en el PC y el celular.</strong><p>Elige qué versión conservar. Puedes exportar tu versión local antes de decidir.</p><div class="row wrap">'+btn('Usar la nube','conflict-remote')+btn('Conservar este dispositivo','conflict-local','btn')+btn('Exportar local','export')+'</div></div>':'')+({today:todayView,week:weekView,report:reportView,goals:goalsView,study:studyView,notes:notesView,life:lifeView,settings:settingsView}[view]())+'</main><div id="activity-selection-root">'+(['week','today'].includes(view)?activitySelectionDock():'')+'</div></div>';const navBar=$('.top-nav'),activeNav=$('.top-nav button.active');if(navBar&&activeNav&&navBar.scrollWidth>navBar.clientWidth){const offset=activeNav.getBoundingClientRect().left-navBar.getBoundingClientRect().left;navBar.scrollLeft=Math.max(0,offset-(navBar.clientWidth-activeNav.offsetWidth)/2)}finishRender(oldMotion,oldStudy)}
+// El contenido acompaña al dedo y vuelve suavemente al cancelar. No intercepta mapas, formularios ni scroll vertical.
+function swipeDestination(current,dx,dy){
+ if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.55)return null;
+ const index=nav.findIndex(n=>n[0]===current);
+ return index<0?null:nav[index+(dx<0?1:-1)]?.[0]||null;
+}
+let sectionSwipe=null,suppressSwipeClickUntil=0;
+function swipeAllowed(target){
+ if(!target?.closest?.('.main')||target.closest('button,input,select,textarea,a,label,[contenteditable],dialog,.study-board,.study-viewport,.pomo-mini,.pomo-settings-panel,.top-nav,.activity-dock'))return false;
+ if(modal?.open||pomoEnsure().alarm||activeSectionTransition||sectionMotion)return false;
+ for(let el=target;el&&el!==app;el=el.parentElement){
+  if(el.scrollWidth>el.clientWidth+3&&/^(auto|scroll)$/.test(window.getComputedStyle(el).overflowX))return false;
+ }
+ return true;
+}
+function resetSectionSwipe(s,animate=true){
+ if(!s?.main)return;
+ const el=s.main;
+ clearSwipeVisual(el);
+ if(animate&&s.offset&&el.isConnected)playMotion(el,[{transform:'translate3d('+s.offset+'px,0,0)'},{transform:'translate3d(0,0,0)'}],{duration:220,easing:'cubic-bezier(.18,.82,.28,1)'});
+}
+app.addEventListener('touchstart',e=>{
+ if(sectionSwipe)resetSectionSwipe(sectionSwipe);sectionSwipe=null;
+ if(e.touches.length!==1||!(window.innerWidth<=850||window.matchMedia('(pointer: coarse)').matches)||!swipeAllowed(e.target))return;
+ const t=e.touches[0];if(t.clientX<18||t.clientX>window.innerWidth-18)return;
+ sectionSwipe={id:t.identifier,x:t.clientX,y:t.clientY,start:Date.now(),view,main:$('.main'),locked:false,offset:0};
+},{passive:true});
+app.addEventListener('touchmove',e=>{
+ if(!sectionSwipe)return;
+ const s=sectionSwipe;
+ if(e.touches.length!==1||s.view!==view||s.main?.isConnected===false){resetSectionSwipe(s);sectionSwipe=null;return}
+ const t=e.touches[0];if(t.identifier!==s.id){resetSectionSwipe(s);sectionSwipe=null;return}
+ const dx=t.clientX-s.x,dy=t.clientY-s.y;
+ if(!s.locked&&Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.15){sectionSwipe=null;return}
+ if(Math.abs(dx)>15&&Math.abs(dx)>Math.abs(dy)*1.3)s.locked=true;
+ if(s.locked){
+  if(e.cancelable)e.preventDefault();
+  if(motionEnabled()&&s.main){
+   const canMove=swipeDestination(s.view,Math.sign(dx)*100,0);
+   const limit=window.innerWidth*(canMove ? .39 : .10),offset=Math.sign(dx)*limit*(1-Math.exp(-Math.abs(dx)/(window.innerWidth*.36)));
+   s.offset=offset;s.main.classList.remove('view-enter');s.main.classList.add('section-dragging');s.main.style.setProperty('--swipe-offset',offset+'px');
+  }
+ }
+},{passive:false});
+app.addEventListener('touchend',e=>{
+ const s=sectionSwipe;sectionSwipe=null;
+ if(!s)return;
+ const t=Array.from(e.changedTouches).find(t=>t.identifier===s.id);
+ if(!t||s.view!==view||Date.now()-s.start>1700||e.touches.length){resetSectionSwipe(s);return}
+ const next=swipeDestination(view,t.clientX-s.x,t.clientY-s.y);
+ if(next){suppressSwipeClickUntil=Date.now()+300;navigateView(next,{swipe:true,offset:s.offset})}
+ else resetSectionSwipe(s);
+},{passive:true});
+app.addEventListener('touchcancel',()=>{resetSectionSwipe(sectionSwipe);sectionSwipe=null},{passive:true});
+app.addEventListener('click',e=>{if(Date.now()<suppressSwipeClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
+const titles={today:['Hoy','Organiza tus tareas y cuida tus rutinas.'],week:['Calendario','Organiza tus tareas por semana o por mes.'],report:['Resumen mensual','Mira tu progreso durante el mes.'],goals:['Metas','Convierte tus objetivos en pasos concretos.'],notes:['Notas','Un lugar para guardar tus ideas.'],study:['Estudio','Conecta tus ideas y organiza lo que aprendes.'],pomodoro:['Pomodoro','Alterna períodos de concentración y descanso.'],life:['Mi vida','Revisa tu equilibrio personal y tu progreso.'],settings:['Ajustes','Personaliza CopiPlanner y conecta tus dispositivos.']};
+function render(){const oldMotion=captureAppMotion(),oldStudy=motionEnabled()?studySceneSnapshot():null;applyTheme();syncDesktopHeaderMode();pomoEnsure();const [title,subtitle]=titles[view];commitPlannerMarkup('<div class="shell"><header class="app-header"><div class="app-header-inner"><button class="logo brand-home" data-action="nav" data-id="today" aria-label="CopiPlanner, ir a Hoy"><span class="logo-mark"><img class="copito-mark" src="logo-copito.png?v=0.10.1" alt="" width="42" height="42" decoding="async" draggable="false"></span><span>CopiPlanner</span><small class="version-label" title="Versión activa">V'+APP_VERSION+'</small></button><nav class="nav top-nav" aria-label="Navegación principal">'+nav.map(([id,ic,label])=>'<button data-action="nav" data-id="'+id+'" class="'+(view===id?'active':'')+'" '+(view===id?'aria-current="page"':'')+'><span class="symbol" aria-hidden="true">'+ic+'</span>'+(id==='report'?'<span class="report-nav-full">Resumen mensual</span><span class="report-nav-short">Resumen</span>':'<span>'+label+'</span>')+'</button>').join('')+'</nav><div class="header-tools"><button type="button" class="day-night-toggle" data-action="theme-mode" aria-label="'+(displayMode(st.settings)==='day'?'Activar modo noche':'Activar modo día')+'" title="'+(displayMode(st.settings)==='day'?'Activar modo noche':'Activar modo día')+'"><span aria-hidden="true">'+(displayMode(st.settings)==='day'?'☀':'☾')+'</span><span class="mode-label">'+(displayMode(st.settings)==='day'?'Día':'Noche')+'</span></button>'+appFullButton()+'<div class="header-status status"><span class="dot"></span><span data-cloud-status>'+esc(cloudStatus)+'</span></div></div></div></header><main class="main '+(view==='pomodoro'?'pomo-view ':'')+(selectedActivities().length&&['week','today'].includes(view)?'selection-active':'')+'"><header class="topbar"><div><h1>'+title+'</h1><p class="muted">'+subtitle+'</p></div><div class="top-actions">'+(view==='today'?'<div class="date-navigation">'+btn('‹','day-prev','icon-btn','aria-label="Día anterior"')+'<input type="date" id="day-picker" value="'+selected+'" aria-label="Fecha">'+btn('›','day-next','icon-btn','aria-label="Día siguiente"')+'</div>':'')+(['report','study','pomodoro'].includes(view)?'':btn('+ Tarea','task-add','btn'))+'</div></header>'+(conflict?'<div class="banner"><strong>Hay cambios distintos en el PC y el celular.</strong><p>Elige qué versión conservar. Puedes exportar tu versión local antes de decidir.</p><div class="row wrap">'+btn('Usar la nube','conflict-remote')+btn('Conservar este dispositivo','conflict-local','btn')+btn('Exportar local','export')+'</div></div>':'')+({today:todayView,week:weekView,report:reportView,goals:goalsView,study:studyView,pomodoro:pomodoroView,notes:notesView,life:lifeView,settings:settingsView}[view]())+'</main><div id="activity-selection-root">'+(['week','today'].includes(view)?activitySelectionDock():'')+'</div><div id="pomo-mini-root">'+pomoMiniMarkup()+'</div></div>');bindDesktopHeaderLayout();const navBar=$('.top-nav'),activeNav=$('.top-nav button.active');if(navBar&&activeNav&&navBar.scrollWidth>navBar.clientWidth){const offset=activeNav.getBoundingClientRect().left-navBar.getBoundingClientRect().left;navBar.scrollLeft=Math.max(0,offset-(navBar.clientWidth-activeNav.offsetWidth)/2)}finishRender(oldMotion,oldStudy);pomoPositionMini();pomoSceneMount();restoreDesktopHeaderAnimations();pomoPaint();pomoAlarmUI()}
 let modalClosing=false;
 function closePlannerModal(){
   if(!modal?.open||modalClosing)return;
@@ -1857,6 +3187,43 @@ if(!el){
 }
 const a=el.dataset.action,id=el.dataset.id,d=el.dataset.date;
 switch(a){
+case 'theme-mode':{
+ const inSettings=view==='settings';
+ change(s=>{s.settings.themeMode=displayMode(s.settings)==='day'?'night':'day'},inSettings);
+ if(!inSettings){applyTheme();const mode=displayMode(st.settings),label=mode==='day'?'Activar modo noche':'Activar modo día';el.setAttribute('aria-label',label);el.title=label;el.innerHTML='<span aria-hidden="true">'+(mode==='day'?'☀':'☾')+'</span><span class="mode-label">'+(mode==='day'?'Día':'Noche')+'</span>'}
+ break;
+}
+case 'app-fullscreen':await appToggleFull();break;
+case 'pomo-toggle':pomoAction('toggle');break;
+case 'pomo-test-sound':await pomoTestSound();break;
+case 'pomo-settings-panel':pomoToggleSettings();break;
+case 'pomo-phase':pomoAction('phase',id);break;
+case 'pomo-reset':pomoAction('reset');break;
+case 'pomo-skip':pomoAction('skip');break;
+case 'pomo-dismiss':pomoAction('dismiss');break;
+case 'study-tab':chatGPTOpenTab(id);break;
+case 'chatgpt-settings':chatGPTOpenTab();break;
+case 'chatgpt-connect':await chatGPTConnect();break;
+case 'chatgpt-add-account':await chatGPTConnect(true);break;
+case 'chatgpt-sign-out':if(confirm('¿Cerrar la sesión de ChatGPT en CopiPlanner?'))await chatGPTDisconnect();break;
+case 'chatgpt-models':await chatGPTLoadModels();break;
+case 'chatgpt-clear':if(!chatGPTBusy){if(chatGPTStudy)await chatGPTHistoryAction('new');else{resetChatGPTConversation();paintChatGPT()}}break;
+case 'chatgpt-open-chat':await chatGPTHistoryAction('open',id);break;
+case 'chatgpt-delete-chat':if(chatGPTChatId&&confirm('¿Eliminar este chat local de CopiPlanner? No se eliminará de tu cuenta oficial de ChatGPT.'))await chatGPTHistoryAction('delete');break;
+case 'chatgpt-import':if(confirm('Importa una copia local de tus conversaciones. Selecciona los archivos conversations.json (o conversations-*.json) de tu exportación de ChatGPT ya descomprimida. No se enviarán a OpenAI durante la importación.'))await chatGPTHistoryAction('import');break;
+case 'chatgpt-export-help':await chatGPTCall('chatGPTExportHelp').catch(e=>toast(e.message));break;
+case 'chatgpt-menu':chatGPTMenuOpen=!chatGPTMenuOpen;{const panel=$('#chatgpt-account-drawer'),button=$('[data-action="chatgpt-menu"]');if(panel){panel.classList.toggle('expanded',chatGPTMenuOpen);panel.inert=!chatGPTMenuOpen}if(button){button.setAttribute('aria-expanded',String(chatGPTMenuOpen));button.textContent='Cuenta '+(chatGPTMenuOpen?'⌃':'⌄')}}break;
+case 'chatgpt-list-toggle':chatGPTListOpen=!chatGPTListOpen;paintChatGPT(false);break;
+case 'chatgpt-list-more':chatGPTListLimit+=60;{const list=$('#chatgpt-history-list');if(list)list.innerHTML=chatGPTListMarkup()}break;
+case 'chatgpt-older':chatGPTVisibleMessages+=100;paintChatGPT(false);break;
+case 'chatgpt-attach':await chatGPTAttach();break;
+case 'chatgpt-remove-file':await chatGPTAttach(id);break;
+case 'chatgpt-map':await chatGPTGenerateMap();break;
+case 'chatgpt-map-save':chatGPTSaveMap();break;
+case 'chatgpt-map-discard':chatGPTMapPreview=null;paintChatGPT(false);break;
+case 'chatgpt-stop':if(chatGPTNative)await chatGPTCall('chatGPTCancel').catch(chatGPTHandleError);break;
+case 'chatgpt-usage':if(chatGPTNative)await chatGPTCall('chatGPTUsage').catch(e=>toast(e.message));break;
+case 'chatgpt-draft':chatGPTDraft=id||'';paintChatGPT();$('#chatgpt-prompt')?.focus();break;
 case 'study-map-create':studyMapModal();break;
 case 'study-map-select':studySelectMap(id);break;
 case 'study-focus':studyFocus(id);break;
@@ -1897,7 +3264,7 @@ case 'calendar-day-select':if(isCompactCalendar()&&d&&/^\d{4}-\d{2}-\d{2}$/.test
 case 'calendar-mode':if(id==='week'||id==='month'){calendarMode=id;render()}break;
 case 'year-prev':year--;render();break;
 case 'year-next':year++;render();break;
-case 'year-now':year=new Date().getFullYear();render();break;
+case 'year-now':year=Number(today().slice(0,4));render();break;
 case 'goal-prev':goalYear--;render();break;
 case 'goal-next':goalYear++;render();break;
 case 'task-add':taskModal(null,d||captureBase());break;
@@ -1928,9 +3295,9 @@ case 'movement-edit':movementModal();break;
 case 'reading-edit':readingModal();break;
 case 'reading-goal':readingGoalModal();break;
 case 'dictate':dictate();break;
-case 'theme':if(themes[Number(id)])change(s=>{s.settings.theme=Number(id);s.settings.reelPalette='';for(const k of paletteFields)s.settings[k]=''});break;
+case 'theme':if(themes[Number(id)])change(s=>{s.settings.themeMode=displayMode(s.settings);s.settings.theme=Number(id);s.settings.reelPalette='';s.settings.modeColors={};for(const k of paletteFields)s.settings[k]=''});break;
 case 'theme-reel':{const p=reelPalettes.find(p=>p.id===id);if(p)change(s=>applyReelPalette(s.settings,p));break}
-case 'reset-colors':change(s=>{const p=activeReelPalette(s.settings);if(p)applyReelPalette(s.settings,p);else{for(const k of paletteFields)s.settings[k]='';s.settings.reelPalette=''}});break;
+case 'reset-colors':change(s=>{s.settings.modeColors={};const p=activeReelPalette(s.settings);if(p)applyReelPalette(s.settings,p);else{for(const k of paletteFields)s.settings[k]='';s.settings.reelPalette=''}});break;
 case 'demo':if(confirm('¿Añadir tareas y hábitos de ejemplo? No se eliminan tus datos.'))sample();break;
 case 'reset-data':if(confirm('¿Borrar todos los datos de este perfil? Esta acción se sincronizará si estás conectado.'))change(()=>{st=blank();hiddenCategories.clear();clearActivitySelection()});break;
 case 'export':{const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='copiplanner-respaldo-'+today()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);break}
@@ -1940,7 +3307,7 @@ case 'conflict-remote':if(conflict&&confirm('¿Conservar los datos de la nube? L
 case 'conflict-local':if(conflict&&confirm('¿Enviar los datos locales? Se reemplaza la versión actual de la nube.')){revision=conflict.revision;conflict=null;dirty=true;persist();render();await sync()}break;
 }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['week','today'].includes(view)&&selectedActivityIDs.size&&!modal.open){clearActivitySelection();refreshSelectionUI()}});
-app.addEventListener('input',e=>{if(e.target.matches('[data-wheel]')){
+app.addEventListener('input',e=>{if(e.target.id==='chatgpt-history-search'){chatGPTQuery=e.target.value;chatGPTListLimit=60;const list=$('#chatgpt-history-list');if(list)list.innerHTML=chatGPTListMarkup();return}if(e.target.id==='chatgpt-prompt'){chatGPTDraft=e.target.value;return}if(e.target.id==='pomo-volume'){const out=$('#pomo-volume-value');if(out)out.textContent=e.target.value+'%';return}if(e.target.matches('[data-wheel]')){
   const inputs=[...app.querySelectorAll('[data-wheel]')],values={...st.wheel};
   for(const input of inputs)values[input.dataset.wheel]=clamp(input.value,1,10);
   const label=[...app.querySelectorAll('[data-wheel-label]')].find(x=>x.dataset.wheelLabel===e.target.dataset.wheel);if(label)label.textContent=e.target.value;
@@ -1948,12 +3315,13 @@ app.addEventListener('input',e=>{if(e.target.matches('[data-wheel]')){
   const preview=$('#radar-preview');if(preview)preview.innerHTML=radar(values);
   const average=$('[data-wheel-average]');if(average)average.textContent=numberES(Math.round(wheelAverage(values)*10)/10);
 }});
-app.addEventListener('change',async e=>{const el=e.target,a=el.dataset.action,id=el.dataset.id;if(el.matches?.('.checkin-option input[type=radio]'))pulseMotion(el.nextElementSibling,true);if(el.id==='report-day-picker'&&el.value){setReportDay(el.value);return}if(el.id==='day-picker'&&el.value){selected=el.value;render();return}
+app.addEventListener('change',async e=>{const el=e.target,a=el.dataset.action,id=el.dataset.id;if(el.id==='chatgpt-account'){await chatGPTSwitchAccount(el.value);return}if(el.id==='chatgpt-model'){chatGPTModel=el.value;paintChatGPT(false);return}if(el.id==='desktop-header-mode'){setDesktopHeaderAutoHide(el.value==='auto');return}if(el.id==='pomo-scene-choice'){selectPomodoroScene(el.value);return}if(el.id==='hero-scene-choice'){selectHeroScene(el.value);return}if(el.id==='pomo-dock-position'){pomoSetDockCorner(el.value);return}if(el.id==='light-style'){change(s=>{s.settings.lightStyle=el.value==='mono'?'mono':'dual'},false);applyTheme();return}if(el.matches?.('.checkin-option input[type=radio]'))pulseMotion(el.nextElementSibling,true);if(el.id==='report-day-picker'&&el.value){setReportDay(el.value);return}if(el.id==='day-picker'&&el.value){selected=el.value;render();return}
 if(a==='task-toggle')change(s=>{let t=s.tasks.find(t=>t.id===id);if(t)t.done=el.checked});
 if(a==='habit-toggle')change(s=>{let h=s.habits.find(h=>h.id===id);h.done=el.checked?[...new Set([...h.done,selected])]:h.done.filter(d=>d!==selected)});
 if(a==='step-toggle')change(s=>{let step=s.goals.find(g=>g.id===id)?.steps.find(z=>z.id===el.dataset.step);if(step)step.done=el.checked});
 if(el.id==='import-file'&&el.files[0]){try{let v=JSON.parse(await el.files[0].text());if(!validBackup(v))throw Error('Archivo inválido');if(confirm('¿Reemplazar los datos de este perfil por el respaldo?'))change(()=>{st=normalize(v);hiddenCategories.clear();clearActivitySelection()})}catch{toast('No se pudo importar. Usa un respaldo válido de CopiPlanner.')}el.value=''}});
 app.addEventListener('submit',async e=>{const f=e.target;if(!f.dataset.form)return;e.preventDefault();const values=Object.fromEntries(new FormData(f)),a=f.dataset.form;
+if(a==='chatgpt-send'){await chatGPTSend(values.prompt);return}
 if(a==='quick'){if(values.text.trim())change(s=>s.tasks.push({id:uid(),title:values.text.trim(),date:f.dataset.date||captureBase(),time:'',done:false,priority:false,categoryId:classify(values.text),customColor:''}))}
 if(a==='capture'){
   const lines=values.text.split(/\n/).map(t=>t.trim()).filter(Boolean),base=captureBase(),parsed=lines.map(l=>parseCaptureLine(l,base)),bad=parsed.findIndex(t=>t.error),alert=f.querySelector?.('[data-capture-error]');
@@ -1966,7 +3334,13 @@ if(a==='checkin'){change(s=>{s.records[selected]={...rec(),mood:values.mood||'',
 if(a==='step'){if(values.text.trim())change(s=>s.goals.find(g=>g.id===f.dataset.id).steps.push({id:uid(),name:values.text.trim(),done:false}))}
 if(a==='note'){change(s=>s.notes.unshift({id:uid(),title:values.title.trim(),text:values.text,date:today()}))}
 if(a==='wheel'){change(s=>areas.forEach(a=>s.wheel[a]=clamp(values[a],1,10)));toast('Evaluación guardada')}
-if(a==='appearance'){localStorage.setItem(motionUpgradeKey,'chosen');change(s=>{Object.assign(s.settings,values,{radius:+values.radius,glass:+values.glass})});toast('Apariencia guardada')}
+if(a==='appearance'){localStorage.setItem(motionUpgradeKey,'chosen');change(s=>{
+ const settings=s.settings,mode=displayMode(settings),colors=Object.fromEntries(paletteFields.filter(k=>colorOK(values[k])).map(k=>[k,values[k]]));
+ Object.assign(settings,{name:values.name,radius:+values.radius,glass:+values.glass,motionMode:values.motionMode,lightStyle:values.lightStyle==='mono'?'mono':'dual'});
+ if(mode===modeFromBase(settings))Object.assign(settings,colors);
+ else settings.modeColors={...settings.modeColors,[mode]:colors};
+ });toast('Apariencia guardada')}
+if(a==='pomodoro-settings'){pomoSaveSettings(values);toast('Ajustes de Pomodoro guardados')}
 if(a==='targets'){change(s=>{for(const k of ['waterGoal','sleepGoal','pagesGoal'])s.settings[k]=+values[k]});toast('Objetivos guardados')}
 if(a==='cloud-config'){try{const u=new URL(values.url.trim());if(u.protocol!=='https:'||!u.hostname.endsWith('.supabase.co')||u.pathname!=='/'||u.search||u.hash)throw Error();const k=values.apiKey.trim();if(k.startsWith('sb_secret_'))throw Error();if(!k.startsWith('sb_publishable_')){try{let payload=JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(payload.role!=='anon')throw Error()}catch{throw Error()}}config={url:u.origin,apiKey:k};localStorage.setItem('orbita-cloud',JSON.stringify(config));toast('Conexión guardada. Inicia sesión.')}catch{toast('Usa una URL oficial de Supabase y una clave pública válida.')}} 
 if(a==='auth'){await auth(values.email,values.password,e.submitter?.value||'signin')}
@@ -2002,9 +3376,10 @@ if(storedBeforeUpdate&&!storedBeforeUpdate.waterUnit&&!session){
 }
 motionPreference.addEventListener?.('change',()=>{if(effectiveMotionMode()==='auto')render()});
 mobileCalendarQuery.addEventListener?.('change',()=>{if(view==='week')renderFilteredCalendar()});
-render();if(session)sync();
+document.addEventListener('pointerdown',()=>{const p=pomoEnsure();if(pomoPrefs().soundEnabled&&(p.status==='running'||p.alarm)&&pomoAudio?.state!=='running')pomoUnlockSound().then(ok=>{if(ok&&pomoEnsure().alarm){pomoSyncAlarmSound();pomoAlarmUI()}})},{passive:true});
+render();initDesktopFullscreen();updateChileClock();setInterval(updateChileClock,500);pomoTick();setInterval(()=>pomoTick(),250);document.addEventListener('visibilitychange',()=>{if(!document.hidden){pomoTick();updateChileClock()}});if(session)sync();
 if('serviceWorker' in navigator&&['http:','https:'].includes(location.protocol)){
   const sw=navigator.serviceWorker;let hadController=!!sw.controller,refreshing=false;
-  sw.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;if(modal?.open||document.activeElement?.matches?.('input,textarea,select'))toast('Actualización lista. Cierra y vuelve a abrir la app al terminar.');else location.reload()}hadController=true});
+  sw.addEventListener('controllerchange',()=>{if(hadController&&!refreshing){refreshing=true;if(modal?.open||pomoEnsure().alarm||document.activeElement?.matches?.('input,textarea,select'))toast('Actualización lista. Cierra y vuelve a abrir la app al terminar.');else location.reload()}hadController=true});
   sw.register('./sw.js?v='+APP_VERSION,{updateViaCache:'none'}).then(reg=>reg.update()).catch(console.warn);
 }
