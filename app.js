@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
-const APP_VERSION='0.10.12';
+const APP_VERSION='0.10.13';
 const mobileCalendarQuery=window.matchMedia?.('(max-width: 760px)')||{matches:false};
 const isCompactCalendar=()=>mobileCalendarQuery.matches;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -361,10 +361,20 @@ function loadSyncBase(){
  // Migración de versiones anteriores: una copia limpia es una base válida.
  return !dirty&&revision>0?makeSyncBase(st,revision):null;
 }
-let syncBase=loadSyncBase();
+let syncBase=loadSyncBase(),syncLimited=false,syncErrorDetail='';
 function rememberSyncBase(data,rev,blocked=false){
  syncBase=makeSyncBase(data,rev,blocked);
  try{localStorage.setItem(key()+'-sync-base-v1',JSON.stringify(syncBase))}catch{/* La base en memoria sigue funcionando. */}
+}
+function validSyncNotes(notes){
+ return Array.isArray(notes)&&notes.every(n=>n&&typeof n==='object'&&!Array.isArray(n)&&typeof n.id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(n.id)&&typeof n.title==='string'&&typeof n.text==='string'&&typeof n.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(n.date)&&!isNaN(date(n.date))&&iso(date(n.date))===n.date)&&new Set(notes.map(n=>n.id)).size===notes.length;
+}
+function syncBackupValid(data){try{return validBackup(data)}catch{return false}}
+function notesOnlyMerge(base,local,raw){
+ // Preserve the complete original cloud row except its notes. A missing
+ // notes field is an older format; a malformed one must never be overwritten.
+ const notes=mergeSyncNotes(base?base.notes:null,local.notes,raw.notes||[]);
+ return {cloud:{...raw,notes},visible:{...local,notes},blocked:!syncGeneralEqual(local,raw)};
 }
 function mergeSyncNotes(base,localNotes=[],remoteNotes=[]){
  const l=new Map(localNotes.map(n=>[n.id,n])),r=new Map(remoteNotes.map(n=>[n.id,n]));
@@ -432,12 +442,12 @@ function noteSyncLabel(status=cloudStatus){
  if(!session)return 'Solo en este dispositivo · inicia sesión para sincronizar.';
  if(!navigator.onLine)return 'Sin conexión · se guardan en este dispositivo.';
  if(status==='Sincronizando…'||status==='Conectando…')return status;
- if(status==='Sin sincronizar')return 'Sin sincronizar · puedes reintentar.';
- if(syncBase&&syncEqual(noteSignatures(st.notes),syncBase.notes))return 'Notas sincronizadas con tu cuenta.';
+ if(status==='Sin sincronizar')return 'Sin sincronizar · '+(syncErrorDetail||'puedes reintentar.');
+ if(syncBase&&syncEqual(noteSignatures(st.notes),syncBase.notes))return syncLimited?'Notas sincronizadas · otros datos necesitan revisión.':'Notas sincronizadas con tu cuenta.';
  return 'Notas pendientes de sincronización.';
 }
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),4000)}
-function setCloudStatus(s){cloudStatus=s;document.querySelectorAll('[data-cloud-status]').forEach(el=>el.textContent=s);document.querySelectorAll('[data-notes-status]').forEach(el=>el.textContent=noteSyncLabel(s))}
+function setCloudStatus(s){cloudStatus=s;document.querySelectorAll('[data-cloud-status]').forEach(el=>el.textContent=s);document.querySelectorAll('[data-notes-status]').forEach(el=>el.textContent=noteSyncLabel(s));document.querySelectorAll('[data-sync-error]').forEach(el=>{el.textContent=syncErrorDetail;el.hidden=!syncErrorDetail})}
 function persist(){localStorage.setItem(key(),JSON.stringify(st));localStorage.setItem(key()+'-dirty',JSON.stringify(dirty));localStorage.setItem(key()+'-rev',JSON.stringify(revision))}
 function change(fn,rerender=true){fn(st);st.stamp=Date.now();dirty=!!session;persist();if(rerender)render();if(session){setCloudStatus('Cambios pendientes');clearTimeout(timer);timer=setTimeout(sync,650)}}
 function accentInk(hex){
@@ -1118,7 +1128,7 @@ document.addEventListener('keydown',e=>{
 });
 function pomoToggleSettings(){pomoSettingsOpen=!pomoSettingsOpen;pomoApplySceneMode();if(pomoSettingsOpen)$('#pomo-settings-panel input')?.focus?.({preventScroll:true})}
 
-// Estanque vivo V0.10.12 — simulación de nado, malla deformable y superficie refractiva.
+// Estanque vivo V0.10.13 — simulación de nado, malla deformable y superficie refractiva.
 // Motor ligero: texturas residentes y malla GPU, con modo 2D optimizado.
 let pondCanvas=null,pondFrame=0,pondObserver=null,pondLast=0,pondElapsed=0,pondTap=null,pondSurface=null;
 let pondSprite=null,pondSpriteReady=false,pondPhoto=null,pondPhotoReady=false,pondMeshCanvas=null;
@@ -1283,9 +1293,9 @@ function pondPlantsDraw(source,t,w,h,force=false,details=false,scale=1,lighting=
 }
 function pondLoadSprite(){
  if(typeof Image!=='function')return;
- if(!pondSprite){pondSprite=new Image();pondSprite.onload=()=>{pondSpriteReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondSprite.onerror=()=>{pondSpriteReady=false};pondSprite.src='pomo-koi-sprites.png?v=0.10.12'}
- if(!pondPlantSprite){pondPlantSprite=new Image();pondPlantSprite.onload=()=>{pondPlantReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondPlantSprite.onerror=()=>{pondPlantReady=false};pondPlantSprite.src='pomo-lotus-sprites.png?v=0.10.12'}
- if(!pondPhoto){pondPhoto=new Image();pondPhoto.onload=()=>{pondPhotoReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondPhoto.src='pomo-pond.png?v=0.10.12'}
+ if(!pondSprite){pondSprite=new Image();pondSprite.onload=()=>{pondSpriteReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondSprite.onerror=()=>{pondSpriteReady=false};pondSprite.src='pomo-koi-sprites.png?v=0.10.13'}
+ if(!pondPlantSprite){pondPlantSprite=new Image();pondPlantSprite.onload=()=>{pondPlantReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondPlantSprite.onerror=()=>{pondPlantReady=false};pondPlantSprite.src='pomo-lotus-sprites.png?v=0.10.13'}
+ if(!pondPhoto){pondPhoto=new Image();pondPhoto.onload=()=>{pondPhotoReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondPhoto.src='pomo-pond.png?v=0.10.13'}
 }
 function pondWorldSize(w,h){
  const world=pondWorld,scale=clamp(Math.min(w,h)/720,.27,1.50),count=h<390?4:(w<650?6:(pondSurface?.failed?7:9));
@@ -2919,7 +2929,7 @@ function lifeView(){
 }
 function settingsView(){const s=st.settings,c=paletteAppearance(s);return '<div class="grid">'+card('Personalización','◈',appearanceThemes(s)+'<form data-form="appearance" style="margin-top:15px"><div class="settings-row"><label for="name">Tu nombre</label><input id="name" name="name" value="'+esc(s.name)+'" placeholder="'+esc(plannerDisplayName(s)||'Nombre')+'" maxlength="64" autocomplete="given-name"></div><p class="muted" style="margin:14px 0 4px">Colores del modo '+(displayMode(s)==='day'?'día':'noche')+'. Guarda con Aplicar antes de cambiar de modo.</p>'+[['accent','Acento',themes[s.theme][3]],['background','Fondo',themes[s.theme][1]],['panel','Tarjetas',themes[s.theme][2]],['text','Texto',themes[s.theme][4]],['muted','Texto secundario',themes[s.theme][5]],['line','Bordes',themes[s.theme][6]],['accent2','Acento secundario',themes[s.theme][3]]].map(([k,l,v])=>'<div class="settings-row"><label for="'+k+'">'+l+'</label><input id="'+k+'" type="color" name="'+k+'" value="'+esc(c[k]||v)+'"></div>').join('')+'<div class="settings-row"><label for="light-style">Iluminación ambiental</label><select id="light-style" name="lightStyle"><option value="dual" '+(s.lightStyle==='dual'?'selected':'')+'>Combinar ambos colores</option><option value="mono" '+(s.lightStyle==='mono'?'selected':'')+'>Solo color principal</option></select></div><div class="settings-row"><label>Redondeado</label><input name="radius" type="range" min="0" max="32" value="'+s.radius+'"></div><div class="settings-row"><label>Opacidad de tarjetas</label><input name="glass" type="range" min="60" max="100" value="'+s.glass+'"></div><div class="settings-row"><label for="motion-mode">Animaciones</label><select id="motion-mode" name="motionMode">'+[['auto','Según el dispositivo'],['dynamic','Dinámicas'],['reduced','Reducidas']].map(([v,l])=>'<option value="'+v+'" '+(effectiveMotionMode()===v?'selected':'')+'>'+l+'</option>').join('')+'</select></div><div class="row wrap" style="margin-top:12px"><button class="btn">Aplicar</button>'+btn('Restablecer colores','reset-colors')+'</div></form>'+desktopHeaderSettings(),'span6')+
 categorySettings()+chatGPTInfoCard()+card('Objetivos diarios','◎','<form data-form="targets" class="stack">'+[['waterGoal','Agua (litros)',.25,100],['sleepGoal','Horas de sueño',1,24],['pagesGoal','Páginas de lectura',1,10000]].map(([k,l,min,max])=>'<div class="settings-row"><label>'+l+'</label><input type="number" name="'+k+'" min="'+min+'" max="'+max+'" step="'+(k==='waterGoal'?.25:k==='sleepGoal'?.25:1)+'" value="'+s[k]+'" required></div>').join('')+'<button class="btn">Guardar metas diarias</button></form>','span6')+
-card('Sincronización','☁','<p class="muted auth-status">'+(session?'Sesión: '+esc(session.user?.email||'Cuenta conectada'):'Modo local. Configura tu proyecto Supabase para sincronizar la misma cuenta en ambos equipos.')+'</p><p class="muted" style="margin:8px 0">Estado: <span data-cloud-status>'+esc(cloudStatus)+'</span></p>'+(session?'<div class="row wrap">'+btn('Sincronizar','sync-now','btn')+btn('Cerrar sesión','logout')+'</div>':'<form data-form="cloud-config" class="stack"><label class="muted">URL del proyecto<input class="full" type="url" name="url" value="'+esc(config.url||'')+'" placeholder="https://…supabase.co" required></label><label class="muted">Clave pública (publishable o anon)<input class="full" name="apiKey" value="'+esc(config.apiKey||'')+'" required placeholder="sb_publishable_…"></label><button class="btn">Guardar conexión</button></form><form data-form="auth" class="stack" style="margin-top:16px"><input name="email" type="email" placeholder="Correo" required><input name="password" type="password" minlength="6" placeholder="Contraseña" required><div class="row wrap"><button class="btn" name="mode" value="signin">Iniciar sesión</button><button class="ghost" name="mode" value="signup">Crear cuenta</button></div></form>')+'<p class="muted" style="margin-top:12px">No uses claves secretas ni service_role. Consulta el archivo README para instalar la base de datos.</p>','span6')+
+card('Sincronización','☁','<p class="muted auth-status">'+(session?'Sesión: '+esc(session.user?.email||'Cuenta conectada'):'Modo local. Configura tu proyecto Supabase para sincronizar la misma cuenta en ambos equipos.')+'</p><p class="muted" style="margin:8px 0">Estado: <span data-cloud-status>'+esc(cloudStatus)+'</span></p><p class="muted" data-sync-error '+(syncErrorDetail?'':'hidden')+'>'+esc(syncErrorDetail)+'</p>'+(session?'<div class="row wrap">'+btn('Sincronizar','sync-now','btn')+btn('Cerrar sesión','logout')+'</div>':'<form data-form="cloud-config" class="stack"><label class="muted">URL del proyecto<input class="full" type="url" name="url" value="'+esc(config.url||'')+'" placeholder="https://…supabase.co" required></label><label class="muted">Clave pública (publishable o anon)<input class="full" name="apiKey" value="'+esc(config.apiKey||'')+'" required placeholder="sb_publishable_…"></label><button class="btn">Guardar conexión</button></form><form data-form="auth" class="stack" style="margin-top:16px"><input name="email" type="email" placeholder="Correo" required><input name="password" type="password" minlength="6" placeholder="Contraseña" required><div class="row wrap"><button class="btn" name="mode" value="signin">Iniciar sesión</button><button class="ghost" name="mode" value="signup">Crear cuenta</button></div></form>')+'<p class="muted" style="margin-top:12px">No uses claves secretas ni service_role. Consulta el archivo README para instalar la base de datos.</p>','span6')+
 card('Datos y respaldo','▤','<div class="stack">'+btn('Exportar respaldo JSON','export','ghost')+'<label class="ghost" style="cursor:pointer">Importar respaldo<input type="file" accept="application/json,.json" id="import-file" hidden></label>'+btn('Cargar datos de ejemplo','demo','ghost')+btn('Borrar datos de este perfil','reset-data','ghost danger')+'<p class="muted">Los datos se almacenan localmente en CopiPlanner. Exporta un respaldo antes de borrar datos o cambiar de equipo. No se envía audio desde esta aplicación; el dictado depende del motor de voz disponible.</p></div>','span6')+'</div>'}
 function resetStudyExpansion(){studyPage=0;studyExpanded=false;studyOpenNodes.clear();studyPages.clear()}
 function currentStudyMap(){
@@ -4275,7 +4285,7 @@ app.addEventListener('touchend',e=>{
 app.addEventListener('touchcancel',()=>{resetSectionSwipe(sectionSwipe);sectionSwipe=null},{passive:true});
 app.addEventListener('click',e=>{if(Date.now()<suppressSwipeClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
 const titles={today:['Hoy','Organiza tus tareas y cuida tus rutinas.'],week:['Calendario','Organiza tus tareas por semana o por mes.'],report:['Resumen mensual','Mira tu progreso durante el mes.'],goals:['Metas','Convierte tus objetivos en pasos concretos.'],notes:['Notas','Un lugar para guardar tus ideas.'],study:['Estudio','Conecta tus ideas y organiza lo que aprendes.'],pomodoro:['Pomodoro','Alterna períodos de concentración y descanso.'],life:['Mi vida','Revisa tu equilibrio personal y tu progreso.'],settings:['Ajustes','Personaliza CopiPlanner y conecta tus dispositivos.']};
-function render(){const noteFocus=document.activeElement?.closest?.('[data-form="note"]')?{name:document.activeElement.name,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd,owner:key()}:null;const oldMotion=captureAppMotion(),oldStudy=motionEnabled()?studySceneSnapshot():null;applyTheme();syncDesktopHeaderMode();pomoEnsure();const [title,subtitle]=titles[view];commitPlannerMarkup('<div class="shell"><header class="app-header"><div class="app-header-inner"><button class="logo brand-home" data-action="nav" data-id="today" aria-label="CopiPlanner, ir a Hoy"><span class="logo-mark"><img class="copito-mark" src="logo-copito.png?v=0.10.12" alt="" width="42" height="42" decoding="async" draggable="false"></span><span class="brand-name side-nav-label">CopiPlanner</span><small class="version-label side-nav-label" title="Versión activa">V'+APP_VERSION+'</small></button><nav class="nav top-nav" aria-label="Navegación principal">'+nav.map(([id,ic,label])=>'<button data-action="nav" data-id="'+id+'" aria-label="'+esc(label)+'" class="'+(view===id?'active':'')+'" '+(view===id?'aria-current="page"':'')+'><span class="symbol top-nav-glyph" aria-hidden="true">'+ic+'</span>'+sideIcon(id)+(id==='report'?'<span class="report-nav-full side-nav-label">Resumen mensual</span><span class="report-nav-short">Resumen</span>':'<span class="side-nav-label">'+label+'</span>')+'</button>').join('')+'</nav><div class="header-tools"><button type="button" class="day-night-toggle" data-action="theme-mode" aria-label="'+(displayMode(st.settings)==='day'?'Activar modo noche':'Activar modo día')+'" title="'+(displayMode(st.settings)==='day'?'Activar modo noche':'Activar modo día')+'"><span class="top-mode-glyph" aria-hidden="true">'+(displayMode(st.settings)==='day'?'☀':'☾')+'</span>'+sideIcon(displayMode(st.settings)==='day'?'sun':'moon')+'<span class="mode-label side-nav-label">'+(displayMode(st.settings)==='day'?'Día':'Noche')+'</span></button>'+appFullButton()+'<div class="header-status status"><span class="dot"></span><span data-cloud-status>'+esc(cloudStatus)+'</span></div></div></div></header><main class="main '+(view==='pomodoro'?'pomo-view ':'')+(selectedActivities().length&&['week','today'].includes(view)?'selection-active':'')+'"><header class="topbar"><div><h1'+(view==='today'?' data-chile-greeting':'')+'>'+esc(view==='today'?plannerGreeting():title)+'</h1><p class="muted">'+subtitle+'</p></div><div class="top-actions">'+(view==='today'?'<div class="date-navigation">'+btn('‹','day-prev','icon-btn','aria-label="Día anterior"')+'<input type="date" id="day-picker" value="'+selected+'" aria-label="Fecha">'+btn('›','day-next','icon-btn','aria-label="Día siguiente"')+'</div>':'')+(['report','study','pomodoro'].includes(view)?'':btn('+ Tarea','task-add','btn'))+'</div></header>'+(conflict?'<div class="banner"><strong>Hay cambios distintos en otros datos del PC y el celular.</strong><p>Las notas se combinan por separado. Elige qué versión conservar para los demás datos. Puedes exportar un respaldo antes de decidir.</p><div class="row wrap">'+btn('Usar la nube','conflict-remote')+btn('Conservar este dispositivo','conflict-local','btn')+btn('Exportar local','export')+'</div></div>':'')+({today:todayView,week:weekView,report:reportView,goals:goalsView,study:studyView,pomodoro:pomodoroView,notes:notesView,life:lifeView,settings:settingsView}[view]())+'</main><div id="activity-selection-root">'+(['week','today'].includes(view)?activitySelectionDock():'')+'</div><div id="pomo-mini-root">'+pomoMiniMarkup()+'</div></div>');bindDesktopHeaderLayout();const navBar=$('.top-nav'),activeNav=$('.top-nav button.active');if(!desktopSidebar()&&navBar&&activeNav&&navBar.scrollWidth>navBar.clientWidth){const offset=activeNav.getBoundingClientRect().left-navBar.getBoundingClientRect().left;navBar.scrollLeft=Math.max(0,offset-(navBar.clientWidth-activeNav.offsetWidth)/2)}finishRender(oldMotion,oldStudy);pomoPositionMini();pomoSceneMount();restoreDesktopHeaderAnimations();pomoPaint();pomoAlarmUI();if(noteFocus&&view==='notes'&&noteFocus.owner===key()){const el=$('[data-form="note"]')?.elements[noteFocus.name];if(el){el.focus({preventScroll:true});try{el.setSelectionRange(noteFocus.start,noteFocus.end)}catch{}}}}
+function render(){const noteFocus=document.activeElement?.closest?.('[data-form="note"]')?{name:document.activeElement.name,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd,owner:key()}:null;const oldMotion=captureAppMotion(),oldStudy=motionEnabled()?studySceneSnapshot():null;applyTheme();syncDesktopHeaderMode();pomoEnsure();const [title,subtitle]=titles[view];commitPlannerMarkup('<div class="shell"><header class="app-header"><div class="app-header-inner"><button class="logo brand-home" data-action="nav" data-id="today" aria-label="CopiPlanner, ir a Hoy"><span class="logo-mark"><img class="copito-mark" src="logo-copito.png?v=0.10.13" alt="" width="42" height="42" decoding="async" draggable="false"></span><span class="brand-name side-nav-label">CopiPlanner</span><small class="version-label side-nav-label" title="Versión activa">V'+APP_VERSION+'</small></button><nav class="nav top-nav" aria-label="Navegación principal">'+nav.map(([id,ic,label])=>'<button data-action="nav" data-id="'+id+'" aria-label="'+esc(label)+'" class="'+(view===id?'active':'')+'" '+(view===id?'aria-current="page"':'')+'><span class="symbol top-nav-glyph" aria-hidden="true">'+ic+'</span>'+sideIcon(id)+(id==='report'?'<span class="report-nav-full side-nav-label">Resumen mensual</span><span class="report-nav-short">Resumen</span>':'<span class="side-nav-label">'+label+'</span>')+'</button>').join('')+'</nav><div class="header-tools"><button type="button" class="day-night-toggle" data-action="theme-mode" aria-label="'+(displayMode(st.settings)==='day'?'Activar modo noche':'Activar modo día')+'" title="'+(displayMode(st.settings)==='day'?'Activar modo noche':'Activar modo día')+'"><span class="top-mode-glyph" aria-hidden="true">'+(displayMode(st.settings)==='day'?'☀':'☾')+'</span>'+sideIcon(displayMode(st.settings)==='day'?'sun':'moon')+'<span class="mode-label side-nav-label">'+(displayMode(st.settings)==='day'?'Día':'Noche')+'</span></button>'+appFullButton()+'<div class="header-status status"><span class="dot"></span><span data-cloud-status>'+esc(cloudStatus)+'</span></div></div></div></header><main class="main '+(view==='pomodoro'?'pomo-view ':'')+(selectedActivities().length&&['week','today'].includes(view)?'selection-active':'')+'"><header class="topbar"><div><h1'+(view==='today'?' data-chile-greeting':'')+'>'+esc(view==='today'?plannerGreeting():title)+'</h1><p class="muted">'+subtitle+'</p></div><div class="top-actions">'+(view==='today'?'<div class="date-navigation">'+btn('‹','day-prev','icon-btn','aria-label="Día anterior"')+'<input type="date" id="day-picker" value="'+selected+'" aria-label="Fecha">'+btn('›','day-next','icon-btn','aria-label="Día siguiente"')+'</div>':'')+(['report','study','pomodoro'].includes(view)?'':btn('+ Tarea','task-add','btn'))+'</div></header>'+(conflict?'<div class="banner"><strong>Hay cambios distintos en otros datos del PC y el celular.</strong><p>Las notas se combinan por separado. Elige qué versión conservar para los demás datos. Puedes exportar un respaldo antes de decidir.</p><div class="row wrap">'+btn('Usar la nube','conflict-remote')+btn('Conservar este dispositivo','conflict-local','btn')+btn('Exportar local','export')+'</div></div>':'')+({today:todayView,week:weekView,report:reportView,goals:goalsView,study:studyView,pomodoro:pomodoroView,notes:notesView,life:lifeView,settings:settingsView}[view]())+'</main><div id="activity-selection-root">'+(['week','today'].includes(view)?activitySelectionDock():'')+'</div><div id="pomo-mini-root">'+pomoMiniMarkup()+'</div></div>');bindDesktopHeaderLayout();const navBar=$('.top-nav'),activeNav=$('.top-nav button.active');if(!desktopSidebar()&&navBar&&activeNav&&navBar.scrollWidth>navBar.clientWidth){const offset=activeNav.getBoundingClientRect().left-navBar.getBoundingClientRect().left;navBar.scrollLeft=Math.max(0,offset-(navBar.clientWidth-activeNav.offsetWidth)/2)}finishRender(oldMotion,oldStudy);pomoPositionMini();pomoSceneMount();restoreDesktopHeaderAnimations();pomoPaint();pomoAlarmUI();if(noteFocus&&view==='notes'&&noteFocus.owner===key()){const el=$('[data-form="note"]')?.elements[noteFocus.name];if(el){el.focus({preventScroll:true});try{el.setSelectionRange(noteFocus.start,noteFocus.end)}catch{}}}}
 let modalClosing=false;
 function closePlannerModal(){
   if(!modal?.open||modalClosing)return;
@@ -4657,22 +4667,43 @@ if(v.studyMaps!==undefined&&!validStudyMaps(v.studyMaps))return false;
 if(v.categories!==undefined&&(!list(v.categories,c=>obj(c)&&safeID(c.id)&&c.id!=='auto'&&str(c.name)&&c.name.trim().length>0&&c.name.length<=50&&colorOK(c.color)&&str(c.keywords)&&c.keywords.length<=500)||new Set(v.categories.map(c=>c.id)).size!==v.categories.length))return false;
 return ['name','accent','background','panel','text','muted','line','accent2'].every(k=>str(s[k]))&&['accent','background','panel','text','muted','line','accent2'].every(k=>!s[k]||/^#[0-9a-f]{6}$/i.test(s[k]))&&['theme','radius','glass','waterGoal','sleepGoal','pagesGoal'].every(k=>num(s[k]))&&(s.readingTitle===undefined||str(s.readingTitle))&&s.theme>=0&&s.theme<=7&&Number.isInteger(s.theme)&&s.waterGoal>0&&s.sleepGoal>0&&s.pagesGoal>0&&list(v.tasks,t=>obj(t)&&safeID(t.id)&&str(t.title)&&(!t.date||dateStr(t.date))&&str(t.time)&&typeof t.done==='boolean'&&typeof t.priority==='boolean'&&(t.categoryId===undefined||safeID(t.categoryId))&&(t.customColor===undefined||t.customColor===''||colorOK(t.customColor))&&(t.seriesId===undefined||t.seriesId===''||safeID(t.seriesId)))&&list(v.habits,h=>obj(h)&&safeID(h.id)&&str(h.name)&&list(h.days,d=>num(d)&&d>=0&&d<=6)&&list(h.done,dateStr))&&list(v.streaks,t=>obj(t)&&safeID(t.id)&&str(t.name)&&dateStr(t.start))&&list(v.goals,g=>obj(g)&&safeID(g.id)&&str(g.name)&&num(g.year)&&list(g.steps,t=>obj(t)&&safeID(t.id)&&str(t.name)&&typeof t.done==='boolean'))&&list(v.notes,n=>obj(n)&&safeID(n.id)&&str(n.title)&&str(n.text)&&dateStr(n.date))&&areas.every(a=>num(v.wheel[a])&&v.wheel[a]>=1&&v.wheel[a]<=10)&&Object.entries(v.records).every(([d,r])=>dateStr(d)&&obj(r)&&['water','sleep','move','pages'].every(k=>num(r[k])&&r[k]>=0)&&str(r.mood)&&str(r.energy)&&(r.moveKm===undefined||(num(r.moveKm)&&r.moveKm>=0))&&(r.readingTitle===undefined||str(r.readingTitle)))}
 let refreshPromise=null;
-async function request(path,opts={},token=''){if(!config.url||!config.apiKey)throw Error('Configura primero Supabase en Ajustes.');const headers={apikey:config.apiKey,'Content-Type':'application/json',...opts.headers};if(token)headers.Authorization='Bearer '+token;const response=await fetch(config.url+path,{...opts,headers});let body;const raw=await response.text();try{body=raw?JSON.parse(raw):null}catch{body=raw}if(!response.ok){const error=new Error(body?.msg||body?.message||body?.error_description||'No se pudo conectar ('+response.status+')');error.status=response.status;throw error}return body}
+async function request(path,opts={},token=''){if(!config.url||!config.apiKey)throw Error('Configura primero Supabase en Ajustes.');const headers={apikey:config.apiKey,'Content-Type':'application/json',...opts.headers};if(token)headers.Authorization='Bearer '+token;const response=await fetch(config.url+path,{...opts,headers});let body;const raw=await response.text();try{body=raw?JSON.parse(raw):null}catch{body=raw}if(!response.ok){const error=new Error(body?.msg||body?.message||body?.error_description||'No se pudo conectar ('+response.status+')');error.status=response.status;error.code=typeof body?.code==='string'&&/^[a-zA-Z0-9_-]{1,60}$/.test(body.code)?body.code:'';throw error}return body}
 function saveSession(token){session={...token,expires_at:token.expires_at||Math.floor(Date.now()/1000)+(token.expires_in||3600)};localStorage.setItem('orbita-auth',JSON.stringify(session))}
 async function accessToken(){if(!session)throw Error('Inicia sesión.');if(session.expires_at>Math.floor(Date.now()/1000)+60)return session.access_token;if(!refreshPromise)refreshPromise=(async()=>{let token=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token})});saveSession(token);return token.access_token})().finally(()=>refreshPromise=null);return refreshPromise}
-async function auth(email,password,mode){if(saving)return;setCloudStatus('Conectando…');try{let token=await request(mode==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});if(!token.access_token){toast('Cuenta creada. Revisa tu correo de confirmación y luego inicia sesión.');setCloudStatus('Confirma tu correo');return}saveSession(token);hiddenCategories.clear();clearActivitySelection();const existing=getJSON(key(),null);st=normalize(existing||blank());dirty=getJSON(key()+'-dirty',false);revision=getJSON(key()+'-rev',0);syncBase=loadSyncBase();conflict=null;render();await sync(true);toast('Sesión iniciada.')}catch(error){setCloudStatus('No conectado');toast(error.message)}}
+async function auth(email,password,mode){if(saving)return;setCloudStatus('Conectando…');try{let token=await request(mode==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});if(!token.access_token){toast('Cuenta creada. Revisa tu correo de confirmación y luego inicia sesión.');setCloudStatus('Confirma tu correo');return}saveSession(token);hiddenCategories.clear();clearActivitySelection();const existing=getJSON(key(),null);st=normalize(existing||blank());dirty=getJSON(key()+'-dirty',false);revision=getJSON(key()+'-rev',0);syncBase=loadSyncBase();syncLimited=false;syncErrorDetail='';conflict=null;render();await sync(true);toast('Sesión iniciada.')}catch(error){setCloudStatus('No conectado');toast(error.message)}}
 async function logout(){if(dirty||saving){await sync();if(dirty||saving){toast('Sin resolver los cambios pendientes. Exporta un respaldo y resuelve la sincronización antes de cerrar sesión.');return}}
-saving=true;try{await request('/auth/v1/logout',{method:'POST'},await accessToken())}catch{/* Local logout still works offline. */}session=null;saving=false;hiddenCategories.clear();clearActivitySelection();localStorage.removeItem('orbita-auth');st=normalize(getJSON(key(),blank()));dirty=false;revision=0;syncBase=null;conflict=null;setCloudStatus('En este dispositivo');render();toast('Sesión cerrada en este dispositivo.')}
+saving=true;try{await request('/auth/v1/logout',{method:'POST'},await accessToken())}catch{/* Local logout still works offline. */}session=null;saving=false;hiddenCategories.clear();clearActivitySelection();localStorage.removeItem('orbita-auth');st=normalize(getJSON(key(),blank()));dirty=false;revision=0;syncBase=null;syncLimited=false;syncErrorDetail='';conflict=null;setCloudStatus('En este dispositivo');render();toast('Sesión cerrada en este dispositivo.')}
+function syncFailureDetail(err,stage){
+ const status=Number(err?.status)||0,code=err?.code&&/^[a-zA-Z0-9_-]{1,60}$/.test(err.code)?' · '+err.code:'';
+ const prefix='['+stage+(status?' HTTP '+status:'')+code+'] ';
+ if(status===401)return prefix+'La sesión no es válida o ha expirado. Conserva un respaldo antes de reconectar tu cuenta.';
+ if(status===403)return prefix+'La cuenta no tiene permiso para esta operación.';
+ if(status===404)return prefix+'No se encontró el proyecto o la tabla de sincronización.';
+ if(status===429)return prefix+'Demasiadas solicitudes. Vuelve a intentar en unos minutos.';
+ if(status>=500)return prefix+'El servidor no respondió correctamente. Vuelve a intentar.';
+ if(status)return prefix+'El servidor rechazó la operación. Comparte este código de diagnóstico.';
+ if(err?.code==='NOTES_FORMAT')return prefix+'Las notas de la nube tienen un formato inesperado. No se sobrescribió nada.';
+ if(err?.code==='LOCAL_NOTES_FORMAT')return prefix+'Las notas locales tienen un formato inesperado. Exporta un respaldo.';
+ if(err?.code==='ROW_FORMAT')return prefix+'El formato de los datos de la nube no permite una actualización segura.';
+ if(err?.name==='QuotaExceededError')return prefix+'El almacenamiento local está lleno.';
+ if(err?.name==='TypeError'&&/fetch|network|load failed/i.test(err?.message||''))return prefix+'No se logró conectar con Supabase. Revisa tu conexión.';
+ const line=String(err?.stack||'').match(/app\.js(?::|\?[^:]*:)(\d+):\d+/)?.[1];
+ return prefix+'Error '+String(err?.name||'Error').replace(/[^a-zA-Z0-9_-]/g,'')+(line?' · línea '+line:'')+'. Comparte este código de diagnóstico.';
+}
 async function sync(firstLogin=false){
  if(!session||saving)return;
  if(!navigator.onLine){setCloudStatus('Sin conexión · cambios locales');return}
- saving=true;if(dirty||cloudStatus!=='Sincronizado')setCloudStatus('Sincronizando…');
- let rerender=false,notesOnly=false,retry=false;
+ saving=true;syncErrorDetail='';if(dirty||cloudStatus!=='Sincronizado')setCloudStatus('Sincronizando…');
+ let rerender=false,notesOnly=false,retry=false,stage='Autenticación';
  try{
   const token=await accessToken(),userId=session.user.id,path='/rest/v1/planner_state',filter='?user_id=eq.'+encodeURIComponent(userId);
-  const remote=(await request(path+filter+'&select=data,revision',{method:'GET'},token))?.[0];
-  if(remote&&!validBackup(remote.data))throw Error('Los datos de la nube no son compatibles. No se sobrescribieron.');
+  stage='Lectura';const remote=(await request(path+filter+'&select=data,revision',{method:'GET'},token))?.[0];
+  stage='Validación de notas';
+  if(!validSyncNotes(st.notes))throw Object.assign(Error('Notas locales inválidas'),{code:'LOCAL_NOTES_FORMAT'});
+  if(remote&&(!remote.data||typeof remote.data!=='object'||Array.isArray(remote.data)))throw Object.assign(Error('Fila inválida'),{code:'ROW_FORMAT'});
+  if(remote&&Object.hasOwn(remote.data,'notes')&&!validSyncNotes(remote.data.notes))throw Object.assign(Error('Notas remotas inválidas'),{code:'NOTES_FORMAT'});
   if(!remote){
+   syncLimited=false;
    if(firstLogin===true&&!dirty){
     const guest=getJSON('orbita-guest',null);
     if(guest&&validBackup(guest)&&(guest.tasks.length||guest.habits.length||guest.notes.length||guest.studyMaps?.length||guest.goals.length||guest.streaks.length||Object.keys(guest.records).length||JSON.stringify(normalizeCategories(guest.categories))!==JSON.stringify(normalizeCategories(defaultCategories)))&&confirm('No hay datos en esta cuenta. ¿Copiar tu Planner local a la nube?')){
@@ -4680,28 +4711,37 @@ async function sync(firstLogin=false){
      try{localStorage.setItem(key()+'-guest-notes-imported-v1',JSON.stringify(st.notes.map(noteSign)))}catch{}
     }
    }
-   const snapshot=syncClone(st);
+   const snapshot=syncClone(st);stage='Creación de cuenta';
    try{await request(path,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:userId,data:snapshot,revision:1})},token)}
    catch(err){if(err.status===409){retry=true;setCloudStatus('Reintentando');return}throw err}
-   revision=1;rememberSyncBase(snapshot,revision);dirty=!syncDataEqual(st,snapshot);conflict=null;persist();
+   stage='Guardado local';revision=1;rememberSyncBase(snapshot,revision);dirty=!syncDataEqual(st,snapshot);conflict=null;persist();
   }else{
-   const cloud=normalize(remote.data),local=syncClone(st),priorConflict=!!conflict;
+   stage='Combinación';
+   const raw=syncClone(remote.data),local=syncClone(st),priorConflict=!!conflict;
+   // Read legacy/incompatible planner fields without guessing or replacing them.
+   let limited=!syncBackupValid(raw);
+   const rawWithNotes={...raw,notes:raw.notes||[]};
+   let cloud=rawWithNotes;
+   if(!limited)try{cloud=normalize(raw)}catch{limited=true}
    // Una base limpia permite aceptar borrados recibidos de la nube. Si hay
    // un conflicto de una versión anterior sin base, se conservan ambas notas.
    const base=syncBase&&syncBase.revision===revision?syncBase:remote.revision===revision?makeSyncBase(cloud,revision):!dirty?makeSyncBase(local,revision):null;
-   const result=mergePlannerState(base,local,cloud,!!base?.blocked);
+   let result=limited?notesOnlyMerge(base,local,rawWithNotes):mergePlannerState(base,local,cloud,!!base?.blocked);
+   // The combined state can also fail validation if any local legacy fields
+   // were changed. Update notes only and retain all other cloud fields verbatim.
+   if(!limited&&!syncBackupValid(result.cloud)){limited=true;cloud=rawWithNotes;result=notesOnlyMerge(base,local,rawWithNotes)}
    let accepted=cloud,acceptedRev=remote.revision;
    if(!syncDataEqual(result.cloud,cloud)){
-    result.cloud.stamp=Date.now();const next=remote.revision+1;
+    stage='Escritura';if(!limited)result.cloud.stamp=Date.now();const next=Number(remote.revision)+1;
     const rows=await request(path+filter+'&revision=eq.'+remote.revision,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({data:result.cloud,revision:next})},token);
     if(!rows?.length){retry=true;setCloudStatus('Reintentando');return}
     accepted=result.cloud;acceptedRev=next;
    }
-   const beforeApply=st;
+   stage='Aplicación local';const beforeApply=st;
    const later=rebaseSyncEdits(local,beforeApply,result.visible);
    // No cambies los demás datos en caso de una edición concurrente mientras
    // la petición estaba pendiente; mantén ambas notas incluso en ese caso.
-   const visible=later.blocked?{...beforeApply,notes:later.visible.notes}:later.visible;
+   const visible=(limited||later.blocked)?{...beforeApply,notes:later.visible.notes}:later.visible;
    const blocked=(result.blocked||later.blocked)&&!syncGeneralEqual(visible,accepted);
    const generalChanged=!syncGeneralEqual(beforeApply,visible),noteChanged=!syncEqual(beforeApply.notes,visible.notes);
    // No reemplazar el objeto en cada consulta: así los formularios abiertos
@@ -4710,16 +4750,17 @@ async function sync(firstLogin=false){
    st.stamp=Math.max(Number(st.stamp)||0,Number(accepted.stamp)||0);
    revision=acceptedRev;dirty=!syncDataEqual(st,accepted);
    rememberSyncBase(accepted,revision,blocked);
-   conflict=blocked?{data:accepted,revision:acceptedRev}:null;
+   syncLimited=limited;conflict=blocked&&!limited?{data:accepted,revision:acceptedRev}:null;
    if(generalChanged)clearActivitySelection();
    rerender=generalChanged||priorConflict!==!!conflict;
    notesOnly=noteChanged&&!rerender;
    persist();
   }
-  setCloudStatus(conflict?(syncEqual(noteSignatures(st.notes),syncBase?.notes)?'Notas sincronizadas · resolver otros cambios':'Notas pendientes · resolver otros cambios'):dirty?'Cambios pendientes':'Sincronizado');
+  const sameNotes=syncEqual(noteSignatures(st.notes),syncBase?.notes);
+  setCloudStatus(syncLimited?(sameNotes?'Notas sincronizadas · otros datos requieren revisión':'Notas pendientes · otros datos requieren revisión'):conflict?(sameNotes?'Notas sincronizadas · resolver otros cambios':'Notas pendientes · resolver otros cambios'):dirty?'Cambios pendientes':'Sincronizado');
   // Los conflictos de otras secciones no bloquean nuevas notas.
-  retry=dirty&&(!conflict||!syncEqual(noteSignatures(st.notes),syncBase?.notes));
- }catch(err){setCloudStatus('Sin sincronizar');if(firstLogin===true)toast(err.message);console.warn('Sincronización:',err.message)}
+  retry=dirty&&(!(conflict||syncLimited)||!sameNotes);
+ }catch(err){syncErrorDetail=syncFailureDetail(err,stage);setCloudStatus('Sin sincronizar');if(firstLogin===true)toast(syncErrorDetail);console.warn('Sincronización:',syncErrorDetail)}
  finally{saving=false;if(rerender)render();else if(notesOnly&&view==='notes')refreshNotesUI();if(retry){clearTimeout(timer);timer=setTimeout(()=>sync(),700)}}
 }
 window.addEventListener('online',()=>sync());window.addEventListener('offline',()=>setCloudStatus(session?'Sin conexión · cambios locales':'En este dispositivo'));
