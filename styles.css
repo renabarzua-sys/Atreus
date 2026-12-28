@@ -1259,11 +1259,11 @@ dialog.is-closing{pointer-events:none}
    --study-px es la unidad del mundo proyectada en el tamaño real del layout.
    No escalar las capas de texto ni aplicar filtros sobre títulos. */
 @font-face{
-  font-family:"Copi Study Display";src:url("study-oswald.ttf?v=0.10.11") format("truetype");
+  font-family:"Copi Study Display";src:url("study-oswald.ttf?v=0.10.12") format("truetype");
   font-style:normal;font-weight:700;font-display:swap;
 }
 @font-face{
-  font-family:"Copi Study Branch";src:url("study-barlow.ttf?v=0.10.11") format("truetype");
+  font-family:"Copi Study Branch";src:url("study-barlow.ttf?v=0.10.12") format("truetype");
   font-style:normal;font-weight:700;font-display:swap;
 }
 .study-board{
@@ -1709,7 +1709,7 @@ dialog.is-closing{pointer-events:none}
     radial-gradient(ellipse at 100% 90%,color-mix(in srgb,var(--accent2) 15%,transparent),transparent 70%),linear-gradient(125deg,var(--panel),var(--bg));
 }
 
-/* V0.10.11 · iluminación ambiental configurable, día/noche y reloj Pomodoro. */
+/* V0.10.12 · iluminación ambiental configurable, día/noche y reloj Pomodoro. */
 :root[data-light-style][data-palette="dark"][data-reel-palette] body,
 :root[data-light-style][data-palette="light"][data-reel-palette] body{
   background:var(--bg);
@@ -1850,7 +1850,7 @@ dialog.is-closing{pointer-events:none}
 
 :root[data-light-style] :is(.btn,.water-plus,.pomo-mini-play){color:var(--on-accent)}
 
-/* V0.10.11 — Estanque inmersivo del Pomodoro. El reloj no depende de animaciones. */
+/* V0.10.12 — Estanque inmersivo del Pomodoro. El reloj no depende de animaciones. */
 .main.pomo-view{max-width:none;width:100%;padding:0;margin:0}
 .main.pomo-view>.topbar{display:none}
 .main.pomo-view>.banner{margin:12px}
@@ -1867,7 +1867,7 @@ dialog.is-closing{pointer-events:none}
 .pomo-pond-background,.pomo-pond-canvas,.pomo-pond-shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pomo-pond-background{
  background-color:#082b2c;
- background-image:url("pomo-pond.png?v=0.10.11"),radial-gradient(ellipse at 20% 80%,#174e4a,#062425 70%);
+ background-image:url("pomo-pond.png?v=0.10.12"),radial-gradient(ellipse at 20% 80%,#174e4a,#062425 70%);
  background-position:center;background-size:cover;
  z-index:-3;
 }
@@ -2007,7 +2007,7 @@ dialog.is-closing{pointer-events:none}
  .pomo-scene-toolbar{padding:7px 20px}
 }
 
-/* V0.10.11 · pantalla completa del planner y aviso visual persistente. */
+/* V0.10.12 · pantalla completa del planner y aviso visual persistente. */
 .app-fullscreen-toggle{
  display:grid;place-items:center;flex:none;width:37px;height:37px;min-width:37px;padding:0;
  border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--text);
@@ -2089,11 +2089,11 @@ dialog.is-closing{pointer-events:none}
 @media(max-height:480px){.pomo-alarm-content{gap:9px;padding:14px}.pomo-alarm-mark{width:65px;height:65px;font-size:40px;margin:0}.pomo-alarm-content h1{font-size:clamp(30px,6vw,50px)}.pomo-alarm-actions{margin-top:8px}.pomo-alarm-off{min-height:46px;padding:9px 20px}}
 @media(prefers-reduced-motion:reduce){#pomo-alarm-dialog *{animation:none!important}}
 
-/* V0.10.11 — Paisajes de concentración y tarjeta de fecha. */
-.pomo-scene[data-scene="aurora"],#today-hero[data-scene="aurora"]{--scene-image:url("pomo-aurora.png?v=0.10.11");--scene-base:#092b36;--scene-highlight:#d3f6eb}
-.pomo-scene[data-scene="forest"],#today-hero[data-scene="forest"]{--scene-image:url("pomo-forest.png?v=0.10.11");--scene-base:#192e29;--scene-highlight:#e0f1d1}
-.pomo-scene[data-scene="cosmos"],#today-hero[data-scene="cosmos"]{--scene-image:url("pomo-cosmos.png?v=0.10.11");--scene-base:#121b3e;--scene-highlight:#dce2ff}
-.pomo-scene[data-scene="pond"],#today-hero[data-scene="pond"]{--scene-image:url("pomo-pond.png?v=0.10.11");--scene-base:#082b2c;--scene-highlight:#d3f7ee}
+/* V0.10.12 — Paisajes de concentración y tarjeta de fecha. */
+.pomo-scene[data-scene="aurora"],#today-hero[data-scene="aurora"]{--scene-image:url("pomo-aurora.png?v=0.10.12");--scene-base:#092b36;--scene-highlight:#d3f6eb}
+.pomo-scene[data-scene="forest"],#today-hero[data-scene="forest"]{--scene-image:url("pomo-forest.png?v=0.10.12");--scene-base:#192e29;--scene-highlight:#e0f1d1}
+.pomo-scene[data-scene="cosmos"],#today-hero[data-scene="cosmos"]{--scene-image:url("pomo-cosmos.png?v=0.10.12");--scene-base:#121b3e;--scene-highlight:#dce2ff}
+.pomo-scene[data-scene="pond"],#today-hero[data-scene="pond"]{--scene-image:url("pomo-pond.png?v=0.10.12");--scene-base:#082b2c;--scene-highlight:#d3f7ee}
 .pomo-scene:not([data-scene="plain"]) .pomo-pond-background,.date-scene-image{background:var(--scene-base,#142529) var(--scene-image,none) center/cover no-repeat}
 .pomo-scene[data-scene="plain"] .pomo-pond-background{background:radial-gradient(ellipse at 12% 5%,color-mix(in srgb,var(--light-primary) 29%,#0c151a),transparent 60%),radial-gradient(ellipse at 90% 95%,color-mix(in srgb,var(--light-secondary) 30%,#0c151a),transparent 61%),#101b20}
 .pomo-scene[data-scene="cosmos"] .pomo-pond-shade{background:radial-gradient(ellipse at 50% 49%,#070e27b8,#070e2750 40%,transparent 75%),linear-gradient(#070d2466,transparent 20%,transparent 78%,#070d2466)}
@@ -2135,7 +2135,7 @@ dialog.is-closing{pointer-events:none}
 }
 @media(max-width:360px){.pomo-scene-brand{font-size:0}.pomo-scene-brand span{font-size:21px}.pomo-scene-picker select{max-width:119px}#today-hero .date-number{font-size:27px}.date-scene-picker select{width:100px}}
 
-/* V0.10.11: escena fotográfica y desplazamiento lateral de las secciones. */
+/* V0.10.12: escena fotográfica y desplazamiento lateral de las secciones. */
 :root[data-motion="full"] .pomo-scene[data-animate="true"]:is([data-scene="forest"],[data-scene="aurora"],[data-scene="cosmos"]) .pomo-pond-background,
 :root[data-motion="full"] #today-hero[data-animate="true"]:is([data-scene="forest"],[data-scene="aurora"],[data-scene="cosmos"]) .date-scene-image{
  animation:scene-breathing 44s ease-in-out infinite alternate;
@@ -2199,7 +2199,7 @@ dialog.is-closing{pointer-events:none}
 :root[data-app-fullscreen="true"] .app-header{position:sticky;top:0}
 :root:fullscreen{background:var(--bg);width:100%;height:100%}
 
-/* V0.10.11 — Deslizamiento por capas. Las alturas son inmediatas y las
+/* V0.10.12 — Deslizamiento por capas. Las alturas son inmediatas y las
    transformaciones FLIP compensan el cambio visual antes del primer cuadro. */
 .desktop-header-setting{margin-top:20px;padding-top:5px;border-top:1px solid var(--line)}
 .desktop-header-setting .settings-row{border-bottom:0;padding-bottom:7px}
@@ -2310,7 +2310,7 @@ dialog.is-closing{pointer-events:none}
  #today-hero .date-scene-picker select{width:91px}
 }
 
-/* V0.10.11 — ChatGPT conectado a la cuenta personal, dentro de Estudio. */
+/* V0.10.12 — ChatGPT conectado a la cuenta personal, dentro de Estudio. */
 .study-mode-switch{display:inline-flex;align-items:center;gap:5px;padding:5px;margin:0 0 18px;border:1px solid var(--line);border-radius:24px;background:var(--panel)}
 .study-mode-button{border:0;background:transparent;border-radius:18px;padding:10px 19px;color:var(--muted);font-size:14px;font-weight:650;cursor:pointer}
 .study-mode-button.active{background:var(--accent);color:var(--on-accent,#111);box-shadow:0 4px 18px color-mix(in srgb,var(--accent) 27%,transparent)}
@@ -2371,7 +2371,7 @@ dialog.is-closing{pointer-events:none}
  .chatgpt-message-text{font-size:14px}
 }
 
-/* V0.10.11: study chat, compact account drawer and local conversation library */
+/* V0.10.12: study chat, compact account drawer and local conversation library */
 .chatgpt-study-workspace{gap:10px}
 .chatgpt-study-workspace .chatgpt-toolbar{padding-bottom:6px}
 .chatgpt-account-drawer{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .42s cubic-bezier(.22,1,.36,1),opacity .32s ease;min-width:0}
@@ -2444,11 +2444,11 @@ dialog.is-closing{pointer-events:none}
 }
 @media(prefers-reduced-motion:reduce){.chatgpt-account-drawer{transition:none}}
 
-/* V0.10.11 — Superficie viva del estanque; mantiene las capas, controles y contraste del reloj. */
+/* V0.10.12 — Superficie viva del estanque; mantiene las capas, controles y contraste del reloj. */
 .pond-gpu-surface{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block;z-index:-2}
 .pomo-scene[data-scene="pond"] .pomo-pond-shade{background:radial-gradient(ellipse at 50% 49%,#061e209e 0%,#04181b55 22%,#04181b08 48%,transparent 66%),linear-gradient(180deg,#05181952,transparent 18%,transparent 86%,#04191a3b)}
 
-/* V0.10.11 — Jardín acuático vivo. Las plantas se sitúan sobre el agua y bajo la interfaz. */
+/* V0.10.12 — Jardín acuático vivo. Las plantas se sitúan sobre el agua y bajo la interfaz. */
 .pond-plant-layer{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:-2;pointer-events:none}
 .pomo-scene[data-scene="pond"] .pomo-pond-shade{
  background:radial-gradient(ellipse at 50% 49%,#061e208f 0%,#04191c40 23%,#04181b08 48%,transparent 67%),linear-gradient(180deg,#05181947,transparent 19%,transparent 88%,#04191a2c)
@@ -2462,7 +2462,7 @@ dialog.is-closing{pointer-events:none}
 }
 .pomo-alarm-lotus-image{
  width:100%;height:100%;
- background-image:url("pomo-lotus-sprites.png?v=0.10.11");
+ background-image:url("pomo-lotus-sprites.png?v=0.10.12");
  background-size:300% 200%;background-position:0% 100%;
  background-repeat:no-repeat;filter:drop-shadow(0 0 12px #ffe7b29e) drop-shadow(0 0 28px #ffc2996b)
 }
@@ -2486,7 +2486,7 @@ dialog.is-closing{pointer-events:none}
  .pomo-alarm-content{gap:8px}
 }
 
-/* V0.10.11 — paisaje que sigue la hora de Chile continental.
+/* V0.10.12 — paisaje que sigue la hora de Chile continental.
    Las cuatro fotografías están en un solo atlas; las transiciones solo animan
    opacidad y transformación, sin recalcular el diseño de la portada. */
 .hero-time-cycle{display:none;position:absolute;inset:0;overflow:hidden}
@@ -2497,7 +2497,7 @@ dialog.is-closing{pointer-events:none}
 #today-hero[data-scene="auto"][data-period="night"]{--scene-base:#141e3d;--scene-highlight:#d9e8ff}
 #today-hero[data-scene="auto"] .hero-time-cycle{display:block}
 #today-hero[data-scene="auto"] #today-hero-canvas{visibility:hidden}
-.hero-time-tile{position:absolute;inset:0;opacity:0;background-image:url("hoy-ciclo-lago.png?v=0.10.11");background-repeat:no-repeat;background-size:var(--time-atlas-size,200% 200%);transition:opacity 1.15s ease-in-out}
+.hero-time-tile{position:absolute;inset:0;opacity:0;background-image:url("hoy-ciclo-lago.png?v=0.10.12");background-repeat:no-repeat;background-size:var(--time-atlas-size,200% 200%);transition:opacity 1.15s ease-in-out}
 .hero-time-morning{background-position:var(--time-x0,0%) var(--time-y0,0%)}
 .hero-time-day{background-position:var(--time-x1,100%) var(--time-y0,0%)}
 .hero-time-evening{background-position:var(--time-x0,0%) var(--time-y1,100%)}
@@ -2534,7 +2534,7 @@ dialog.is-closing{pointer-events:none}
 :root[data-motion="reduced"] .hero-time-tile,:root[data-motion="reduced"] .hero-air{transition:none!important}
 @media(prefers-reduced-motion:reduce){.hero-time-tile,.hero-air{transition:none!important}.hero-air i{animation:none!important}}
 
-/* V0.10.11 — iluminación continua: el motor del agua mezcla la hora solar artística.
+/* V0.10.12 — iluminación continua: el motor del agua mezcla la hora solar artística.
    Estas capas aportan atmósfera y los filtros ligeros del modo sin WebGL. */
 .pond-light-surface{display:none;position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 [data-scene="pond"]>.pond-light-surface{display:block}
@@ -2572,7 +2572,7 @@ dialog.is-closing{pointer-events:none}
 @media(max-width:600px){.pomo-scene:has(.pond-light-picker) .pomo-scene-toolbar{flex-wrap:wrap}.pomo-scene-tools{max-width:100%}.pond-light-picker select{max-width:137px}}
 @media(prefers-reduced-motion:reduce){.pond-light-band i{animation:none!important}}
 
-/* V0.10.11 — barra lateral plegable. La reserva horizontal de 68 px es
+/* V0.10.12 — barra lateral plegable. La reserva horizontal de 68 px es
    constante; solo se anima la caja de navegación, nunca el contenido. */
 .side-nav-icon,.side-fullscreen-label{display:none}
 :root[data-desktop-navigation="side"]{--side-rail:68px;--side-open:250px;scroll-padding-top:12px}
@@ -2654,7 +2654,7 @@ dialog.is-closing{pointer-events:none}
  :root[data-desktop-navigation="side"] .app-header,:root[data-desktop-navigation="side"] .app-header *{transition:none!important}
 }
 
-/* V0.10.11 — navegación lateral de ancho invariable.
+/* V0.10.12 — navegación lateral de ancho invariable.
    El recorte se compone en una sola superficie: abrir no desplaza el contenido. */
 .desktop-side-settings{display:none}
 :root[data-desktop-navigation="side"] .desktop-side-settings{display:block}
@@ -2694,7 +2694,7 @@ dialog.is-closing{pointer-events:none}
  :root[data-desktop-navigation="side"] .app-header,:root[data-desktop-navigation="side"] .app-header *{transition:none!important}
 }
 
-/* V0.10.11 — saludo personal, con espacio para nombres largos sin comprimir las acciones. */
+/* V0.10.12 — saludo personal, con espacio para nombres largos sin comprimir las acciones. */
 .topbar:has([data-chile-greeting])>div:first-child{min-width:0;flex:1}
 .topbar [data-chile-greeting]{overflow-wrap:anywhere;letter-spacing:-.035em;line-height:1.12;text-wrap:balance}
 .topbar:has([data-chile-greeting])>.top-actions{flex-shrink:0}
@@ -2704,7 +2704,7 @@ dialog.is-closing{pointer-events:none}
  .topbar:has([data-chile-greeting])>.top-actions{justify-content:space-between;width:100%}
 }
 
-/* V0.10.11 — la lateral comparte la luz, el indicador y la curva de
+/* V0.10.12 — la lateral comparte la luz, el indicador y la curva de
    movimiento de la cabecera superior. El contenido conserva su ancho. */
 :root[data-desktop-navigation="side"]{
  --side-active-fill:var(--text);--side-active-ink:var(--bg);
@@ -2765,7 +2765,7 @@ dialog.is-closing{pointer-events:none}
  :root[data-desktop-navigation="side"] .app-header,:root[data-desktop-navigation="side"] .app-header *,:root[data-desktop-navigation="side"] .app-header *::before{transition:none!important}
 }
 
-/* V0.10.11 — la barra lateral usa dos capas transformadas en direcciones
+/* V0.10.12 — la barra lateral usa dos capas transformadas en direcciones
    opuestas. En modo iconos el contenido y los iconos no cambian de sitio.
    La decisión de abrir/cerrar depende de una zona fija, no del hover
    sobre una superficie animada; la espera de salida evita el parpadeo. */
@@ -2845,3 +2845,9 @@ dialog.is-closing{pointer-events:none}
  :root[data-desktop-navigation="side"] .app-header *::before,
  :root[data-desktop-navigation="side"] .app-header *::after{transition:none!important}
 }
+
+/* Estado de sincronización propia de Notas; conserva el diseño de las tarjetas. */
+.note-sync-card{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px}
+.note-sync-card h2{margin-bottom:4px;font-size:14px}
+.note-sync-card [data-notes-status]{font-size:12px;overflow-wrap:anywhere}
+@media(max-width:650px){.note-sync-card{align-items:flex-start}.note-sync-card [data-notes-actions]{width:100%}.note-sync-card [data-notes-actions] button{min-height:36px}}

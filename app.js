@@ -1,5 +1,5 @@
 const $=s=>document.querySelector(s), app=$('#app'), modal=$('#modal');
-const APP_VERSION='0.10.11';
+const APP_VERSION='0.10.12';
 const mobileCalendarQuery=window.matchMedia?.('(max-width: 760px)')||{matches:false};
 const isCompactCalendar=()=>mobileCalendarQuery.matches;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -335,8 +335,109 @@ let studyMapID='',studyFocusID='',studyPage=0,studyExpanded=false;
 const studyOpenNodes=new Set(),studyPages=new Map();
 let habitViewMode='calendars',reportMonth=today().slice(0,7)+'-01',reportDay=today();
 let st=normalize(getJSON(key(),blank())), view='today', selected=today(), week=weekStart(selected), calendarAnchor=selected, calendarMode='week', year=Number(today().slice(0,4)), goalYear=2027, dirty=getJSON(key()+'-dirty',false), revision=getJSON(key()+'-rev',0), saving=false, cloudStatus=session?'Conectando…':'En este dispositivo', conflict=null, timer, toastTimer;
+// Notas y sincronización: la base guarda firmas de cada campo y nota,
+// no una segunda copia de todos los datos. La comparación es independiente
+// del orden de las claves JSON que devuelve Postgres.
+const syncClone=v=>JSON.parse(JSON.stringify(v));
+function syncFingerprint(v){
+ const canonical=JSON.stringify(v,(_,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x)??'undefined';
+ let a=2166136261,b=0x9e3779b9;
+ for(let i=0;i<canonical.length;i++){const c=canonical.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b^c,2246822519);b^=b>>>13}
+ return canonical.length.toString(36)+'-'+(a>>>0).toString(36)+'-'+(b>>>0).toString(36);
+}
+const syncEqual=(a,b)=>syncFingerprint(a)===syncFingerprint(b);
+const noteSign=n=>n===undefined?null:syncFingerprint(n);
+const noteSignatures=notes=>Object.fromEntries((Array.isArray(notes)?notes:[]).map(n=>[n.id,noteSign(n)]));
+const syncFields=data=>Object.keys(data||{}).filter(k=>k!=='notes'&&k!=='stamp');
+const syncFieldSigs=data=>Object.fromEntries(syncFields(data).map(k=>[k,syncFingerprint(data[k])]));
+const syncGeneralEqual=(a,b)=>syncEqual(syncFieldSigs(a),syncFieldSigs(b));
+const syncDataEqual=(a,b)=>syncGeneralEqual(a,b)&&syncEqual(a.notes,b.notes);
+const syncFieldValue=(obj,k)=>Object.hasOwn(obj||{},k)?obj[k]:undefined;
+const makeSyncBase=(data,rev,blocked=false)=>({revision:rev,fields:syncFieldSigs(data),notes:noteSignatures(data.notes),blocked:!!blocked});
+function loadSyncBase(){
+ if(!session)return null;
+ const saved=getJSON(key()+'-sync-base-v1',null);
+ if(saved&&saved.revision===revision&&saved.fields&&saved.notes)return saved;
+ // Migración de versiones anteriores: una copia limpia es una base válida.
+ return !dirty&&revision>0?makeSyncBase(st,revision):null;
+}
+let syncBase=loadSyncBase();
+function rememberSyncBase(data,rev,blocked=false){
+ syncBase=makeSyncBase(data,rev,blocked);
+ try{localStorage.setItem(key()+'-sync-base-v1',JSON.stringify(syncBase))}catch{/* La base en memoria sigue funcionando. */}
+}
+function mergeSyncNotes(base,localNotes=[],remoteNotes=[]){
+ const l=new Map(localNotes.map(n=>[n.id,n])),r=new Map(remoteNotes.map(n=>[n.id,n]));
+ const result=[],copies=[],all=new Set([...l.keys(),...r.keys()]);
+ const order=[...new Set([...localNotes.filter(n=>!r.has(n.id)).map(n=>n.id),...r.keys(),...l.keys(),...Object.keys(base||{})])];
+ for(const id of order){
+  const ln=l.get(id),rn=r.get(id),ls=noteSign(ln),rs=noteSign(rn),bs=base===null?undefined:syncFieldValue(base,id)??null;
+  let chosen;
+  if(ls===rs)chosen=ln;
+  else if(base!==null&&ls===bs)chosen=rn;
+  else if(base!==null&&rs===bs)chosen=ln;
+  // Sin base (migración de un conflicto previo) conserva las notas de ambos.
+  // Si se editó mientras el otro dispositivo borraba, se conserva el texto editado.
+  else if(!ln||!rn)chosen=ln||rn;
+  else{
+   chosen=rn;
+   const copyId='nota-copia-'+syncFingerprint([id,ln]);
+   if(!all.has(copyId)){all.add(copyId);copies.push({...ln,id:copyId,title:ln.title+' (otra edición)'})}
+  }
+  if(chosen)result.push(chosen);
+ }
+ return syncClone([...copies,...result]);
+}
+function mergePlannerState(base,local,remote,forceConflict=false){
+ const notes=mergeSyncNotes(base?base.notes:null,local.notes,remote.notes);
+ const merged={...remote};let blocked=forceConflict&&!syncGeneralEqual(local,remote);
+ for(const k of new Set([...syncFields(local),...syncFields(remote),...Object.keys(base?.fields||{})])){
+  const lv=syncFieldValue(local,k),rv=syncFieldValue(remote,k),ls=syncFingerprint(lv),rs=syncFingerprint(rv),bs=base?syncFieldValue(base.fields,k)??syncFingerprint(undefined):undefined;
+  let value;
+  if(ls===rs)value=lv;
+  else if(base&&ls===bs)value=rv;
+  else if(base&&rs===bs)value=lv;
+  else{blocked=true;value=rv}
+  if(value===undefined)delete merged[k];else merged[k]=value;
+ }
+ const cloud={...(blocked?remote:merged),notes};
+ const visible={...(blocked?local:merged),notes};
+ return {cloud:syncClone(cloud),visible:syncClone(visible),blocked};
+}
+// Una edición hecha mientras la petición está en vuelo no se pierde al recibir
+// la respuesta. Si además llegó un cambio remoto al mismo campo, se reserva ese
+// conflicto para el usuario sin impedir que se sigan sincronizando las notas.
+function rebaseSyncEdits(before,current,visible){
+ return mergePlannerState(makeSyncBase(before,0),current,visible);
+}
+function notesDraftKey(){return key()+'-notes-draft-v1'}
+function readNotesDraft(){return getJSON(notesDraftKey(),{title:'',text:''})}
+function saveNotesDraft(form){try{localStorage.setItem(notesDraftKey(),JSON.stringify({title:form.elements.title.value,text:form.elements.text.value}))}catch{}}
+function localNotesAvailable(){
+ if(!session)return [];
+ const imported=new Set(getJSON(key()+'-guest-notes-imported-v1',[])),existing=new Map(st.notes.map(n=>[n.id,n]));
+ const notes=getJSON('orbita-guest',null)?.notes;
+ return (Array.isArray(notes)?notes:[]).filter(n=>n&&typeof n.id==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(n.id)&&typeof n.title==='string'&&typeof n.text==='string'&&typeof n.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(n.date)&&!isNaN(date(n.date))&&iso(date(n.date))===n.date&&!imported.has(noteSign(n))&&!syncEqual(existing.get(n.id),n));
+}
+function importLocalNotes(){
+ const notes=localNotesAvailable();if(!notes.length)return;
+ if(!confirm('¿Copiar '+notes.length+' '+(notes.length===1?'nota local':'notas locales')+' a tu cuenta actual? No se borrará ninguna nota de la nube.'))return;
+ const imported=new Set(getJSON(key()+'-guest-notes-imported-v1',[]));
+ notes.forEach(n=>imported.add(noteSign(n)));
+ change(s=>{s.notes=mergeSyncNotes(null,notes,s.notes)});
+ try{localStorage.setItem(key()+'-guest-notes-imported-v1',JSON.stringify([...imported]))}catch{}
+ refreshNotesUI();toast('Notas copiadas a tu cuenta.');
+}
+function noteSyncLabel(status=cloudStatus){
+ if(!session)return 'Solo en este dispositivo · inicia sesión para sincronizar.';
+ if(!navigator.onLine)return 'Sin conexión · se guardan en este dispositivo.';
+ if(status==='Sincronizando…'||status==='Conectando…')return status;
+ if(status==='Sin sincronizar')return 'Sin sincronizar · puedes reintentar.';
+ if(syncBase&&syncEqual(noteSignatures(st.notes),syncBase.notes))return 'Notas sincronizadas con tu cuenta.';
+ return 'Notas pendientes de sincronización.';
+}
 function toast(message){const el=$('#toast');el.textContent=message;el.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('visible'),4000)}
-function setCloudStatus(s){cloudStatus=s;document.querySelectorAll('[data-cloud-status]').forEach(el=>el.textContent=s)}
+function setCloudStatus(s){cloudStatus=s;document.querySelectorAll('[data-cloud-status]').forEach(el=>el.textContent=s);document.querySelectorAll('[data-notes-status]').forEach(el=>el.textContent=noteSyncLabel(s))}
 function persist(){localStorage.setItem(key(),JSON.stringify(st));localStorage.setItem(key()+'-dirty',JSON.stringify(dirty));localStorage.setItem(key()+'-rev',JSON.stringify(revision))}
 function change(fn,rerender=true){fn(st);st.stamp=Date.now();dirty=!!session;persist();if(rerender)render();if(session){setCloudStatus('Cambios pendientes');clearTimeout(timer);timer=setTimeout(sync,650)}}
 function accentInk(hex){
@@ -1017,7 +1118,7 @@ document.addEventListener('keydown',e=>{
 });
 function pomoToggleSettings(){pomoSettingsOpen=!pomoSettingsOpen;pomoApplySceneMode();if(pomoSettingsOpen)$('#pomo-settings-panel input')?.focus?.({preventScroll:true})}
 
-// Estanque vivo V0.10.11 — simulación de nado, malla deformable y superficie refractiva.
+// Estanque vivo V0.10.12 — simulación de nado, malla deformable y superficie refractiva.
 // Motor ligero: texturas residentes y malla GPU, con modo 2D optimizado.
 let pondCanvas=null,pondFrame=0,pondObserver=null,pondLast=0,pondElapsed=0,pondTap=null,pondSurface=null;
 let pondSprite=null,pondSpriteReady=false,pondPhoto=null,pondPhotoReady=false,pondMeshCanvas=null;
@@ -1182,9 +1283,9 @@ function pondPlantsDraw(source,t,w,h,force=false,details=false,scale=1,lighting=
 }
 function pondLoadSprite(){
  if(typeof Image!=='function')return;
- if(!pondSprite){pondSprite=new Image();pondSprite.onload=()=>{pondSpriteReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondSprite.onerror=()=>{pondSpriteReady=false};pondSprite.src='pomo-koi-sprites.png?v=0.10.11'}
- if(!pondPlantSprite){pondPlantSprite=new Image();pondPlantSprite.onload=()=>{pondPlantReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondPlantSprite.onerror=()=>{pondPlantReady=false};pondPlantSprite.src='pomo-lotus-sprites.png?v=0.10.11'}
- if(!pondPhoto){pondPhoto=new Image();pondPhoto.onload=()=>{pondPhotoReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondPhoto.src='pomo-pond.png?v=0.10.11'}
+ if(!pondSprite){pondSprite=new Image();pondSprite.onload=()=>{pondSpriteReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondSprite.onerror=()=>{pondSpriteReady=false};pondSprite.src='pomo-koi-sprites.png?v=0.10.12'}
+ if(!pondPlantSprite){pondPlantSprite=new Image();pondPlantSprite.onload=()=>{pondPlantReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondPlantSprite.onerror=()=>{pondPlantReady=false};pondPlantSprite.src='pomo-lotus-sprites.png?v=0.10.12'}
+ if(!pondPhoto){pondPhoto=new Image();pondPhoto.onload=()=>{pondPhotoReady=true;if(pondCanvas?.isConnected&&!pondFrame)pondDraw(pondElapsed,0)};pondPhoto.src='pomo-pond.png?v=0.10.12'}
 }
 function pondWorldSize(w,h){
  const world=pondWorld,scale=clamp(Math.min(w,h)/720,.27,1.50),count=h<390?4:(w<650?6:(pondSurface?.failed?7:9));
@@ -2787,7 +2888,21 @@ function weekView(){
   return '<div class="calendar-view'+(compact?' mobile-calendar-view':'')+'">'+calendarToolbar()+categoryFilters()+(compact?compactCalendar():'<p class="calendar-select-hint">Pincha una tarea para seleccionar solo ese día. Puedes pinchar otras o usar Mayús + clic para seleccionar un tramo.</p>'+(calendarMode==='month'?monthlyCalendar():weeklyCalendar()))+'<div class="grid calendar-capture">'+card('Captura rápida','✎','<form data-form="capture" class="stack"><textarea name="text" id="capture-text" placeholder="Estudio desde el lunes 21 hasta el viernes 25 de diciembre" required></textarea>'+captureCategorySelect()+'<div class="row between">'+btn('♩ Dictar','dictate')+'<button class="btn">Organizar</button></div><p data-capture-error role="alert" class="muted danger" hidden></p></form><p class="muted" style="margin-top:8px">Puedes indicar intervalos con «desde… hasta…». Las tareas sin fecha se agregan al '+esc(format(captureBase(),{day:'numeric',month:'long'}))+'.</p>','span12')+'</div></div>';
 }
 function goalsView(){let gs=st.goals.filter(g=>+g.year===goalYear);return '<div class="week-control">'+btn('←','goal-prev')+'<strong>'+goalYear+'</strong>'+btn('→','goal-next')+btn('+ Nueva meta','goal-add','btn')+'</div><div class="grid">'+(gs.length?gs.map(g=>{let n=g.steps.filter(s=>s.done).length;return card(esc(g.name),'◎','<div class="row between"><small>'+n+' de '+g.steps.length+' pasos</small><strong>'+percent(n,g.steps.length)+'%</strong></div>'+progress(n,g.steps.length)+'<div style="margin-top:12px">'+g.steps.map(s=>'<div class="task"><input type="checkbox" aria-label="'+esc(s.name)+'" data-action="step-toggle" data-id="'+g.id+'" data-step="'+s.id+'" '+(s.done?'checked':'')+'><div class="task-body" '+(s.done?'style="text-decoration:line-through;color:var(--muted)"':'')+'>'+esc(s.name)+'</div>'+btn('×','step-delete','subtle','data-id="'+g.id+'" data-step="'+s.id+'" aria-label="Eliminar paso"')+'</div>').join('')+'</div><form class="goal-form" data-form="step" data-id="'+g.id+'"><input name="text" placeholder="Nuevo paso" required><button class="btn">+</button></form>','span6 goal','',btn('⋯','goal-edit','icon-btn','data-id="'+g.id+'"'))}).join(''):card('Tus metas para '+goalYear,'◎','<p class="empty">Divide lo que quieres conseguir en pasos pequeños y marca tu avance.</p>'+btn('Crear una meta','goal-add','btn'),'span12'))+'</div>'}
-function notesView(){return '<div class="grid">'+card('Nueva nota','✎','<form class="stack" data-form="note"><input name="title" placeholder="Título" required><textarea class="large-note" name="text" placeholder="Escribe lo que quieras recordar…" required></textarea><button class="btn">Guardar nota</button></form>','span5')+'<section class="span7 notes">'+(st.notes.length?st.notes.map(n=>card(esc(n.title),'▤','<small>'+esc(n.date)+'</small><p class="note-text" style="margin-top:9px">'+esc(n.text)+'</p>','', 'note',btn('⋯','note-edit','icon-btn','data-id="'+n.id+'"'))).join(''):'<div class="card empty">Aún no tienes notas.</div>')+'</section></div>'}
+function noteListMarkup(){return st.notes.length?st.notes.map(n=>card(esc(n.title),'▤','<small>'+esc(n.date)+'</small><p class="note-text" style="margin-top:9px">'+esc(n.text)+'</p>','', 'note',btn('⋯','note-edit','icon-btn','data-id="'+esc(n.id)+'" aria-label="Editar nota"'))).join(''):'<div class="card empty">Aún no tienes notas.</div>'}
+function noteSyncActions(){
+ const available=localNotesAvailable();
+ return session?btn('Sincronizar notas','sync-now','ghost')+(available.length?btn('Importar notas locales ('+available.length+')','notes-import-local','ghost'):''):btn('Iniciar sesión','nav','ghost','data-id="settings"');
+}
+function refreshNotesUI(){
+ const list=$('[data-notes-list]'),actions=$('[data-notes-actions]');
+ if(list)list.innerHTML=noteListMarkup();
+ if(actions)actions.innerHTML=noteSyncActions();
+ document.querySelectorAll('[data-notes-status]').forEach(el=>el.textContent=noteSyncLabel());
+}
+function notesView(){
+ const draft=readNotesDraft();
+ return '<div class="grid"><section class="card span12 note-sync-card"><div><h2>Sincronización de notas</h2><p class="muted" data-notes-status role="status">'+esc(noteSyncLabel())+'</p></div><div class="row wrap" data-notes-actions>'+noteSyncActions()+'</div></section>'+card('Nueva nota','✎','<form class="stack" data-form="note"><input name="title" placeholder="Título" value="'+esc(draft.title||'')+'" required><textarea class="large-note" name="text" placeholder="Escribe lo que quieras recordar…" required>'+esc(draft.text||'')+'</textarea><button class="btn">Guardar nota</button></form>','span5')+'<section class="span7 notes" data-notes-list>'+noteListMarkup()+'</section></div>';
+}
 function wheelAverage(values=st.wheel){return areas.reduce((sum,a)=>sum+Number(values[a]),0)/areas.length}
 function radar(values=st.wheel){
   const cx=200,cy=181,r=116,point=(i,n)=>[cx+Math.sin(i*Math.PI/4)*r*n,cy-Math.cos(i*Math.PI/4)*r*n];
@@ -4051,7 +4166,7 @@ function commitView(id){
  if(!['week','today'].includes(id))clearActivitySelection();
  if(id==='week'&&view==='today')setCalendarAnchor(selected);
  if(id==='study')openStudySection();
- view=id;render();window.scrollTo(0,0);appUpdateFullButton();
+ view=id;render();if(id==='notes')sync();window.scrollTo(0,0);appUpdateFullButton();
 }
 function clearSwipeVisual(el){
  if(!el)return;
@@ -4160,7 +4275,7 @@ app.addEventListener('touchend',e=>{
 app.addEventListener('touchcancel',()=>{resetSectionSwipe(sectionSwipe);sectionSwipe=null},{passive:true});
 app.addEventListener('click',e=>{if(Date.now()<suppressSwipeClickUntil){e.preventDefault();e.stopImmediatePropagation()}},true);
 const titles={today:['Hoy','Organiza tus tareas y cuida tus rutinas.'],week:['Calendario','Organiza tus tareas por semana o por mes.'],report:['Resumen mensual','Mira tu progreso durante el mes.'],goals:['Metas','Convierte tus objetivos en pasos concretos.'],notes:['Notas','Un lugar para guardar tus ideas.'],study:['Estudio','Conecta tus ideas y organiza lo que aprendes.'],pomodoro:['Pomodoro','Alterna períodos de concentración y descanso.'],life:['Mi vida','Revisa tu equilibrio personal y tu progreso.'],settings:['Ajustes','Personaliza CopiPlanner y conecta tus dispositivos.']};
-function render(){const oldMotion=captureAppMotion(),oldStudy=motionEnabled()?studySceneSnapshot():null;applyTheme();syncDesktopHeaderMode();pomoEnsure();const [title,subtitle]=titles[view];commitPlannerMarkup('<div class="shell"><header class="app-header"><div class="app-header-inner"><button class="logo brand-home" data-action="nav" data-id="today" aria-label="CopiPlanner, ir a Hoy"><span class="logo-mark"><img class="copito-mark" src="logo-copito.png?v=0.10.11" alt="" width="42" height="42" decoding="async" draggable="false"></span><span class="brand-name side-nav-label">CopiPlanner</span><small class="version-label side-nav-label" title="Versión activa">V'+APP_VERSION+'</small></button><nav class="nav top-nav" aria-label="Navegación principal">'+nav.map(([id,ic,label])=>'<button data-action="nav" data-id="'+id+'" aria-label="'+esc(label)+'" class="'+(view===id?'active':'')+'" '+(view===id?'aria-current="page"':'')+'><span class="symbol top-nav-glyph" aria-hidden="true">'+ic+'</span>'+sideIcon(id)+(id==='report'?'<span class="report-nav-full side-nav-label">Resumen mensual</span><span class="report-nav-short">Resumen</span>':'<span class="side-nav-label">'+label+'</span>')+'</button>').join('')+'</nav><div class="header-tools"><button type="button" class="day-night-toggle" data-action="theme-mode" aria-label="'+(displayMode(st.settings)==='day'?'Activar modo noche':'Activar modo día')+'" title="'+(displayMode(st.settings)==='day'?'Activar modo noche':'Activar modo día')+'"><span class="top-mode-glyph" aria-hidden="true">'+(displayMode(st.settings)==='day'?'☀':'☾')+'</span>'+sideIcon(displayMode(st.settings)==='day'?'sun':'moon')+'<span class="mode-label side-nav-label">'+(displayMode(st.settings)==='day'?'Día':'Noche')+'</span></button>'+appFullButton()+'<div class="header-status status"><span class="dot"></span><span data-cloud-status>'+esc(cloudStatus)+'</span></div></div></div></header><main class="main '+(view==='pomodoro'?'pomo-view ':'')+(selectedActivities().length&&['week','today'].includes(view)?'selection-active':'')+'"><header class="topbar"><div><h1'+(view==='today'?' data-chile-greeting':'')+'>'+esc(view==='today'?plannerGreeting():title)+'</h1><p class="muted">'+subtitle+'</p></div><div class="top-actions">'+(view==='today'?'<div class="date-navigation">'+btn('‹','day-prev','icon-btn','aria-label="Día anterior"')+'<input type="date" id="day-picker" value="'+selected+'" aria-label="Fecha">'+btn('›','day-next','icon-btn','aria-label="Día siguiente"')+'</div>':'')+(['report','study','pomodoro'].includes(view)?'':btn('+ Tarea','task-add','btn'))+'</div></header>'+(conflict?'<div class="banner"><strong>Hay cambios distintos en el PC y el celular.</strong><p>Elige qué versión conservar. Puedes exportar tu versión local antes de decidir.</p><div class="row wrap">'+btn('Usar la nube','conflict-remote')+btn('Conservar este dispositivo','conflict-local','btn')+btn('Exportar local','export')+'</div></div>':'')+({today:todayView,week:weekView,report:reportView,goals:goalsView,study:studyView,pomodoro:pomodoroView,notes:notesView,life:lifeView,settings:settingsView}[view]())+'</main><div id="activity-selection-root">'+(['week','today'].includes(view)?activitySelectionDock():'')+'</div><div id="pomo-mini-root">'+pomoMiniMarkup()+'</div></div>');bindDesktopHeaderLayout();const navBar=$('.top-nav'),activeNav=$('.top-nav button.active');if(!desktopSidebar()&&navBar&&activeNav&&navBar.scrollWidth>navBar.clientWidth){const offset=activeNav.getBoundingClientRect().left-navBar.getBoundingClientRect().left;navBar.scrollLeft=Math.max(0,offset-(navBar.clientWidth-activeNav.offsetWidth)/2)}finishRender(oldMotion,oldStudy);pomoPositionMini();pomoSceneMount();restoreDesktopHeaderAnimations();pomoPaint();pomoAlarmUI()}
+function render(){const noteFocus=document.activeElement?.closest?.('[data-form="note"]')?{name:document.activeElement.name,start:document.activeElement.selectionStart,end:document.activeElement.selectionEnd,owner:key()}:null;const oldMotion=captureAppMotion(),oldStudy=motionEnabled()?studySceneSnapshot():null;applyTheme();syncDesktopHeaderMode();pomoEnsure();const [title,subtitle]=titles[view];commitPlannerMarkup('<div class="shell"><header class="app-header"><div class="app-header-inner"><button class="logo brand-home" data-action="nav" data-id="today" aria-label="CopiPlanner, ir a Hoy"><span class="logo-mark"><img class="copito-mark" src="logo-copito.png?v=0.10.12" alt="" width="42" height="42" decoding="async" draggable="false"></span><span class="brand-name side-nav-label">CopiPlanner</span><small class="version-label side-nav-label" title="Versión activa">V'+APP_VERSION+'</small></button><nav class="nav top-nav" aria-label="Navegación principal">'+nav.map(([id,ic,label])=>'<button data-action="nav" data-id="'+id+'" aria-label="'+esc(label)+'" class="'+(view===id?'active':'')+'" '+(view===id?'aria-current="page"':'')+'><span class="symbol top-nav-glyph" aria-hidden="true">'+ic+'</span>'+sideIcon(id)+(id==='report'?'<span class="report-nav-full side-nav-label">Resumen mensual</span><span class="report-nav-short">Resumen</span>':'<span class="side-nav-label">'+label+'</span>')+'</button>').join('')+'</nav><div class="header-tools"><button type="button" class="day-night-toggle" data-action="theme-mode" aria-label="'+(displayMode(st.settings)==='day'?'Activar modo noche':'Activar modo día')+'" title="'+(displayMode(st.settings)==='day'?'Activar modo noche':'Activar modo día')+'"><span class="top-mode-glyph" aria-hidden="true">'+(displayMode(st.settings)==='day'?'☀':'☾')+'</span>'+sideIcon(displayMode(st.settings)==='day'?'sun':'moon')+'<span class="mode-label side-nav-label">'+(displayMode(st.settings)==='day'?'Día':'Noche')+'</span></button>'+appFullButton()+'<div class="header-status status"><span class="dot"></span><span data-cloud-status>'+esc(cloudStatus)+'</span></div></div></div></header><main class="main '+(view==='pomodoro'?'pomo-view ':'')+(selectedActivities().length&&['week','today'].includes(view)?'selection-active':'')+'"><header class="topbar"><div><h1'+(view==='today'?' data-chile-greeting':'')+'>'+esc(view==='today'?plannerGreeting():title)+'</h1><p class="muted">'+subtitle+'</p></div><div class="top-actions">'+(view==='today'?'<div class="date-navigation">'+btn('‹','day-prev','icon-btn','aria-label="Día anterior"')+'<input type="date" id="day-picker" value="'+selected+'" aria-label="Fecha">'+btn('›','day-next','icon-btn','aria-label="Día siguiente"')+'</div>':'')+(['report','study','pomodoro'].includes(view)?'':btn('+ Tarea','task-add','btn'))+'</div></header>'+(conflict?'<div class="banner"><strong>Hay cambios distintos en otros datos del PC y el celular.</strong><p>Las notas se combinan por separado. Elige qué versión conservar para los demás datos. Puedes exportar un respaldo antes de decidir.</p><div class="row wrap">'+btn('Usar la nube','conflict-remote')+btn('Conservar este dispositivo','conflict-local','btn')+btn('Exportar local','export')+'</div></div>':'')+({today:todayView,week:weekView,report:reportView,goals:goalsView,study:studyView,pomodoro:pomodoroView,notes:notesView,life:lifeView,settings:settingsView}[view]())+'</main><div id="activity-selection-root">'+(['week','today'].includes(view)?activitySelectionDock():'')+'</div><div id="pomo-mini-root">'+pomoMiniMarkup()+'</div></div>');bindDesktopHeaderLayout();const navBar=$('.top-nav'),activeNav=$('.top-nav button.active');if(!desktopSidebar()&&navBar&&activeNav&&navBar.scrollWidth>navBar.clientWidth){const offset=activeNav.getBoundingClientRect().left-navBar.getBoundingClientRect().left;navBar.scrollLeft=Math.max(0,offset-(navBar.clientWidth-activeNav.offsetWidth)/2)}finishRender(oldMotion,oldStudy);pomoPositionMini();pomoSceneMount();restoreDesktopHeaderAnimations();pomoPaint();pomoAlarmUI();if(noteFocus&&view==='notes'&&noteFocus.owner===key()){const el=$('[data-form="note"]')?.elements[noteFocus.name];if(el){el.focus({preventScroll:true});try{el.setSelectionRange(noteFocus.start,noteFocus.end)}catch{}}}}
 let modalClosing=false;
 function closePlannerModal(){
   if(!modal?.open||modalClosing)return;
@@ -4185,7 +4300,21 @@ function taskModal(id,d=selected){
 function habitModal(id){const h=st.habits.find(x=>x.id===id);showModal(h?'Editar hábito':'Nuevo hábito','<label>Hábito<input name="name" value="'+esc(h?.name||'')+'" required maxlength="120"></label><label>Días de la semana</label><div class="chips">'+[1,2,3,4,5,6,0].map(i=>'<label class="chip" style="display:flex;align-items:center;gap:4px"><input type="checkbox" name="days" value="'+i+'" '+((h?.days||[0,1,2,3,4,5,6]).includes(i)?'checked':'')+'>'+['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'][i]+'</label>').join('')+'</div>',(v,f)=>{let days=new FormData(f).getAll('days').map(Number);if(!days.length){toast('Selecciona al menos un día.');return false}change(s=>{if(h)Object.assign(h,{name:v.name.trim(),days});else s.habits.push({id:uid(),name:v.name.trim(),days,done:[]})})},h?()=>change(s=>s.habits=s.habits.filter(x=>x.id!==id)):null)}
 function streakModal(id){const x=st.streaks.find(t=>t.id===id);showModal(x?'Editar racha':'Nueva racha','<label>Nombre<input name="name" value="'+esc(x?.name||'')+'" required maxlength="120" placeholder="Ej. Sin bebidas azucaradas"></label><label>Fecha de inicio<input type="date" name="start" max="'+today()+'" value="'+esc(x?.start||today())+'" required></label>',v=>change(s=>{if(x)Object.assign(x,v);else s.streaks.push({id:uid(),...v})}),x?()=>change(s=>s.streaks=s.streaks.filter(t=>t.id!==id)):null)}
 function goalModal(id){const g=st.goals.find(t=>t.id===id);showModal(g?'Editar meta':'Nueva meta','<label>Nombre<input name="name" value="'+esc(g?.name||'')+'" required maxlength="160"></label><label>Año<input name="year" type="number" min="1900" max="2100" value="'+(g?.year||goalYear)+'" required></label>',v=>change(s=>{if(g)Object.assign(g,{name:v.name.trim(),year:+v.year});else s.goals.push({id:uid(),name:v.name.trim(),year:+v.year,steps:[]});goalYear=+v.year}),g?()=>change(s=>s.goals=s.goals.filter(x=>x.id!==id)):null)}
-function noteModal(id){let n=st.notes.find(x=>x.id===id);if(!n)return;showModal('Editar nota','<label>Título<input name="title" value="'+esc(n.title)+'" required></label><label>Contenido<textarea name="text" required>'+esc(n.text)+'</textarea></label>',v=>change(()=>Object.assign(n,v)),()=>change(s=>s.notes=s.notes.filter(x=>x.id!==id)))}
+function noteModal(id){
+ const original=st.notes.find(x=>x.id===id);if(!original)return;
+ const start=syncClone(original),owner=key();
+ showModal('Editar nota','<label>Título<input name="title" value="'+esc(start.title)+'" required></label><label>Contenido<textarea name="text" required>'+esc(start.text)+'</textarea></label>',v=>{
+  if(owner!==key())return false;
+  if(!v.title.trim()||!v.text.trim()){toast('Escribe un título y contenido.');return false}
+  const edited={...start,title:v.title.trim(),text:v.text};
+  if(syncEqual(edited,start))return;
+  const latest=st.notes.find(n=>n.id===id);
+  if(!latest||!syncEqual(latest,start)){
+   change(s=>{s.notes=mergeSyncNotes(noteSignatures([start]),[edited],s.notes)});
+   toast('Se conservó tu edición y los cambios del otro dispositivo.');
+  }else change(s=>{const n=s.notes.find(x=>x.id===id);if(n)Object.assign(n,edited)});
+ },()=>{if(owner===key())change(s=>s.notes=s.notes.filter(x=>x.id!==id))});
+}
 function movementModal(){
   showModal('Registrar movimiento','<label>Kilómetros recorridos en el día<input type="number" name="km" min="0" max="10000" step="0.01" value="'+rec().moveKm+'" required></label><p class="muted">Ingresa la distancia total de la fecha seleccionada.</p>',v=>putRec('moveKm',waterRound(v.km)));
 }
@@ -4478,12 +4607,13 @@ case 'demo':if(confirm('¿Añadir tareas y hábitos de ejemplo? No se eliminan t
 case 'reset-data':if(confirm('¿Borrar todos los datos de este perfil? Esta acción se sincronizará si estás conectado.'))change(()=>{st=blank();hiddenCategories.clear();clearActivitySelection()});break;
 case 'export':{const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='copiplanner-respaldo-'+today()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);break}
 case 'sync-now':await sync();break;
+case 'notes-import-local':importLocalNotes();break;
 case 'logout':await logout();break;
-case 'conflict-remote':if(conflict&&confirm('¿Conservar los datos de la nube? Los cambios locales se descartan.')){st=normalize(conflict.data);clearActivitySelection();revision=conflict.revision;dirty=false;conflict=null;persist();setCloudStatus('Sincronizado');render()}break;
-case 'conflict-local':if(conflict&&confirm('¿Enviar los datos locales? Se reemplaza la versión actual de la nube.')){revision=conflict.revision;conflict=null;dirty=true;persist();render();await sync()}break;
+case 'conflict-remote':if(saving){toast('Espera a que termine la sincronización.');break}if(conflict&&confirm('¿Conservar los demás datos de la nube? Tus notas se mantendrán combinadas.')){const remote=normalize(conflict.data),notes=st.notes;revision=conflict.revision;st={...remote,notes};rememberSyncBase(remote,revision,false);dirty=!syncDataEqual(st,remote);conflict=null;clearActivitySelection();persist();setCloudStatus(dirty?'Cambios pendientes':'Sincronizado');render();if(dirty)await sync()}break;
+case 'conflict-local':if(saving){toast('Espera a que termine la sincronización.');break}if(conflict&&confirm('¿Enviar los demás datos locales? Se reemplazarán esos datos en la nube; las notas se mantendrán combinadas.')){revision=conflict.revision;rememberSyncBase(normalize(conflict.data),revision,false);conflict=null;dirty=true;persist();render();await sync()}break;
 }});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['week','today'].includes(view)&&selectedActivityIDs.size&&!modal.open){clearActivitySelection();refreshSelectionUI()}});
-app.addEventListener('input',e=>{if(e.target.id==='chatgpt-history-search'){chatGPTQuery=e.target.value;chatGPTListLimit=60;const list=$('#chatgpt-history-list');if(list)list.innerHTML=chatGPTListMarkup();return}if(e.target.id==='chatgpt-prompt'){chatGPTDraft=e.target.value;return}if(e.target.id==='pomo-volume'){const out=$('#pomo-volume-value');if(out)out.textContent=e.target.value+'%';return}if(e.target.matches('[data-wheel]')){
+app.addEventListener('input',e=>{const noteForm=e.target.closest?.('[data-form="note"]');if(noteForm){saveNotesDraft(noteForm);return}if(e.target.id==='chatgpt-history-search'){chatGPTQuery=e.target.value;chatGPTListLimit=60;const list=$('#chatgpt-history-list');if(list)list.innerHTML=chatGPTListMarkup();return}if(e.target.id==='chatgpt-prompt'){chatGPTDraft=e.target.value;return}if(e.target.id==='pomo-volume'){const out=$('#pomo-volume-value');if(out)out.textContent=e.target.value+'%';return}if(e.target.matches('[data-wheel]')){
   const inputs=[...app.querySelectorAll('[data-wheel]')],values={...st.wheel};
   for(const input of inputs)values[input.dataset.wheel]=clamp(input.value,1,10);
   const label=[...app.querySelectorAll('[data-wheel-label]')].find(x=>x.dataset.wheelLabel===e.target.dataset.wheel);if(label)label.textContent=e.target.value;
@@ -4508,7 +4638,7 @@ if(a==='capture'){
 } 
 if(a==='checkin'){change(s=>{s.records[selected]={...rec(),mood:values.mood||'',energy:values.energy||''}});toast('Chequeo guardado')}
 if(a==='step'){if(values.text.trim())change(s=>s.goals.find(g=>g.id===f.dataset.id).steps.push({id:uid(),name:values.text.trim(),done:false}))}
-if(a==='note'){change(s=>s.notes.unshift({id:uid(),title:values.title.trim(),text:values.text,date:today()}))}
+if(a==='note'){if(!values.title.trim()||!values.text.trim()){toast('Escribe un título y contenido.');return}localStorage.removeItem(notesDraftKey());change(s=>s.notes.unshift({id:uid(),title:values.title.trim(),text:values.text,date:today()}));toast(session?'Nota guardada · sincronizando':'Nota guardada en este dispositivo')}
 if(a==='wheel'){change(s=>areas.forEach(a=>s.wheel[a]=clamp(values[a],1,10)));toast('Evaluación guardada')}
 if(a==='appearance'){localStorage.setItem(motionUpgradeKey,'chosen');change(s=>{
  const settings=s.settings,mode=displayMode(settings),colors=Object.fromEntries(paletteFields.filter(k=>colorOK(values[k])).map(k=>[k,values[k]]));
@@ -4530,21 +4660,73 @@ let refreshPromise=null;
 async function request(path,opts={},token=''){if(!config.url||!config.apiKey)throw Error('Configura primero Supabase en Ajustes.');const headers={apikey:config.apiKey,'Content-Type':'application/json',...opts.headers};if(token)headers.Authorization='Bearer '+token;const response=await fetch(config.url+path,{...opts,headers});let body;const raw=await response.text();try{body=raw?JSON.parse(raw):null}catch{body=raw}if(!response.ok){const error=new Error(body?.msg||body?.message||body?.error_description||'No se pudo conectar ('+response.status+')');error.status=response.status;throw error}return body}
 function saveSession(token){session={...token,expires_at:token.expires_at||Math.floor(Date.now()/1000)+(token.expires_in||3600)};localStorage.setItem('orbita-auth',JSON.stringify(session))}
 async function accessToken(){if(!session)throw Error('Inicia sesión.');if(session.expires_at>Math.floor(Date.now()/1000)+60)return session.access_token;if(!refreshPromise)refreshPromise=(async()=>{let token=await request('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:session.refresh_token})});saveSession(token);return token.access_token})().finally(()=>refreshPromise=null);return refreshPromise}
-async function auth(email,password,mode){if(saving)return;setCloudStatus('Conectando…');try{let token=await request(mode==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});if(!token.access_token){toast('Cuenta creada. Revisa tu correo de confirmación y luego inicia sesión.');setCloudStatus('Confirma tu correo');return}saveSession(token);hiddenCategories.clear();clearActivitySelection();const existing=getJSON(key(),null);st=normalize(existing||blank());dirty=getJSON(key()+'-dirty',false);revision=getJSON(key()+'-rev',0);conflict=null;render();await sync(true);toast('Sesión iniciada.')}catch(error){setCloudStatus('No conectado');toast(error.message)}}
+async function auth(email,password,mode){if(saving)return;setCloudStatus('Conectando…');try{let token=await request(mode==='signup'?'/auth/v1/signup':'/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});if(!token.access_token){toast('Cuenta creada. Revisa tu correo de confirmación y luego inicia sesión.');setCloudStatus('Confirma tu correo');return}saveSession(token);hiddenCategories.clear();clearActivitySelection();const existing=getJSON(key(),null);st=normalize(existing||blank());dirty=getJSON(key()+'-dirty',false);revision=getJSON(key()+'-rev',0);syncBase=loadSyncBase();conflict=null;render();await sync(true);toast('Sesión iniciada.')}catch(error){setCloudStatus('No conectado');toast(error.message)}}
 async function logout(){if(dirty||saving){await sync();if(dirty||saving){toast('Sin resolver los cambios pendientes. Exporta un respaldo y resuelve la sincronización antes de cerrar sesión.');return}}
-try{await request('/auth/v1/logout',{method:'POST'},await accessToken())}catch{/* Local logout still works offline. */}session=null;hiddenCategories.clear();clearActivitySelection();localStorage.removeItem('orbita-auth');st=normalize(getJSON(key(),blank()));dirty=false;revision=0;conflict=null;setCloudStatus('En este dispositivo');render();toast('Sesión cerrada en este dispositivo.')}
-async function sync(firstLogin=false){if(!session||saving||conflict)return;if(!navigator.onLine){setCloudStatus('Sin conexión · cambios locales');return}saving=true;setCloudStatus('Sincronizando…');let rerender=false;
-try{const token=await accessToken(),userId=session.user.id,path='/rest/v1/planner_state',filter='?user_id=eq.'+encodeURIComponent(userId),remote=(await request(path+filter+'&select=data,revision',{method:'GET'},token))?.[0];
-if(remote&&!validBackup(remote.data))throw Error('Los datos de la nube no son compatibles. No se sobrescribieron.');
-if(!remote){if(firstLogin&&!dirty){let guest=getJSON('orbita-guest',null);if(guest&&validBackup(guest)&&(guest.tasks.length||guest.habits.length||guest.notes.length||guest.studyMaps?.length||guest.goals.length||guest.streaks.length||Object.keys(guest.records).length||JSON.stringify(normalizeCategories(guest.categories))!==JSON.stringify(normalizeCategories(defaultCategories)))&&confirm('No hay datos en esta cuenta. ¿Copiar tu Planner local a la nube?')){st=normalize(guest);dirty=true;rerender=true}}
-const snapshot=JSON.stringify(st);try{await request(path,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:userId,data:JSON.parse(snapshot),revision:1})},token);revision=1;dirty=JSON.stringify(st)!==snapshot;persist();}catch(err){if(err.status===409){setCloudStatus('Reintentando');setTimeout(sync,700);return}throw err}}
-else if(dirty){if(remote.revision!==revision){conflict=remote;setCloudStatus('Resolver conflicto');rerender=true;return}const snapshot=JSON.stringify(st),next=revision+1,result=await request(path+filter+'&revision=eq.'+revision,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({data:JSON.parse(snapshot),revision:next})},token);if(!result?.length){setCloudStatus('Reintentando');setTimeout(sync,700);return}revision=next;dirty=JSON.stringify(st)!==snapshot;persist()}
-else if(remote.revision!==revision){st=normalize(remote.data);clearActivitySelection();revision=remote.revision;dirty=false;persist();rerender=true}
-setCloudStatus(dirty?'Cambios pendientes':'Sincronizado');if(dirty)setTimeout(sync,700);
-}catch(err){setCloudStatus('Sin sincronizar');if(firstLogin)toast(err.message);console.warn('Sincronización:',err.message)}
-finally{saving=false;if(rerender)render()}
+saving=true;try{await request('/auth/v1/logout',{method:'POST'},await accessToken())}catch{/* Local logout still works offline. */}session=null;saving=false;hiddenCategories.clear();clearActivitySelection();localStorage.removeItem('orbita-auth');st=normalize(getJSON(key(),blank()));dirty=false;revision=0;syncBase=null;conflict=null;setCloudStatus('En este dispositivo');render();toast('Sesión cerrada en este dispositivo.')}
+async function sync(firstLogin=false){
+ if(!session||saving)return;
+ if(!navigator.onLine){setCloudStatus('Sin conexión · cambios locales');return}
+ saving=true;if(dirty||cloudStatus!=='Sincronizado')setCloudStatus('Sincronizando…');
+ let rerender=false,notesOnly=false,retry=false;
+ try{
+  const token=await accessToken(),userId=session.user.id,path='/rest/v1/planner_state',filter='?user_id=eq.'+encodeURIComponent(userId);
+  const remote=(await request(path+filter+'&select=data,revision',{method:'GET'},token))?.[0];
+  if(remote&&!validBackup(remote.data))throw Error('Los datos de la nube no son compatibles. No se sobrescribieron.');
+  if(!remote){
+   if(firstLogin===true&&!dirty){
+    const guest=getJSON('orbita-guest',null);
+    if(guest&&validBackup(guest)&&(guest.tasks.length||guest.habits.length||guest.notes.length||guest.studyMaps?.length||guest.goals.length||guest.streaks.length||Object.keys(guest.records).length||JSON.stringify(normalizeCategories(guest.categories))!==JSON.stringify(normalizeCategories(defaultCategories)))&&confirm('No hay datos en esta cuenta. ¿Copiar tu Planner local a la nube?')){
+     st=normalize(guest);dirty=true;rerender=true;
+     try{localStorage.setItem(key()+'-guest-notes-imported-v1',JSON.stringify(st.notes.map(noteSign)))}catch{}
+    }
+   }
+   const snapshot=syncClone(st);
+   try{await request(path,{method:'POST',headers:{Prefer:'return=minimal'},body:JSON.stringify({user_id:userId,data:snapshot,revision:1})},token)}
+   catch(err){if(err.status===409){retry=true;setCloudStatus('Reintentando');return}throw err}
+   revision=1;rememberSyncBase(snapshot,revision);dirty=!syncDataEqual(st,snapshot);conflict=null;persist();
+  }else{
+   const cloud=normalize(remote.data),local=syncClone(st),priorConflict=!!conflict;
+   // Una base limpia permite aceptar borrados recibidos de la nube. Si hay
+   // un conflicto de una versión anterior sin base, se conservan ambas notas.
+   const base=syncBase&&syncBase.revision===revision?syncBase:remote.revision===revision?makeSyncBase(cloud,revision):!dirty?makeSyncBase(local,revision):null;
+   const result=mergePlannerState(base,local,cloud,!!base?.blocked);
+   let accepted=cloud,acceptedRev=remote.revision;
+   if(!syncDataEqual(result.cloud,cloud)){
+    result.cloud.stamp=Date.now();const next=remote.revision+1;
+    const rows=await request(path+filter+'&revision=eq.'+remote.revision,{method:'PATCH',headers:{Prefer:'return=representation'},body:JSON.stringify({data:result.cloud,revision:next})},token);
+    if(!rows?.length){retry=true;setCloudStatus('Reintentando');return}
+    accepted=result.cloud;acceptedRev=next;
+   }
+   const beforeApply=st;
+   const later=rebaseSyncEdits(local,beforeApply,result.visible);
+   // No cambies los demás datos en caso de una edición concurrente mientras
+   // la petición estaba pendiente; mantén ambas notas incluso en ese caso.
+   const visible=later.blocked?{...beforeApply,notes:later.visible.notes}:later.visible;
+   const blocked=(result.blocked||later.blocked)&&!syncGeneralEqual(visible,accepted);
+   const generalChanged=!syncGeneralEqual(beforeApply,visible),noteChanged=!syncEqual(beforeApply.notes,visible.notes);
+   // No reemplazar el objeto en cada consulta: así los formularios abiertos
+   // de otras secciones conservan sus referencias si solo cambian notas.
+   if(generalChanged)st=visible;else if(noteChanged)st.notes=visible.notes;
+   st.stamp=Math.max(Number(st.stamp)||0,Number(accepted.stamp)||0);
+   revision=acceptedRev;dirty=!syncDataEqual(st,accepted);
+   rememberSyncBase(accepted,revision,blocked);
+   conflict=blocked?{data:accepted,revision:acceptedRev}:null;
+   if(generalChanged)clearActivitySelection();
+   rerender=generalChanged||priorConflict!==!!conflict;
+   notesOnly=noteChanged&&!rerender;
+   persist();
+  }
+  setCloudStatus(conflict?(syncEqual(noteSignatures(st.notes),syncBase?.notes)?'Notas sincronizadas · resolver otros cambios':'Notas pendientes · resolver otros cambios'):dirty?'Cambios pendientes':'Sincronizado');
+  // Los conflictos de otras secciones no bloquean nuevas notas.
+  retry=dirty&&(!conflict||!syncEqual(noteSignatures(st.notes),syncBase?.notes));
+ }catch(err){setCloudStatus('Sin sincronizar');if(firstLogin===true)toast(err.message);console.warn('Sincronización:',err.message)}
+ finally{saving=false;if(rerender)render();else if(notesOnly&&view==='notes')refreshNotesUI();if(retry){clearTimeout(timer);timer=setTimeout(()=>sync(),700)}}
 }
-window.addEventListener('online',()=>sync());window.addEventListener('offline',()=>setCloudStatus(session?'Sin conexión · cambios locales':'En este dispositivo'));document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});setInterval(()=>{if(!document.hidden)sync()},15000);
+window.addEventListener('online',()=>sync());window.addEventListener('offline',()=>setCloudStatus(session?'Sin conexión · cambios locales':'En este dispositivo'));
+window.addEventListener('focus',()=>sync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+// En Notas, la otra pantalla se actualiza cada cinco segundos de uso activo.
+let syncPollTicks=0;
+setInterval(()=>{if(!document.hidden&&(view==='notes'||++syncPollTicks%3===0))sync()},5000);
 const storedBeforeUpdate=getJSON(key(),null);
 if(storedBeforeUpdate&&!storedBeforeUpdate.waterUnit&&!session){
   if(!localStorage.getItem(key()+'-v01-backup'))localStorage.setItem(key()+'-v01-backup',JSON.stringify(storedBeforeUpdate));
