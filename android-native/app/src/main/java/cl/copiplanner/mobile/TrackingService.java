@@ -1,0 +1,140 @@
+package cl.copiplanner.mobile;
+
+import android.Manifest;
+import android.app.*;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
+import android.hardware.*;
+import android.location.*;
+import android.os.*;
+import org.json.*;
+import java.util.UUID;
+
+/** User-started foreground fitness service; no boot receiver or covert location. */
+public final class TrackingService extends Service implements SensorEventListener, LocationListener {
+    static volatile boolean running=false, gpsRunning=false;
+    static volatile String detail="Registro automático detenido";
+    static final String STOP="cl.copiplanner.mobile.STOP", START="cl.copiplanner.mobile.START";
+    static final int NOTIFICATION=914, CHANNEL_VERSION=1;
+    private final Handler handler=new Handler(Looper.getMainLooper());
+    private SensorManager sensors;private LocationManager locations;private ActivityStore db;
+    private String owner="", activeDay="";private boolean useCounter=false,locationAllowed=false,initialized=false;
+    private long lastCounter=-1,lastStepElapsed=0,motionStart=0,lastFixTime=0,lastFixElapsed=0,lastFixStepTotal=0;
+    private int recentSteps=0;
+    private Location lastFix;
+    private JSONObject activeRoute; private JSONArray activeSegment;
+    private double routeDistance=0;private long routeSeconds=0;private int pointCount=0;
+    private final Runnable tick=new Runnable(){@Override public void run(){
+        if(!running)return;
+        if(!owner.equals(new AuthVault(TrackingService.this).owner())){stopSelf();return;}
+        if(gpsRunning&&SystemClock.elapsedRealtime()-lastStepElapsed>100_000L)stopGps();
+        ActivitySync.queue(TrackingService.this,owner);refreshNotification();handler.postDelayed(this,30_000L);
+    }};
+    @Override public IBinder onBind(Intent i){return null;}
+    @Override public void onCreate(){super.onCreate();db=ActivityStore.get(this);sensors=(SensorManager)getSystemService(SENSOR_SERVICE);locations=(LocationManager)getSystemService(LOCATION_SERVICE);}
+    private boolean granted(String p){return checkSelfPermission(p)==PackageManager.PERMISSION_GRANTED;}
+    @Override public int onStartCommand(Intent intent,int flags,int startId){
+        if(intent==null||STOP.equals(intent.getAction())){stopSelf();return START_NOT_STICKY;}
+        if(running)return START_NOT_STICKY;
+        owner=new AuthVault(this).owner();
+        if(owner.isEmpty()||(Build.VERSION.SDK_INT>=29&&!granted(Manifest.permission.ACTIVITY_RECOGNITION))){detail="Inicia sesión y permite la actividad física.";stopSelf();return START_NOT_STICKY;}
+        Sensor counter=sensors.getDefaultSensor(Sensor.TYPE_STEP_COUNTER,true);
+        if(counter==null)counter=sensors.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
+        Sensor detector=sensors.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR,true);
+        if(detector==null)detector=sensors.getDefaultSensor(Sensor.TYPE_STEP_DETECTOR);
+        if(counter==null&&detector==null){detail="Este teléfono no expone sensor de pasos.";stopSelf();return START_NOT_STICKY;}
+        locationAllowed=granted(Manifest.permission.ACCESS_FINE_LOCATION)&&locations.isProviderEnabled(LocationManager.GPS_PROVIDER);
+        if(Build.VERSION.SDK_INT>=33&&!granted(Manifest.permission.POST_NOTIFICATIONS)){detail="Permite notificaciones para el registro visible.";stopSelf();return START_NOT_STICKY;}
+        createChannel();
+        try{
+            int type=0;if(Build.VERSION.SDK_INT>=34)type|=ServiceInfo.FOREGROUND_SERVICE_TYPE_HEALTH;
+            if(Build.VERSION.SDK_INT>=29&&locationAllowed)type|=ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
+            if(Build.VERSION.SDK_INT>=29&&type!=0)startForeground(NOTIFICATION,notification(),type);
+            else startForeground(NOTIFICATION,notification());
+        }catch(Exception e){detail="Android impidió iniciar el servicio. Abre la app y vuelve a intentar.";stopSelf();return START_NOT_STICKY;}
+        running=true;activeDay=ActivityStore.day(System.currentTimeMillis());lastCounter=-1;
+        if(counter!=null)useCounter=sensors.registerListener(this,counter,SensorManager.SENSOR_DELAY_NORMAL,0);
+        boolean detectorRegistered=detector!=null&&sensors.registerListener(this,detector,SensorManager.SENSOR_DELAY_NORMAL,0);
+        if(!useCounter&&!detectorRegistered){detail="No se pudo activar el sensor de pasos.";stopSelf();return START_NOT_STICKY;}
+        initialized=true;detail=locationAllowed?"Pasos activos · GPS automático al caminar":"Pasos activos · activa ubicación precisa y reinicia para mapas";
+        handler.post(tick);refreshNotification();return START_NOT_STICKY;
+    }
+    @Override public void onSensorChanged(SensorEvent e){
+        if(!running||!owner.equals(new AuthVault(this).owner()))return;
+        int type=e.sensor.getType(),delta=0;long wall=System.currentTimeMillis()-Math.max(0,(SystemClock.elapsedRealtimeNanos()-e.timestamp)/1_000_000L);
+        if(type==Sensor.TYPE_STEP_COUNTER){long current=Math.max(0,Math.round(e.values[0]));if(lastCounter>=0&&current>=lastCounter)delta=(int)Math.min(100000,current-lastCounter);lastCounter=current;}
+        else if(type==Sensor.TYPE_STEP_DETECTOR){if(!useCounter)delta=1;else motion(1);}
+        if(delta>0){
+            String day=ActivityStore.day(wall);try{
+                JSONObject row=db.read(owner,day);row.put("steps",Math.min(1_000_000,row.optInt("steps")+delta));db.write(owner,day,row);
+                motion(delta);
+            }catch(Exception ex){detail="No se pudo conservar el registro. Revisa el almacenamiento.";}
+        }
+    }
+    private void motion(int steps){
+        long now=SystemClock.elapsedRealtime();
+        if(now-motionStart>25_000L){motionStart=now;recentSteps=0;}
+        recentSteps=Math.min(10000,recentSteps+steps);lastStepElapsed=now;
+        if(recentSteps>=4&&!gpsRunning&&locationAllowed)startGps();
+    }
+    private void startGps(){
+        if(!granted(Manifest.permission.ACCESS_FINE_LOCATION))return;
+        try{locations.requestLocationUpdates(LocationManager.GPS_PROVIDER,3000L,3f,this,Looper.getMainLooper());gpsRunning=true;lastFix=null;activeRoute=null;pointCount=0;detail="Caminata detectada · GPS en curso";refreshNotification();}
+        catch(Exception e){detail="Pasos activos · GPS no disponible";gpsRunning=false;}
+    }
+    private void stopGps(){
+        if(locations!=null)try{locations.removeUpdates(this);}catch(Exception ignored){}
+        gpsRunning=false;lastFix=null;activeRoute=null;activeSegment=null;pointCount=0;recentSteps=0;
+        if(running)detail=locationAllowed?"Pasos activos · esperando movimiento":"Pasos activos · GPS no disponible";
+        ActivitySync.queue(this,owner);
+    }
+    private JSONObject point(Location l) throws JSONException {return new JSONObject().put("lat",Math.round(l.getLatitude()*1e6)/1e6).put("lon",Math.round(l.getLongitude()*1e6)/1e6).put("t",l.getTime());}
+    private void newRoute(Location fix,String day,int steps)throws JSONException{
+        activeDay=day;routeDistance=0;routeSeconds=0;pointCount=1;
+        activeSegment=new JSONArray().put(point(fix));
+        activeRoute=new JSONObject().put("id","native-"+UUID.randomUUID()).put("started",fix.getTime()).put("seconds",0).put("meters",0).put("segments",new JSONArray().put(activeSegment));
+        lastFix=new Location(fix);lastFixTime=fix.getTime();lastFixElapsed=fix.getElapsedRealtimeNanos()/1_000_000L;lastFixStepTotal=steps;
+    }
+    @Override public void onLocationChanged(Location l){
+        if(!running||!gpsRunning||!owner.equals(new AuthVault(this).owner())||SystemClock.elapsedRealtime()-lastStepElapsed>45_000L)return;
+        if(!l.hasAccuracy()||l.getAccuracy()>35||Math.abs(l.getLatitude())>85||Math.abs(l.getLongitude())>180||SystemClock.elapsedRealtime()-l.getElapsedRealtimeNanos()/1_000_000L>30_000L)return;
+        if(l.hasSpeed()&&l.getSpeed()>5.5f)return; // do not mistake vehicle motion for a walk
+        String day=ActivityStore.day(l.getTime());
+        try{
+            JSONObject row=db.read(owner,day);int steps=row.optInt("steps");long elapsed=l.getElapsedRealtimeNanos()/1_000_000L;
+            if(lastFix==null||!day.equals(activeDay)||activeRoute==null||pointCount>=750){newRoute(l,day,steps);return;}
+            long dt=elapsed-lastFixElapsed;double meters=lastFix.distanceTo(l);
+            if(dt>90_000L){activeSegment=new JSONArray().put(point(l));activeRoute.getJSONArray("segments").put(activeSegment);pointCount++;lastFix=new Location(l);lastFixTime=l.getTime();lastFixElapsed=elapsed;lastFixStepTotal=steps;return;}
+            int stepDiff=Math.max(0,steps-(int)lastFixStepTotal);
+            if(dt<1500||stepDiff==0||meters<Math.max(5,Math.min(12,l.getAccuracy()*.45))||meters/(dt/1000.0)>4.5)return;
+            // Require plausible steps per segment, rejecting drift/vehicles.
+            if(meters>stepDiff*2.5+12)return;
+            JSONArray routes=row.optJSONArray("walks");if(routes==null)routes=new JSONArray();int found=-1;
+            for(int i=0;i<routes.length();i++){JSONObject x=routes.optJSONObject(i);if(x!=null&&activeRoute.optString("id").equals(x.optString("id"))){found=i;break;}}
+            if(found<0&&routes.length()>=100){detail="Límite de recorridos de hoy · continúa el contador de pasos";stopGps();return;}
+            activeSegment.put(point(l));pointCount++;routeDistance+=meters;routeSeconds+=Math.max(1,Math.round(dt/1000.0));
+            activeRoute.put("meters",Math.round(routeDistance)).put("seconds",routeSeconds);
+            if(found>=0)routes.put(found,activeRoute);else routes.put(activeRoute);
+            row.put("walks",routes).put("gpsMeters",row.optDouble("gpsMeters",0)+meters).put("gpsSteps",Math.min(steps,row.optInt("gpsSteps")+stepDiff));
+            db.write(owner,day,row);lastFix=new Location(l);lastFixTime=l.getTime();lastFixElapsed=elapsed;lastFixStepTotal=steps;
+        }catch(Exception e){detail="No se pudo guardar un punto GPS; los registros anteriores se conservan.";}
+    }
+    @Override public void onProviderDisabled(String p){if(LocationManager.GPS_PROVIDER.equals(p)){stopGps();locationAllowed=false;detail="GPS desactivado · solo pasos";}}
+    @Override public void onProviderEnabled(String p){}
+    @Override public void onStatusChanged(String p,int status,Bundle extras){}
+    @Override public void onAccuracyChanged(Sensor s,int accuracy){}
+    private void createChannel(){NotificationManager nm=getSystemService(NotificationManager.class);NotificationChannel channel=new NotificationChannel("copi_tracking","Actividad CopiPlanner",NotificationManager.IMPORTANCE_LOW);channel.setDescription("Registro de pasos y caminatas activo");nm.createNotificationChannel(channel);}
+    private Notification notification(){
+        Intent open=new Intent(this,MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        PendingIntent pi=PendingIntent.getActivity(this,0,open,PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        PendingIntent stop=PendingIntent.getService(this,1,new Intent(this,TrackingService.class).setAction(STOP),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);
+        int steps=0;try{if(!owner.isEmpty())steps=db.read(owner,ActivityStore.day(System.currentTimeMillis())).optInt("steps");}catch(Exception ignored){}
+        return new Notification.Builder(this,"copi_tracking").setSmallIcon(R.drawable.ic_copi).setContentTitle("CopiPlanner · "+steps+" pasos").setContentText(gpsRunning?"GPS de caminata activo":"Registro de actividad activo").setContentIntent(pi).setOngoing(true).setOnlyAlertOnce(true).addAction(new Notification.Action.Builder(null,"Detener",stop).build()).build();
+    }
+    private void refreshNotification(){if(running)try{getSystemService(NotificationManager.class).notify(NOTIFICATION,notification());}catch(Exception ignored){}}
+    @Override public void onDestroy(){
+        running=false;handler.removeCallbacksAndMessages(null);if(sensors!=null)sensors.unregisterListener(this);stopGps();
+        if(initialized)detail="Registro automático detenido";initialized=false;stopForeground(STOP_FOREGROUND_REMOVE);ActivitySync.queue(this,owner);super.onDestroy();
+    }
+}

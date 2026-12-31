@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'cl.copiplanner.mobile'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'cl.copiplanner.mobile'
+        minSdk 26
+        targetSdk 35
+        versionCode 1021
+        versionName '0.10.21'
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('generated/plannerAssets')]
+    androidResources { noCompress += 'mp4' }
+    signingConfigs {
+        if (System.getenv('COPI_KEYSTORE') && System.getenv('COPI_KEYSTORE_PASSWORD')) {
+            create('copiStable') {
+                    storeFile file(System.getenv('COPI_KEYSTORE'))
+                    storePassword System.getenv('COPI_KEYSTORE_PASSWORD')
+                    keyAlias 'copiplanner'
+                    keyPassword System.getenv('COPI_KEYSTORE_PASSWORD')
+            }
+        }
+    }
+    buildTypes { debug { if (signingConfigs.findByName('copiStable') != null) signingConfig signingConfigs.copiStable } }
+}
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}
+tasks.register('copyPlannerAssets', Sync) {
+    from(rootProject.file('..')) {
+        include 'index.html', 'app.js', 'styles.css', 'manifest.webmanifest', 'sw.js', '*.png', '*.ttf', '*.svg', 'events-data.json', 'explore-data.json', 'exercise-videos/**', 'exercise-thumbs/**'
+    }
+    into layout.buildDirectory.dir('generated/plannerAssets')
+}
+tasks.named('preBuild').configure { dependsOn 'copyPlannerAssets' }
