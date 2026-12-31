@@ -1,0 +1,109 @@
+﻿COPIPLANNER V0.10.18 — EVENTOS
+================================
+
+Actualiza tu app móvil/GitHub como siempre:
+1. Exporta un respaldo de cada dispositivo antes de actualizar.
+2. Extrae el ZIP de Android. En el repositorio renabarzua-sys/Atreus,
+   sube los archivos de esta carpeta a la raíz de main y confirma los cambios.
+   Incluye events-data.json, explore-data.json y actualizar-eventos.py.
+3. Espera el despliegue de GitHub Pages. Abre nuevamente CopiPlanner
+   en tu teléfono hasta que aparezca V0.10.18.
+
+NOVEDADES V0.10.18 — GIMNASIO, CAMINATA, AGUA Y POMODORO
+- Gimnasio: ejercicios personalizados por fecha; grupo muscular, series,
+  peso en kg, repeticiones, series completadas, volumen y marcas anteriores.
+  Repite una rutina anterior sin marcar sus series como hechas.
+- Hoy > Caminatas y rutas: en Android, pulsa Iniciar caminata y autoriza la
+  ubicación. Mantén la app visible y pantalla encendida. Permite pausar,
+  continuar, guardar o descartar. Al guardar, los kilómetros se suman una
+  única vez al total de Movimiento. La distancia manual se agrega aparte.
+  Abre Ver mapa para consultar el recorrido GPS, sin unir las pausas.
+  El mapa de fondo necesita internet. La PWA no registra con garantía
+  en segundo plano: al ocultarla se pausa. Usa Android para capturar GPS.
+  En Windows podrás consultar las rutas sincronizadas. Los datos GPS
+  guardados se incluyen en tu cuenta CopiPlanner y respaldos; OpenStreetMap
+  recibe las solicitudes de teselas solo al abrir el mapa.
+- Agua: elige Litros (+/- 0,5 L) o Vasos (+/- 1 vaso = 250 ml).
+  Se conservan los litros internos, metas y datos anteriores.
+- Pomodoro: +/- 1 min para la sesión actual, también en pausa o en marcha.
+  Reiniciar vuelve a la duración de los ajustes. Se conservan las alarmas.
+- Imagen animada de la portada Hoy más grande, de ancho completo.
+- No se cambia Supabase; actualiza ambas versiones antes de usarlas.
+  Los conflictos de sincronización se gestionan como siempre. Haz un
+  respaldo de los dos dispositivos antes de actualizar.
+
+NOVEDADES V0.10.17 — FOTOGRAFÍAS Y RECINTOS
+- Los 37 lugares del catálogo incluyen una fotografía de internet asociada
+  a su fuente, con enlace de atribución. Las imágenes se muestran de forma
+  automática al abrir Lugares para visitar; no hay que elegirlas manualmente.
+  No se incluyen copias de las fotografías externas. Si el host bloquea
+  una imagen, se intenta Wikimedia Commons y puedes elegir otra.
+- Nueva pestaña Recintos con La Esquina Rosada, Teatro Lihuén, Teatro Biobío,
+  Teatro Universidad de Concepción, Casa de Salud, Bodeguita de Nicanor,
+  El Averno, Bar Galería Aura y Teatro Dante. Muestra hasta tres próximas
+  actividades, total de fichas y acceso a la cartelera de cada recinto.
+- Filtro Recinto en Calendario de eventos: disponible en Mes y Lista.
+- Cartelera inicial: 97 actividades y 33 fuentes, consultadas el 28/12/2026.
+  Precios, disponibilidad y horarios pueden cambiar; confirma en la fuente.
+  Un recinto sin resultados no necesariamente carece de eventos.
+- El actualizador de GitHub Actions incorpora adaptadores para PortalTickets,
+  Prime Ticket y las páginas de Teatro Biobío. Mantiene los eventos conocidos
+  si una fuente falla. Verifica la ejecución de Actions tras actualizar.
+- No modifica Supabase ni borra tareas, hábitos, rutas o fotos propias.
+- Pruebas de lógica y de extracción realizadas con casos de prueba; la
+  carga real de las imágenes y la ejecución de la actualización en GitHub
+  quedan por comprobar en los dispositivos y en el repositorio.
+
+NOVEDADES V0.10.16 — EVENTOS, FOTOS Y MAPAS
+- Calendario mensual de lunes a domingo con navegación, actividades por día,
+  eventos de varios días y fechas pendientes. También conserva la vista Lista.
+- Fotografías: búsqueda automática de coincidencias en Wikimedia Commons al
+  mostrar las fichas. Si no hay una coincidencia, usa Elegir foto, busca otra
+  fotografía y verifica la ubicación, o carga una imagen propia.
+- Los mapas se abren dentro de CopiPlanner. Se muestran paradas sugeridas,
+  con opciones de zoom y desplazamiento, y se calcula la ruta según el
+  transporte con OSRM. Confirma las ubicaciones antes de calcular.
+- Si no hay coincidencia, introduce coordenadas del Gran Concepción.
+  Si el servicio no responde, la línea punteada NO es un recorrido real.
+- Mapa, geocodificación, rutas y fotos de Wikimedia necesitan conexión.
+  Los servicios públicos pueden limitar solicitudes o no tener cobertura.
+- Las fotografías elegidas/propias y rutas guardadas son locales por perfil.
+  No se cambia la estructura de datos, Supabase ni la sincronización existente.
+- Pruebas de lógica realizadas; no se pudo probar visualmente en Chromium
+  ni verificar la disponibilidad de servicios externos desde este entorno.
+
+ACTIVAR LA ACTUALIZACIÓN DE EVENTOS (solo una vez):
+4. Si puedes subir la carpeta oculta .github con el ZIP, conserva su ruta
+   .github/workflows/eventos.yml. Si GitHub no la recibe, en la pestaña
+   Code del repositorio, pulsa Add file > Create new file.
+   Escribe como nombre de archivo: .github/workflows/eventos.yml
+   Abre eventos-actualizador.yml (del ZIP) con el Bloc de notas, copia
+   todo su contenido y pégalo en el archivo nuevo. Commit changes a main.
+   Si ya existe en esa ruta, no necesitas crearlo nuevamente.
+5. En GitHub entra en Actions > Actualizar eventos de CopiPlanner.
+   Pulsa Run workflow > Run workflow en la rama main.
+   Si GitHub solicita habilitar Actions, hazlo. Espera hasta que se vea
+   el indicador verde de ejecución correcta.
+6. Dentro de la app ve a Eventos y pulsa Actualizar cartelera.
+
+El actualizador consulta fuentes públicas dos veces al día y genera únicamente
+events-data.json en la rama eventos-data. No altera la publicación de Pages
+ni tus datos personales, y no requiere nuevas claves ni cambios en Supabase.
+La cartelera inicial funciona incluso antes de activar este procedimiento.
+Las fuentes que no permiten consultas automáticas (por ejemplo, afiches o
+publicaciones en redes sociales) se pueden revisar en Fuentes. La cartelera
+no garantiza que estén incluidos todos los eventos. Los organizadores pueden
+cambiar los detalles; confirma cada ficha en el enlace a la fuente original.
+Si alguna ejecución falla, queda disponible la última cartelera válida.
+
+NUEVO EN V0.10.15
+La guía de lugares y rutas funciona con el archivo explore-data.json,
+independiente de la cartelera automática. La consulta de anuncios de redes
+se hace mediante fuentes públicas que enlazan publicaciones originales.
+TikTok e Instagram pueden bloquear el acceso directo: los botones de búsqueda
+abren las redes o búsquedas públicas y no descargan videos ni publicaciones.
+Puedes pegar un enlace y completar su información para guardar una actividad.
+Las rutas y enlaces guardados son locales; las visitas que agregues al
+calendario se sincronizan como tareas normales si la nube está funcionando.
+Los recorridos sugeridos no son trazados GPS de senderos. Google Maps calcula
+los trayectos entre paradas al abrir los enlaces; comprueba accesos y cierres.

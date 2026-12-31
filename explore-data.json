@@ -1,0 +1,984 @@
+{
+  "schema": 1,
+  "verified": "2026-12-28",
+  "places": [
+    {
+      "id": "manquimavida",
+      "title": "Cerro Manquimávida",
+      "commune": "Chiguayante",
+      "kind": "cerro",
+      "description": "Senderos de ascenso y miradores de la cuenca del Biobío.",
+      "price": "free",
+      "source": "Andeshandbook",
+      "url": "https://www.andeshandbook.org/montanismo/cerro/3433/manquimavida",
+      "note": "Trekking con desnivel. Confirma acceso, clima y cierres; evita barro y lleva agua. El mapa dirige al sector de acceso, no traza la subida.",
+      "map": "Calle Santa Sofía, Chiguayante, Biobío, Chile",
+      "guide": "https://www.andeshandbook.org/montanismo/ruta/1527/ruta_directa_por_santa_sofia",
+      "photo": {
+        "url": "https://assets.tvu.cl/2021/04/Manquimavida-850x400.jpeg",
+        "page": "https://www.tvu.cl/prensa/2021/04/20/municipio-de-chiguayante-reinicia-reforestacion-de-cerro-manquimavida.html",
+        "credit": "tvu.cl",
+        "web": true,
+        "title": "Cerro Manquimávida"
+      }
+    },
+    {
+      "id": "boldos",
+      "title": "Humedal Los Boldos",
+      "commune": "Chiguayante",
+      "kind": "humedal",
+      "description": "Paisaje ribereño junto al Biobío para contemplar el entorno y observar aves.",
+      "price": "unknown",
+      "source": "Diario Concepción",
+      "url": "https://www.diarioconcepcion.cl/ciudad/2024/02/19/vecinos-de-chiguayante-buscan-declarar-humedal-urbano-a-cuerpo-de-agua-en-el-sector-de-los-boldos.html",
+      "note": "No se confirmaron horarios ni acceso habilitado. Observa desde áreas públicas, sin entrar al agua ni pisar vegetación.",
+      "map": "Humedal Los Boldos, Chiguayante, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.diarioconcepcion.cl/2024/08/pag-7-2-humedal-los-boldos-chiguayante-foto-carolina-850x400.jpg",
+        "page": "https://www.diarioconcepcion.cl/ciudad/2024/08/28/humedal-los-boldos-tesoro-natural-escondido-de-chiguayante.html",
+        "credit": "diarioconcepcion.cl",
+        "web": true,
+        "title": "Humedal Los Boldos"
+      }
+    },
+    {
+      "id": "ecuador",
+      "title": "Parque Ecuador",
+      "commune": "Concepción",
+      "kind": "parque",
+      "description": "Paseo urbano arbolado con áreas de descanso y recreación a los pies del cerro.",
+      "price": "free",
+      "source": "Concepción CB",
+      "url": "https://www.concepcioncb.cl/parque-ecuador/",
+      "note": "",
+      "map": "Parque Ecuador, Concepción, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://bioturismo882298086.files.wordpress.com/2018/11/parque-ecuador-1.jpg?h=9999&w=1400",
+        "page": "https://bioturismo882298086.wordpress.com/2018/11/09/parque-ecuador/",
+        "credit": "bioturismo882298086.wordpress.com",
+        "web": true,
+        "title": "Parque Ecuador"
+      }
+    },
+    {
+      "id": "caracol",
+      "title": "Parque Metropolitano Cerro Caracol",
+      "commune": "Concepción",
+      "kind": "cerro",
+      "description": "Senderos urbanos, vegetación y miradores sobre la ciudad.",
+      "price": "free",
+      "source": "Minvu Biobío",
+      "url": "https://minvubiobio.cl/noticias/minvu-invita-a-disfrutar-de-sus-parques-urbanos-con-horario-de-verano-y-acceso-gratuito/",
+      "note": "Revisa horarios y cierres; usa senderos habilitados.",
+      "map": "Parque Metropolitano Cerro Caracol, Concepción, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.diarioconcepcion.cl/2024/07/parque-cerro-caracol-concepci%C3%B3n-abierto-e1720479832444.jpeg",
+        "page": "https://www.diarioconcepcion.cl/ciudad/2024/07/08/tras-mas-de-un-mes-del-cierre-parque-cerro-caracol-volvio-a-recibir-visitantes.html?amp=1",
+        "credit": "diarioconcepcion.cl",
+        "web": true,
+        "title": "Parque Metropolitano Cerro Caracol"
+      }
+    },
+    {
+      "id": "nonguen",
+      "title": "Parque Nacional Nonguén",
+      "commune": "Concepción",
+      "kind": "cerro",
+      "description": "Bosque nativo protegido y senderos habilitados en el valle Nonguén.",
+      "price": "paid",
+      "source": "CONAF",
+      "url": "https://www.conaf.cl/parque_nacionales/parque-nacional-nonguen/",
+      "note": "Consulta entradas, disponibilidad, horarios y reglas oficiales antes de ir. El mapa lleva al acceso, no a los senderos.",
+      "map": "Entrada Parque Nacional Nonguén, Concepción, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://noticias.udec.cl/app/uploads/2020/05/reserva-nonguen-.jpg",
+        "page": "https://noticias.udec.cl/los-desafios-de-nonguen-el-primer-parque-nacional-periurbano-de-chile/",
+        "credit": "noticias.udec.cl",
+        "web": true,
+        "title": "Parque Nacional Nonguén"
+      }
+    },
+    {
+      "id": "pichimapu",
+      "title": "Humedal Pichimapu",
+      "commune": "Concepción",
+      "kind": "humedal",
+      "description": "Humedal del valle Nonguén, ideal para conocer su biodiversidad desde el entorno público.",
+      "price": "unknown",
+      "source": "Paisaje de Conservación Territorio Nonguén",
+      "url": "https://paisajedeconservacion.territoriononguen.cl/conoce-el-pctn-2/",
+      "note": "No ingresar a áreas sensibles ni perturbar a las aves.",
+      "map": "Humedal Pichimapu, Concepción, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://img.soy-chile.cl/Fotos/2022/07/05/file_20220705101149.jpg",
+        "page": "https://www.soychile.cl/concepcion/sociedad/2022/07/05/765049/humedal-pichimapu.html",
+        "credit": "soychile.cl",
+        "web": true,
+        "title": "Humedal Pichimapu"
+      }
+    },
+    {
+      "id": "udec-campus",
+      "title": "Campus Universidad de Concepción",
+      "commune": "Concepción",
+      "kind": "parque",
+      "description": "Jardines, arquitectura universitaria y espacios públicos del campus.",
+      "price": "free",
+      "source": "Universidad de Concepción",
+      "url": "https://www.udec.cl/sobre-la-udec/campus/",
+      "note": "Consulta condiciones de acceso del campus.",
+      "map": "Campus Universidad de Concepción, Concepción, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.diarioconcepcion.cl/2023/08/pag-11-campus-UdeC-foto-raphael-e1692452867347.jpeg",
+        "page": "https://www.diarioconcepcion.cl/ciencia-y-sociedad/2023/08/19/udec-mantiene-liderazgo-como-la-tercera-universidad-mas-importante-del-pais.html",
+        "credit": "diarioconcepcion.cl",
+        "web": true,
+        "title": "Campus Universidad de Concepción"
+      }
+    },
+    {
+      "id": "pinacoteca",
+      "title": "Casa del Arte · Pinacoteca UdeC",
+      "commune": "Concepción",
+      "kind": "cultura",
+      "description": "Exposiciones y patrimonio artístico, junto al barrio universitario.",
+      "price": "unknown",
+      "source": "Pinacoteca UdeC",
+      "url": "https://pinacoteca.udec.cl/",
+      "note": "Revisa el horario de las exposiciones.",
+      "map": "Pinacoteca Universidad de Concepción, Concepción, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://noticias.udec.cl/wp-content/uploads/2020/10/casa-del-arte-2-2-e1760539197392.jpg",
+        "page": "https://noticias.udec.cl/casa-del-arte-udec-invita-a-vivir-una-experiencia-nocturna-de-arte-y-patrimonio-en-la-noche-de-museos-2025/",
+        "credit": "noticias.udec.cl",
+        "web": true,
+        "title": "Casa del Arte · Pinacoteca UdeC"
+      }
+    },
+    {
+      "id": "independencia",
+      "title": "Plaza de la Independencia",
+      "commune": "Concepción",
+      "kind": "cultura",
+      "description": "Punto histórico del centro penquista, con paseos peatonales y arquitectura urbana.",
+      "price": "free",
+      "source": "Chile es Tuyo",
+      "url": "https://chileestuyo.cl/destacado/concepcion-y-talcahuano-historicos/",
+      "note": "",
+      "map": "Plaza de la Independencia, Concepción, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.diarioconcepcion.cl/2022/10/pag-9-plaza-independencia-foto-raphael.jpg",
+        "page": "https://www.diarioconcepcion.cl/ciudad/2022/10/02/las-imagenes-que-dejo-el-primer-dia-de-fase-de-apertura-en-la-zona.html",
+        "credit": "diarioconcepcion.cl",
+        "web": true,
+        "title": "Plaza de la Independencia"
+      }
+    },
+    {
+      "id": "laguna-redonda",
+      "title": "Laguna Redonda",
+      "commune": "Concepción",
+      "kind": "humedal",
+      "description": "Laguna urbana para disfrutar el paisaje y caminar por el entorno habilitado.",
+      "price": "free",
+      "source": "Chile es Tuyo",
+      "url": "https://chileestuyo.cl/itinerarios/itinerario-por-concepcion-y-tome-la-magia-de-la-costa-del-biobio/",
+      "note": "",
+      "map": "Laguna Redonda, Concepción, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://upload.wikimedia.org/wikipedia/commons/3/34/Laguna_Redonda_sector_Lorenzo_Arenas_Concepcion_01.JPG",
+        "page": "https://en.wikipedia.org/wiki/Laguna_Redonda",
+        "credit": "en.wikipedia.org",
+        "web": true,
+        "title": "Laguna Redonda"
+      }
+    },
+    {
+      "id": "lenga",
+      "title": "Caleta Lenga",
+      "commune": "Hualpén",
+      "kind": "costa",
+      "description": "Paseo costero con paisajes de la bahía y oferta gastronómica.",
+      "price": "free",
+      "source": "Chile es Tuyo",
+      "url": "https://chileestuyo.cl/destacado/caleta-lenga/",
+      "note": "El paseo es gratuito; gastronomía y servicios se pagan aparte.",
+      "map": "Caleta Lenga, Hualpén, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.tvu.cl/2021/02/Lenga-850x500.jpg",
+        "page": "https://www.tvu.cl/programas/siempre-juntos/2023/01/30/gastronomia-playas-y-areas-verdes-que-hacer-en-caleta-lenga-durante-el-verano.html",
+        "credit": "tvu.cl",
+        "web": true,
+        "title": "Caleta Lenga"
+      }
+    },
+    {
+      "id": "chome",
+      "title": "Caleta Chome",
+      "commune": "Hualpén",
+      "kind": "costa",
+      "description": "Caleta del santuario de la península con paisajes marinos y tradición pesquera.",
+      "price": "unknown",
+      "source": "Concepción CB",
+      "url": "https://www.concepcioncb.cl/peninsula-de-hualpen/",
+      "note": "Confirma acceso, camino y condiciones del santuario. No te acerques a acantilados.",
+      "map": "Caleta Chome, Hualpén, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.tvu.cl/2022/11/Fernanda-Silva-04-1536x1152-850x400.jpeg",
+        "page": "https://www.tvu.cl/prensa/tvu-noticias/2022/11/07/biobiodiversidad-la-importante-preservacion-de-caleta-chome-como-habitat-de-especies-costeras-en-peligro-de-extincion.html",
+        "credit": "tvu.cl",
+        "web": true,
+        "title": "Caleta Chome"
+      }
+    },
+    {
+      "id": "pedro-rio",
+      "title": "Parque Museo Pedro del Río Zañartu",
+      "commune": "Hualpén",
+      "kind": "cultura",
+      "description": "Parque y museo patrimonial en un entorno de bosque y costa.",
+      "price": "unknown",
+      "source": "Chile es Tuyo",
+      "url": "https://chileestuyo.cl/destacado/concepcion-y-talcahuano-historicos/",
+      "note": "Revisa tarifas, horarios y sectores habilitados antes de visitar.",
+      "map": "Parque Museo Pedro del Río Zañartu, Hualpén, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://media.canal9.cl/2024/10/Copia-de-Frontis-Casona-Museo-Cedida.jpg",
+        "page": "https://www.canal9.cl/episodios/noticias/2025/01/15/museos-en-verano-conoce-los-panoramas-del-evento-cultural-con-mas-de-200-accesos-gratuitos",
+        "credit": "canal9.cl",
+        "web": true,
+        "title": "Parque Museo Pedro del Río Zañartu"
+      }
+    },
+    {
+      "id": "ramuntcho",
+      "title": "Playa Ramuntcho",
+      "commune": "Hualpén",
+      "kind": "costa",
+      "description": "Ensenada de la península rodeada de cerros y vegetación.",
+      "price": "unknown",
+      "source": "Concepción CB",
+      "url": "https://www.concepcioncb.cl/peninsula-de-hualpen/",
+      "note": "Confirma acceso autorizado; no asumir que es playa apta para baño.",
+      "map": "Playa Ramuntcho, Hualpén, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://www.playasdechile.com/wp-content/uploads/2023/03/playa-ramuntcho-concepcion-768x512.jpg",
+        "page": "https://www.playasdechile.com/playa-ramuntcho/",
+        "credit": "playasdechile.com",
+        "web": true,
+        "title": "Playa Ramuntcho"
+      }
+    },
+    {
+      "id": "los-batros",
+      "title": "Parque Humedal Los Batros",
+      "commune": "San Pedro de la Paz",
+      "kind": "humedal",
+      "description": "Parque urbano de humedal con espacios para caminar y observar naturaleza.",
+      "price": "free",
+      "source": "Minvu Biobío",
+      "url": "https://minvubiobio.cl/noticias/minvu-invita-a-disfrutar-de-sus-parques-urbanos-con-horario-de-verano-y-acceso-gratuito/",
+      "note": "Confirma horario actualizado y permanece en recorridos habilitados.",
+      "map": "Parque Humedal Los Batros, San Pedro de la Paz, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.diarioconcepcion.cl/2025/01/dia-internacional-de-los-humedales-850x500.jpeg",
+        "page": "https://www.diarioconcepcion.cl/ciudad/2025/01/31/abierta-y-gratuita-san-pedro-de-la-paz-realizara-limpieza-comunitaria-en-humedal-los-batros.html",
+        "credit": "diarioconcepcion.cl",
+        "web": true,
+        "title": "Parque Humedal Los Batros"
+      }
+    },
+    {
+      "id": "laguna-grande",
+      "title": "Parque y Mirador Laguna Grande",
+      "commune": "San Pedro de la Paz",
+      "kind": "humedal",
+      "description": "Áreas verdes y vistas de la laguna en el entorno urbano.",
+      "price": "free",
+      "source": "Chile es Tuyo",
+      "url": "https://chileestuyo.cl/destino/concepcion/",
+      "note": "Utiliza zonas públicas y respeta la fauna.",
+      "map": "Parque y Mirador Laguna Grande, San Pedro de la Paz, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.tvu.cl/2024/01/WhatsApp-Image-2024-01-16-at-17.30.56.jpeg",
+        "page": "https://www.tvu.cl/programas/siempre-juntos/2024/02/19/laguna-grande-visitamos-un-imperdible-a-tan-solo-minutos-de-concepcion.html",
+        "credit": "tvu.cl",
+        "web": true,
+        "title": "Parque y Mirador Laguna Grande"
+      }
+    },
+    {
+      "id": "laguna-chica",
+      "title": "Laguna Chica de San Pedro",
+      "commune": "San Pedro de la Paz",
+      "kind": "humedal",
+      "description": "Paisaje lacustre y borde de la laguna para conocer el entorno.",
+      "price": "unknown",
+      "source": "Sernatur",
+      "url": "https://www.sernatur.cl/manualdestino/biobio.pdf#page=15",
+      "note": "Confirma qué accesos están habilitados; no asumir acceso libre a recintos privados.",
+      "map": "Laguna Chica de San Pedro, San Pedro de la Paz, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://img.soy-chile.cl/Fotos/2014/12/13/file_20141213112903.jpg",
+        "page": "https://www.soychile.cl/Concepcion/Sociedad/2014/12/13/293170/Mas-de-mil-personas-visitaron-la-Laguna-Chica-de-San-Pedro-de-la-Paz.aspx",
+        "credit": "soychile.cl",
+        "web": true,
+        "title": "Laguna Chica de San Pedro"
+      }
+    },
+    {
+      "id": "poza",
+      "title": "Muelle y paseo La Poza",
+      "commune": "Talcahuano",
+      "kind": "costa",
+      "description": "Miradores de la bahía, ambiente portuario, artesanía y restaurantes.",
+      "price": "free",
+      "source": "Municipalidad de Talcahuano",
+      "url": "https://www.talcahuano.cl/conocer-talcahuano/turismo/centro-y-miradores",
+      "note": "Paseo peatonal gratuito; servicios de pago aparte.",
+      "map": "Muelle y paseo La Poza, Talcahuano, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.tvu.cl/2024/02/La-Poza-Talcahuano-e1709151926946-800x400.jpg",
+        "page": "https://www.tvu.cl/prensa/2024/02/28/talcahuano-fiesta-de-la-cholga-se-realizara-este-sabado-en-la-poza.html",
+        "credit": "tvu.cl",
+        "web": true,
+        "title": "Muelle y paseo La Poza"
+      }
+    },
+    {
+      "id": "fragata",
+      "title": "Borde costero Fragata María Isabel",
+      "commune": "Talcahuano",
+      "kind": "costa",
+      "description": "Paseo peatonal junto al puerto y espacios conmemorativos.",
+      "price": "free",
+      "source": "Municipalidad de Talcahuano",
+      "url": "https://www.talcahuano.cl/conocer-talcahuano/turismo/centro-y-miradores",
+      "note": "",
+      "map": "Borde costero Fragata María Isabel, Talcahuano, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://media.canal9.cl/2023/05/BORDE-COSTERO-TALCAHUANO.jpg",
+        "page": "https://www.canal9.cl/episodios/2023/05/03/inauguran-borde-costero-fragata-reina-maria-isabel-de-talcahuano",
+        "credit": "canal9.cl",
+        "web": true,
+        "title": "Borde costero Fragata María Isabel"
+      }
+    },
+    {
+      "id": "huascar",
+      "title": "Museo Monitor Huáscar",
+      "commune": "Talcahuano",
+      "kind": "cultura",
+      "description": "Visita patrimonial al museo flotante en la bahía.",
+      "price": "paid",
+      "source": "Museo Huáscar",
+      "url": "https://www.huascar.cl/reserva.php",
+      "note": "Reserva y consulta restricciones de acceso; no admite mascotas.",
+      "map": "Museo Huáscar, Avenida Jorge Montt, Talcahuano, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://images.mnstatic.com/87/74/8774483b5f79627df0ce6737ba09fb29.jpg",
+        "page": "https://www.minube.com/tips/actualidad/talcahuano-lugares-que-ver-y-experiencias-unicas",
+        "credit": "minube.com",
+        "web": true,
+        "title": "Museo Monitor Huáscar"
+      }
+    },
+    {
+      "id": "tumbes",
+      "title": "Península de Tumbes",
+      "commune": "Talcahuano",
+      "kind": "cerro",
+      "description": "Paisajes costeros, bosque y sectores de senderos con vistas panorámicas.",
+      "price": "unknown",
+      "source": "Chile Travel",
+      "url": "https://chile.travel/atractivos/talcahuano/",
+      "note": "Consulta accesos y senderos autorizados; no es una ruta GPS de trekking.",
+      "map": "Parque Tumbes, Talcahuano, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://turismo.talcahuano.cl/wp-content/uploads/2021/02/Parque-Tumbes-12.jpeg",
+        "page": "https://turismo.talcahuano.cl/noticia/recuperan-control-de-parque-tumbes/",
+        "credit": "turismo.talcahuano.cl",
+        "web": true,
+        "title": "Península de Tumbes"
+      }
+    },
+    {
+      "id": "planchada",
+      "title": "Fuerte La Planchada",
+      "commune": "Penco",
+      "kind": "cultura",
+      "description": "Fortificación histórica junto al borde costero de Penco.",
+      "price": "free",
+      "source": "Chile es Tuyo",
+      "url": "https://chileestuyo.cl/playas-y-planes-imperdibles-en-la-costa-del-biobio-que-hacer-y-ver-en-penco/",
+      "note": "Contempla desde el sector público; consulta condiciones de visita.",
+      "map": "Fuerte La Planchada, Penco, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://img1.advisor.travel/555x465px-Fuerte_La_Planchada_9.jpg",
+        "page": "https://en.advisor.travel/poi/Fuerte-La-Planchada-20711",
+        "credit": "en.advisor.travel",
+        "web": true,
+        "title": "Fuerte La Planchada"
+      }
+    },
+    {
+      "id": "penco-playa",
+      "title": "Costanera y playa de Penco",
+      "commune": "Penco",
+      "kind": "costa",
+      "description": "Paseo urbano junto a la playa y el patrimonio de la comuna.",
+      "price": "free",
+      "source": "Chile es Tuyo",
+      "url": "https://chileestuyo.cl/playas-y-planes-imperdibles-en-la-costa-del-biobio-que-hacer-y-ver-en-penco/",
+      "note": "",
+      "map": "Costanera y playa de Penco, Penco, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/bc/0b/f8/costanera.jpg?h=500&s=1&w=1000",
+        "page": "https://www.tripadvisor.in/Tourism-g1136531-Penco_Greater_Concepcion_Biobio_Region-Vacations.html",
+        "credit": "tripadvisor.in",
+        "web": true,
+        "title": "Costanera y playa de Penco"
+      }
+    },
+    {
+      "id": "bellavista",
+      "title": "Playa Bellavista",
+      "commune": "Tomé",
+      "kind": "costa",
+      "description": "Borde costero cercano al patrimonio textil de Tomé.",
+      "price": "free",
+      "source": "Chile Travel",
+      "url": "https://chile.travel/atractivos/ruta-costera/",
+      "note": "",
+      "map": "Playa Bellavista, Tomé, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://i.pinimg.com/736x/ed/4f/79/ed4f797a138eff29faffddac3c9b5752.jpg",
+        "page": "https://co.pinterest.com/pin/playa-bellavista-tom--367747125798111692/",
+        "credit": "co.pinterest.com",
+        "web": true,
+        "title": "Playa Bellavista"
+      }
+    },
+    {
+      "id": "cocholgue",
+      "title": "Caleta Cocholgüe",
+      "commune": "Tomé",
+      "kind": "costa",
+      "description": "Paisaje rocoso, pesca artesanal y gastronomía de la costa.",
+      "price": "unknown",
+      "source": "Chile Travel",
+      "url": "https://chile.travel/atractivos/ruta-costera/",
+      "note": "Evita roqueríos expuestos a oleaje.",
+      "map": "Caleta Cocholgüe, Tomé, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://dynamic-media-cdn.tripadvisor.com/media/photo-o/0e/cc/ce/46/playa-caleta.jpg?h=1200&s=1&w=1200",
+        "page": "https://www.tripadvisor.cl/Attraction_Review-g1123280-d9568048-Reviews-Playa_de_Cocholgue-Tome_Greater_Concepcion_Biobio_Region.html",
+        "credit": "tripadvisor.cl",
+        "web": true,
+        "title": "Caleta Cocholgüe"
+      }
+    },
+    {
+      "id": "dichato",
+      "title": "Costanera Dichato",
+      "commune": "Tomé",
+      "kind": "costa",
+      "description": "Paseo de balneario con bahía, playa y servicios gastronómicos.",
+      "price": "free",
+      "source": "Chile Travel",
+      "url": "https://chile.travel/atractivos/ruta-costera/",
+      "note": "",
+      "map": "Costanera Dichato, Tomé, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://media.pauta.cl/2023/06/imagen_principal-26479.jpg",
+        "page": "https://www.pauta.cl/ciudad/2020/10/24/dichato-un-parque-ganador-premios-pau-2018-mejor-proyecto-espacio-publico.html",
+        "credit": "pauta.cl",
+        "web": true,
+        "title": "Costanera Dichato"
+      }
+    },
+    {
+      "id": "playa-blanca",
+      "title": "Playa Blanca",
+      "commune": "Coronel",
+      "kind": "costa",
+      "description": "Balneario y paisaje costero cercano a la Ruta 160.",
+      "price": "free",
+      "source": "Sernatur",
+      "url": "https://www.sernatur.cl/manualdestino/biobio.pdf#page=24",
+      "note": "Consulta estado de la playa y señalización local.",
+      "map": "Playa Blanca, Coronel, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://i0.wp.com/www.coronel.cl/wp-content/uploads/2022/03/4-2.png",
+        "page": "https://www.coronel.cl/turismo/playa-blanca/",
+        "credit": "coronel.cl",
+        "web": true,
+        "title": "Playa Blanca"
+      }
+    },
+    {
+      "id": "maule",
+      "title": "Playa Maule",
+      "commune": "Coronel",
+      "kind": "costa",
+      "description": "Costa del histórico barrio Maule, asociada al patrimonio carbonífero.",
+      "price": "free",
+      "source": "Autopista Costa Arauco",
+      "url": "https://www.costarauco.cl/atractivos-turisticos/",
+      "note": "No ingresar al mar sin verificar condiciones y señalización.",
+      "map": "Playa Maule, Coronel, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://i.pinimg.com/originals/00/1d/8c/001d8c4cd0300acd77eb4d256d3b99ec.jpg",
+        "page": "https://co.pinterest.com/pin/261982903315091566/",
+        "credit": "co.pinterest.com",
+        "web": true,
+        "title": "Playa Maule"
+      }
+    },
+    {
+      "id": "parque-lota",
+      "title": "Parque Isidora Cousiño",
+      "commune": "Lota",
+      "kind": "parque",
+      "description": "Jardines históricos, colección botánica y miradores del golfo de Arauco.",
+      "price": "paid",
+      "source": "Registro de Museos de Chile",
+      "url": "https://www.registromuseoschile.cl/663/w3-article-50674.html",
+      "note": "Consulta entrada y horario actualizado.",
+      "map": "Parque Isidora Cousiño, Lota, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://www.monumentos.gob.cl/sites/default/files/image-monumentos/mh_01174_2017_tf_024.jpg",
+        "page": "https://www.monumentos.gob.cl/monumentos/monumentos-historicos/parque-isidora-cousino-parque-de-lota",
+        "credit": "monumentos.gob.cl",
+        "web": true,
+        "title": "Parque Isidora Cousiño"
+      }
+    },
+    {
+      "id": "chiflon",
+      "title": "Mina Chiflón del Diablo",
+      "commune": "Lota",
+      "kind": "cultura",
+      "description": "Experiencia de interpretación de la historia minera en visitas guiadas.",
+      "price": "paid",
+      "source": "Chile es Tuyo",
+      "url": "https://chileestuyo.cl/destino/concepcion/",
+      "note": "Visita guiada: reserva y consulta requisitos; no entrar por cuenta propia.",
+      "map": "Mina Chiflón del Diablo, Lota, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.diarioconcepcion.cl/2023/07/Lota-un-patrimonial-lugar-que-escribio%CC%81-su-historia-con-esfuerzo-y-mineral-chiflon-del-diablo-foto-isidoro.jpg",
+        "page": "https://www.diarioconcepcion.cl/ciudad/2025/03/27/el-pasado-y-presente-de-la-mineria-en-lota.html",
+        "credit": "diarioconcepcion.cl",
+        "web": true,
+        "title": "Mina Chiflón del Diablo"
+      }
+    },
+    {
+      "id": "museo-lota",
+      "title": "Museo Histórico de Lota",
+      "commune": "Lota",
+      "kind": "cultura",
+      "description": "Colecciones que recuerdan la historia industrial y social del carbón.",
+      "price": "unknown",
+      "source": "Chile es Tuyo",
+      "url": "https://chileestuyo.cl/destino/concepcion/",
+      "note": "Consulta horario y tarifas.",
+      "map": "Museo Histórico de Lota, Lota, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://tuhistoriablog.wordpress.com/wp-content/uploads/2016/11/481521955_5eae483992_b.jpg",
+        "page": "https://tuhistoriablog.wordpress.com/2016/11/16/museo-historico-de-lota/",
+        "credit": "tuhistoriablog.wordpress.com",
+        "web": true,
+        "title": "Museo Histórico de Lota"
+      }
+    },
+    {
+      "id": "hualqui-plaza",
+      "title": "Plaza de Armas de Hualqui",
+      "commune": "Hualqui",
+      "kind": "parque",
+      "description": "Punto de encuentro con áreas verdes en el centro de la comuna.",
+      "price": "free",
+      "source": "Municipalidad de Hualqui",
+      "url": "https://www.munihualqui.cl/nuevas-sentildealeticas-turisticas-articulo-noticias-1663948427.html",
+      "note": "",
+      "map": "Plaza de Armas de Hualqui, Hualqui, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.tvu.cl/2024/04/Hualqui-e1712160915939.jpg",
+        "page": "https://www.tvu.cl/prensa/tvu-noticias/2025/09/12/atractivos-de-hualqui-un-lugar-imperdible-en-estas-fiestas-patrias.html",
+        "credit": "tvu.cl",
+        "web": true,
+        "title": "Plaza de Armas de Hualqui"
+      }
+    },
+    {
+      "id": "hualqui-mirador",
+      "title": "Mirador Fuerte de Hualqui",
+      "commune": "Hualqui",
+      "kind": "cerro",
+      "description": "Mirada hacia el valle y el río Biobío, cerca del centro.",
+      "price": "free",
+      "source": "SIT Rural",
+      "url": "https://www.sitrural.cl/wp-content/uploads/2022/06/Hualqui_turismo.pdf#page=2",
+      "note": "Verifica el acceso y señalización en el lugar.",
+      "map": "Mirador Fuerte de Hualqui, Hualqui, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.diarioconcepcion.cl/2024/04/pag-7-mirador-de-hualqui-foto-raphael-1024x683.jpg",
+        "page": "https://www.diarioconcepcion.cl/ciudad/2024/04/21/calle-patricio-lynch-de-hualqui.html",
+        "credit": "diarioconcepcion.cl",
+        "web": true,
+        "title": "Mirador Fuerte de Hualqui"
+      }
+    },
+    {
+      "id": "hualqui-ribera",
+      "title": "Ribera del Biobío · Hualqui",
+      "commune": "Hualqui",
+      "kind": "humedal",
+      "description": "Paisaje del río y del valle desde los espacios públicos de la ribera.",
+      "price": "free",
+      "source": "Municipalidad de Hualqui",
+      "url": "https://www.munihualqui.cl/nuevas-sentildealeticas-turisticas-articulo-noticias-1663948427.html",
+      "note": "Evita orillas inestables o zonas inundables.",
+      "map": "Ribera del Biobío, Hualqui, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://media.resumen.cl/wp-content/uploads/2024/04/cuestaquilacoya2.jpg",
+        "page": "https://resumen.cl/articulos/la-explotacion-de-bosque-nativo-que-afecta-a-la-emblematica-cuesta-quilacoya-de-hualqui",
+        "credit": "resumen.cl",
+        "web": true,
+        "title": "Ribera del Biobío · Hualqui"
+      }
+    },
+    {
+      "id": "santa-fuerte",
+      "title": "Fuerte de Santa Juana de Guadalcázar",
+      "commune": "Santa Juana",
+      "kind": "cultura",
+      "description": "Monumento histórico que permite acercarse al patrimonio colonial de la comuna.",
+      "price": "unknown",
+      "source": "Plan Municipal de Cultura de Santa Juana",
+      "url": "https://www.cultura.gob.cl/redcultura/wp-content/uploads/sites/69/2023/07/pmc-santa-juana-2022-2027.pdf#page=26",
+      "note": "Confirma condiciones de acceso antes de entrar.",
+      "map": "Fuerte de Santa Juana de Guadalcázar, Santa Juana, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://img.soy-chile.cl/Fotos/2025/04/09/file_20250409111708.png",
+        "page": "https://www.soychile.cl/Concepcion/Sociedad/2025/04/09/901588/restauracion-fuerte-santa-juana.html",
+        "credit": "soychile.cl",
+        "web": true,
+        "title": "Fuerte de Santa Juana de Guadalcázar"
+      }
+    },
+    {
+      "id": "rayenantu",
+      "title": "Laguna Rayenantú",
+      "commune": "Santa Juana",
+      "kind": "humedal",
+      "description": "Entorno natural próximo al fuerte, relacionado con relatos y tradiciones locales.",
+      "price": "unknown",
+      "source": "Plan Municipal de Cultura de Santa Juana",
+      "url": "https://www.cultura.gob.cl/redcultura/wp-content/uploads/sites/69/2023/07/pmc-santa-juana-2022-2027.pdf#page=26",
+      "note": "Observa desde sectores públicos habilitados; verifica accesos.",
+      "map": "Laguna Rayenantú, Santa Juana, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.diarioconcepcion.cl/2024/04/pag-8-laguna-rayenantu-foto-municipalidad-de-santa-juana-e1713157585358.jpg",
+        "page": "https://www.diarioconcepcion.cl/ciudad/2024/04/15/laguna-rayenantu-ya-cuenta-con-nueva-pasarela-flotante-y-paseos-renovados.html",
+        "credit": "diarioconcepcion.cl",
+        "web": true,
+        "title": "Laguna Rayenantú"
+      }
+    },
+    {
+      "id": "santa-plaza",
+      "title": "Plaza de Armas de Santa Juana",
+      "commune": "Santa Juana",
+      "kind": "parque",
+      "description": "Punto céntrico para comenzar un recorrido por el patrimonio comunal.",
+      "price": "free",
+      "source": "Plan Municipal de Cultura de Santa Juana",
+      "url": "https://www.cultura.gob.cl/redcultura/wp-content/uploads/sites/69/2023/07/pmc-santa-juana-2022-2027.pdf#page=26",
+      "note": "",
+      "map": "Plaza de Armas de Santa Juana, Santa Juana, Biobío, Chile",
+      "guide": "",
+      "photo": {
+        "url": "https://assets.diarioconcepcion.cl/2024/02/pag-12-1-plaza-santa-juana-foto-municipalidad-de-santa-juana.jpg",
+        "page": "https://www.diarioconcepcion.cl/ciudad/2024/02/14/santa-juana-una-historica-y-resiliente-ciudad-del-biobio.html",
+        "credit": "diarioconcepcion.cl",
+        "web": true,
+        "title": "Plaza de Armas de Santa Juana"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "id": "chig-naturaleza",
+      "title": "Chiguayante al aire libre",
+      "kind": "driving",
+      "stops": [
+        "manquimavida",
+        "boldos"
+      ],
+      "description": "Dos escapadas de naturaleza; llega a los sectores por caminos públicos y consulta la guía de ascenso por separado.",
+      "note": "No es una travesía señalizada entre el cerro y el humedal; confirma ambos accesos."
+    },
+    {
+      "id": "conce-verde",
+      "title": "Conce verde y universitario",
+      "kind": "walking",
+      "stops": [
+        "independencia",
+        "ecuador",
+        "caracol",
+        "pinacoteca",
+        "udec-campus"
+      ],
+      "description": "Combina el centro, áreas verdes, arte y el barrio universitario.",
+      "note": "El trayecto al Cerro Caracol es al acceso; los senderos interiores se recorren aparte."
+    },
+    {
+      "id": "conce-cultural",
+      "title": "Arte y arquitectura penquista",
+      "kind": "walking",
+      "stops": [
+        "independencia",
+        "pinacoteca",
+        "udec-campus"
+      ],
+      "description": "Recorrido urbano entre patrimonio, exposiciones y arquitectura.",
+      "note": "Revisa el horario de la Pinacoteca."
+    },
+    {
+      "id": "sanpedro",
+      "title": "Lagunas y humedales",
+      "kind": "driving",
+      "stops": [
+        "los-batros",
+        "laguna-grande",
+        "laguna-chica"
+      ],
+      "description": "Paseos por tres paisajes de agua de San Pedro de la Paz.",
+      "note": "Confirma los accesos públicos."
+    },
+    {
+      "id": "hualpen",
+      "title": "Costa y patrimonio de Hualpén",
+      "kind": "driving",
+      "stops": [
+        "lenga",
+        "pedro-rio",
+        "chome"
+      ],
+      "description": "Combina gastronomía costera, patrimonio y paisajes del santuario.",
+      "note": "Comprueba caminos, precios y acceso autorizado antes de salir."
+    },
+    {
+      "id": "penco-tome",
+      "title": "Escapada por la costa norte",
+      "kind": "driving",
+      "stops": [
+        "planchada",
+        "penco-playa",
+        "bellavista",
+        "cocholgue",
+        "dichato"
+      ],
+      "description": "Patrimonio de Penco y balnearios y caletas de Tomé.",
+      "note": "Consulta condiciones de tránsito y acceso en cada playa."
+    },
+    {
+      "id": "lota-coronel",
+      "title": "Ruta del carbón",
+      "kind": "driving",
+      "stops": [
+        "maule",
+        "playa-blanca",
+        "parque-lota",
+        "museo-lota",
+        "chiflon"
+      ],
+      "description": "Reúne lugares costeros e hitos del patrimonio minero.",
+      "note": "Revisa disponibilidad para las visitas guiadas y calcula tu jornada."
+    },
+    {
+      "id": "talcahuano",
+      "title": "Historia y puerto",
+      "kind": "walking",
+      "stops": [
+        "fragata",
+        "poza"
+      ],
+      "description": "Paseo por el centro portuario y sus miradores.",
+      "note": "Servicios gastronómicos y náuticos se contratan aparte."
+    },
+    {
+      "id": "hualqui",
+      "title": "Hualqui y el Biobío",
+      "kind": "walking",
+      "stops": [
+        "hualqui-plaza",
+        "hualqui-mirador",
+        "hualqui-ribera"
+      ],
+      "description": "Centro histórico, mirador y paisaje del río.",
+      "note": "Permanece en espacios habilitados y evita acercarte a crecidas."
+    },
+    {
+      "id": "santa",
+      "title": "Patrimonio de Santa Juana",
+      "kind": "walking",
+      "stops": [
+        "santa-plaza",
+        "santa-fuerte",
+        "rayenantu"
+      ],
+      "description": "Paseo por el centro y el entorno histórico de la laguna.",
+      "note": "Confirma horarios, acceso y rutas peatonales antes de partir."
+    }
+  ],
+  "social": [
+    {
+      "id": "ig-cultural",
+      "platform": "instagram",
+      "name": "Concepción Cultural",
+      "handle": "@concepcioncultural",
+      "commune": "Concepción",
+      "url": "https://www.instagram.com/concepcioncultural/",
+      "note": "Dirección de Cultura municipal.",
+      "evidence": "https://linktr.ee/concepcion.cultural"
+    },
+    {
+      "id": "ig-biblio",
+      "platform": "instagram",
+      "name": "Biblioteca Municipal de Concepción",
+      "handle": "@bibliotecamunicipal_concepcion",
+      "commune": "Concepción",
+      "url": "https://www.instagram.com/bibliotecamunicipal_concepcion/",
+      "note": "Literatura, talleres, ferias y arte.",
+      "evidence": "https://www.panoramaslosangeles.cl/eventos/festival-tinta-y-trazos-3-vuelve-con-mas-de-60-artistas-en-concepcion-2027-01-30"
+    },
+    {
+      "id": "ig-teatro",
+      "platform": "instagram",
+      "name": "Teatro Biobío",
+      "handle": "@teatrobiobio",
+      "commune": "Concepción",
+      "url": "https://www.instagram.com/teatrobiobio/",
+      "note": "Cartelera, espectáculos y talleres.",
+      "evidence": "https://www.panoramaslosangeles.cl/eventos/seminario-verano-2027-joel-inzunza-co-en-el-teatro-biobio-2027-01-04"
+    },
+    {
+      "id": "ig-panorama",
+      "platform": "instagram",
+      "name": "PanoramApp",
+      "handle": "@panoramapp.cl",
+      "commune": "Todas",
+      "url": "https://www.instagram.com/panoramapp.cl/",
+      "note": "Cartelera del Gran Concepción.",
+      "evidence": "https://elcontraste.cl/tendencias/2026/06/08/conoce-panoramapp-la-aplicacion-que-reune-los-eventos-del-gran-concepcion-en-una-cartelera/"
+    },
+    {
+      "id": "ig-africa",
+      "platform": "instagram",
+      "name": "Centro Cultural AfricAmérica",
+      "handle": "@centro_cultural_africamerica",
+      "commune": "Concepción",
+      "url": "https://www.instagram.com/centro_cultural_africamerica/",
+      "note": "Carnaval y actividades culturales.",
+      "evidence": "https://www.panoramaslosangeles.cl/eventos/19-carnaval-africa-en-america-en-el-parque-ecuador-de-concepcion-2027-01-09"
+    },
+    {
+      "id": "ig-perfiles",
+      "platform": "instagram",
+      "name": "Perfiles y Siluetas",
+      "handle": "@perfilesysiluetas",
+      "commune": "Todas",
+      "url": "https://www.instagram.com/perfilesysiluetas/",
+      "note": "Festivales y teatro en la región.",
+      "evidence": "https://www.panoramaslosangeles.cl/eventos/xviii-festival-internacional-biobio-teatro-abierto-funciones-gratuitas-en-cinco-2027-01-12"
+    },
+    {
+      "id": "ig-lota",
+      "platform": "instagram",
+      "name": "Circuito Lota",
+      "handle": "@circuitolota",
+      "commune": "Lota",
+      "url": "https://www.instagram.com/circuitolota/",
+      "note": "Eventos y patrimonio.",
+      "evidence": "https://www.panoramaslosangeles.cl/eventos/lanzamiento-del-libro-isidora-cousino-madame-del-carbon-en-el-parque-isidora-cou-2027-01-02"
+    },
+    {
+      "id": "tt-search",
+      "platform": "tiktok",
+      "name": "Panoramas del Gran Concepción",
+      "handle": "Búsqueda en TikTok",
+      "commune": "Todas",
+      "url": "https://www.tiktok.com/search?q=panoramas%20Gran%20Concepci%C3%B3n%20Chile",
+      "note": "Resultados de TikTok; fecha y lugar deben confirmarse.",
+      "evidence": ""
+    },
+    {
+      "id": "tt-trekking",
+      "platform": "tiktok",
+      "name": "Trekking y humedales del Biobío",
+      "handle": "Búsqueda en TikTok",
+      "commune": "Todas",
+      "url": "https://www.tiktok.com/search?q=trekking%20humedales%20Concepci%C3%B3n%20Chile",
+      "note": "Ideas para salir a pasear; no son anuncios verificados.",
+      "evidence": ""
+    },
+    {
+      "id": "ig-hualqui",
+      "platform": "instagram",
+      "name": "Municipalidad de Hualqui",
+      "handle": "@municipalidaddehualqui",
+      "commune": "Hualqui",
+      "url": "https://www.instagram.com/municipalidaddehualqui/",
+      "note": "Difusión de actividades y avisos locales.",
+      "evidence": "https://www.munihualqui.cl/comunicaciones-y-rrpp-articulo-direcciones-1604978195.html"
+    },
+    {
+      "id": "ig-penco-joven",
+      "platform": "instagram",
+      "name": "Oficina de Juventud de Penco",
+      "handle": "@oficinajuventudpenco",
+      "commune": "Penco",
+      "url": "https://www.instagram.com/oficinajuventudpenco/",
+      "note": "Difusión de actividades y avisos locales.",
+      "evidence": "https://penco.cl/jovenes-de-penco-ya-cuentan-con-su-tarjeta-joven-con-beneficios-locales/"
+    }
+  ]
+}

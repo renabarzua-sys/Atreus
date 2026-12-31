@@ -1,0 +1,498 @@
+COPIPLANNER 0.10.21 — ATRIBUCIONES DE DEMOSTRACIONES ANATÓMICAS
+Los materiales distribuidos se conservan bajo sus licencias originales.
+SportsReflector / Benjamin Pires, CC BY 4.0: https://sportsreflector.com/animations
+OpenReps, CC BY 4.0: https://github.com/murillowelsi/openreps
+Open Exercise Illustrations, CC0 1.0: https://github.com/hitmanrepo/open-exercise-illustrations
+Las animaciones son representaciones digitales y no mediciones fisiológicas. Los cambios se indican abajo.
+
+Press de pecho con mancuernas — press-mancuernas.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Press de banca inclinado — incline-bench-press.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/barbell-incline-bench
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Fondos para pecho — chest-dip.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/bw-dip
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Press de banca — press-banca.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/barbell-bench
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Flexiones de brazos — flexiones.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/bw-pushup
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Aperturas en máquina Pec Deck — pec-dec.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/machine-pec-deck
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Aperturas con mancuernas — aperturas.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-chest-fly
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Press inclinado con mancuernas — incline-dumbbell-bench-press.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-incline-press
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Cruce de poleas — cable-crossovers-bent-over.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/cable-chest-fly-high-low
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Press militar — military-press.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/barbell-ohp
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Elevaciones laterales — elevaciones-laterales.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-lateral-raise
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Press Arnold sentado — seated-arnold-press.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Face Pull en polea — cable-face-pull.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/cable-face-pull
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Elevación frontal con mancuernas — dumbbell-front-raise.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-front-raise
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Press de hombros — press-hombro.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Pájaros en máquina — machine-reverse-fly.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/machine-reverse-pec-deck
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Pájaros inclinados con mancuernas — bent-over-dumbbell-reverse-fly.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-reverse-fly
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Pájaros en banco inclinado con mancuernas — dumbbell-reverse-fly-on-incline-bench.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Press de banca con agarre cerrado — close-grip-bench-press.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/barbell-close-grip-bench
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Rompecráneos con barra Z — ez-bar-skullcrusher.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Extensión de tríceps en polea — triceps-polea.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/cable-pushdown-bar
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Extensión de tríceps sobre la cabeza con mancuerna — two-arm-dumbbell-extension.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-overhead-extension
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Fondos en banco — tricep-bench-dip.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Patada de tríceps con mancuerna — tricep-kickback.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-tricep-kickback
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Curl de bíceps con barra de pie — standing-barbell-curl.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Curl con mancuernas en banco inclinado — incline-dumbbell-curl.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-incline-curl
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Curl martillo de pie — standing-hammer-curl.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-hammer-curl
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Curl predicador con barra Z — ez-bar-preacher-curl.mp4
+Open Exercise Illustrations · CC0 1.0
+https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/preacher-curl
+https://creativecommons.org/publicdomain/zero/1.0/
+Dos posiciones de referencia, montaje MP4 y realce muscular ilustrativo añadido. No es una repetición animada.
+
+Curl de bíceps en polea baja — cable-curl.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/cable-curl-bar
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Curl de bíceps — curl-biceps.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Curl concentrado — concentration-curl.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-concentration-curl
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Curl de muñeca sentado — seated-barbell-wrist-curl.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Paseo del granjero con mancuernas — farmers-walk.mp4
+Open Exercise Illustrations · CC0 1.0
+https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/farmers-walk
+https://creativecommons.org/publicdomain/zero/1.0/
+Dos posiciones de referencia, montaje MP4 y realce muscular ilustrativo añadido. No es una repetición animada.
+
+Encogimientos con barra — barbell-shrug.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Encogimientos con mancuernas — dumbbell-shrug.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-shrugs
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Remo sentado en polea — remo-polea.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/cable-seated-row
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Remo en T con apoyo de pecho — machine-t-bar-row.mp4
+Open Exercise Illustrations · CC0 1.0
+https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/chest-supported-t-bar-row
+https://creativecommons.org/publicdomain/zero/1.0/
+Dos posiciones de referencia, montaje MP4 y realce muscular ilustrativo añadido. No es una repetición animada.
+
+Remo con barra inclinado — bent-over-row.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/barbell-row
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Remo con mancuernas con apoyo en pecho — chest-supported-dumbbell-row.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-chest-supported-row
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Remo con mancuerna — remo-mancuerna.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-row
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Remo inclinado con mancuernas — bent-over-dumbbell-row.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Remo sentado en máquina — machine-row.mp4
+Open Exercise Illustrations · CC0 1.0
+https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/machine-row
+https://creativecommons.org/publicdomain/zero/1.0/
+Dos posiciones de referencia, montaje MP4 y realce muscular ilustrativo añadido. No es una repetición animada.
+
+Jalón al pecho — jalon-pecho.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/machine-lat-pulldown-wide
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Dominadas — dominadas.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/bw-pullup
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Jalón con brazos rectos — straight-arm-lat-pull-down.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/cable-straight-arm-pulldown
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Dominadas supinas — chin-up.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Jalón al pecho con agarre en V — v-bar-pull-down.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Superman — superman.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Abdominales — sit-up.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Elevación de piernas tumbado — lying-floor-leg-raise.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Crunch de rodillas en polea — cable-crunch.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/cable-crunch
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Bicho muerto (Dead Bug) — dead-bug.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Plancha lateral con descenso de cadera — side-plank-with-hip-dip.mp4
+Open Exercise Illustrations · CC0 1.0
+https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/side-plank-hip-dip
+https://creativecommons.org/publicdomain/zero/1.0/
+Dos posiciones de referencia, montaje MP4 y realce muscular ilustrativo añadido. No es una repetición animada.
+
+Flexión lateral con mancuerna — dumbbell-side-bends.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-side-bend
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Hip thrust con barra — barbell-hip-thrust.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Extensión de espalda — hyperextension.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Puente de glúteos — bodyweight-glute-bridge.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Patada de glúteo en cuadrupedia — glute-kick-back.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Patada de glúteo en polea — cable-glute-kickback.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/cable-kickback
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Sentadilla trasera con barra — barbell-back-squat.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/barbell-squat
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Prensa de piernas — leg-press.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/machine-leg-press
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Sentadilla hack — machine-hack-squat.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/machine-hack-squat
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Sentadilla frontal con barra — front-squat.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/barbell-front-squat
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Extensión de cuádriceps — leg-extension.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/machine-leg-extension
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Sentadilla goblet con mancuerna — dumbbell-goblet-squat.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-goblet-squat
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Sentadilla búlgara con mancuernas — bulgarian-split-squat.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-bulgarian-split-squat
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Curl femoral sentado — seated-leg-curl.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/machine-seated-leg-curl
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Peso muerto con barra — deadlifts.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/barbell-deadlift
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Curl femoral tumbado — leg-curl.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/machine-lying-leg-curl
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Peso muerto rumano — peso-muerto-rumano.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/db-romanian-deadlift
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Máquina de aductores — hip-adduction-machine.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/machine-hip-adduction
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Abducción de cadera en polea — cable-hip-abduction.mp4
+Open Exercise Illustrations · CC0 1.0
+https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/standing-cable-hip-abduction
+https://creativecommons.org/publicdomain/zero/1.0/
+Dos posiciones de referencia, montaje MP4 y realce muscular ilustrativo añadido. No es una repetición animada.
+
+Máquina de abducción de cadera — hip-abduction-machine.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/machine-hip-abduction
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Elevación de talones de pie — standing-machine-calf-raise.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Elevación de talones sentado — seated-calf-raise.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.
+
+Elevación de talones — gemelos.mp4
+Open Exercise Illustrations · CC0 1.0
+https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/calf-raises
+https://creativecommons.org/publicdomain/zero/1.0/
+Dos posiciones de referencia, montaje MP4 y realce muscular ilustrativo añadido. No es una repetición animada.
+
+Elevación de talones sentado con mancuernas — seated-dumbbell-calf-raise.mp4
+Open Exercise Illustrations · CC0 1.0
+https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/seated-calf-raise
+https://creativecommons.org/publicdomain/zero/1.0/
+Dos posiciones de referencia, montaje MP4 y realce muscular ilustrativo añadido. No es una repetición animada.
+
+Sentadilla — sentadilla.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/bw-squat
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Zancada estática — zancada.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/bw-lunge
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Hip thrust — hip-thrust.mp4
+Open Exercise Illustrations · CC0 1.0
+https://github.com/hitmanrepo/open-exercise-illustrations/tree/main/images/bodyweight-hip-thrust
+https://creativecommons.org/publicdomain/zero/1.0/
+Dos posiciones de referencia, montaje MP4 y realce muscular ilustrativo añadido. No es una repetición animada.
+
+Plancha frontal — plancha.mp4
+SportsReflector · CC BY 4.0
+https://sportsreflector.com/animations/bw-plank
+https://creativecommons.org/licenses/by/4.0/
+Resolución adaptada; audio omitido. Se conserva el crédito del autor.
+
+Crunch abdominal — crunch.mp4
+OpenReps · CC BY 4.0
+https://github.com/murillowelsi/openreps
+https://creativecommons.org/licenses/by/4.0/
+Convertido de WebP a MP4; fondo uniforme y rostro suavizado para mostrar una figura anónima.

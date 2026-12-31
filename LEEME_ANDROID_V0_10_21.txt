@@ -1,0 +1,125 @@
+COPIPLANNER V0.10.21 — ANDROID NATIVO + EDICIÓN WEB
+================================================
+
+IMPORTANTE
+Esta carpeta contiene el código fuente de la app Android, no un APK ya compilado.
+La edición web anterior sigue funcionando y puede acceder a las rutas sincronizadas,
+pero no puede registrar pasos automáticamente al estar oculta. Para hacerlo,
+instala el APK de la app nativa. Requiere Android 8 o posterior, sensor de pasos,
+y los permisos y servicios del dispositivo. El APK no ha sido compilado ni
+probado en un teléfono en el entorno donde se preparó esta entrega.
+
+ANTES DE ACTUALIZAR
+1. Abre Ajustes > Datos y respaldo en PC y en el Android anterior.
+   Exporta un JSON de cada dispositivo y comprueba que tus datos están sincronizados.
+   No borres la aplicación web anterior: la app nativa tiene un almacenamiento
+   independiente. Inicia sesión con la misma cuenta para recuperar tus registros;
+   usa un respaldo si quedaron cambios locales sin sincronizar.
+2. Si ya creaste copi_activity_daily en Supabase (V0.10.19), omite este paso.
+   NO necesitas modificar Supabase para el gimnasio. Si aún no tienes la tabla,
+   ejecuta SUPABASE_ACTIVIDAD.sql una vez en el SQL Editor.
+3. Extrae este ZIP. Copia sus archivos y carpetas a la RAÍZ de tu repositorio
+   GitHub existente, conservando .github/workflows y android-native. Se recomienda
+   GitHub Desktop o Git; no arrastres exclusivamente los archivos de primer nivel.
+   No reemplaces la configuración privada ni elimines archivos ajenos al ZIP.
+   Publica el commit en la rama predeterminada (normalmente main).
+
+COMPILAR E INSTALAR
+4. En GitHub > Actions > Compilar CopiPlanner Android (APK) > Run workflow.
+   Si Actions no está habilitado, habilítalo primero. Espera que termine.
+   La tarea compila con Gradle 8.9 y SDK 35. Descarga el artefacto
+   CopiPlanner-Android-0.10.21, extráelo e instala app-debug.apk en Android.
+   No es una app de Play Store; permite la instalación de este archivo desde
+   tu fuente de confianza cuando Android lo solicite.
+   Antes de usar la app a largo plazo, configura la firma estable (más abajo).
+   Si el proceso muestra un error, NO desinstales la app anterior: comparte
+   el error de Actions para corregirlo. 
+5. Abre el APK, inicia sesión con la misma cuenta y revisa tus registros.
+   Si modificaste la URL/clave pública de Supabase, configúralas en Ajustes.
+6. En Hoy > Movimiento > Activar registro automático (también está en
+   Actividad y recorridos). En la tarjeta podrás ver si el servicio está activo.
+   Acepta la explicación; permite actividad física, notificaciones y ubicación
+   precisa. La ubicación es necesaria para dibujar el recorrido. El servicio
+   se muestra con una notificación persistente. Puedes detenerlo desde la app
+   o esa notificación. No registra tras forzar detención o reiniciar el
+   teléfono: vuelve a activarlo. Algunos fabricantes limitan los servicios
+   por ahorro de batería; si el sistema lo detiene, revisa el ajuste de batería
+   de CopiPlanner. No desactives globalmente las protecciones del teléfono.
+7. Instala el ZIP separado de Windows. En Hoy > Actividad y recorridos, selecciona
+   el día y pulsa Actualizar > Ver mapa. El mapa de fondo necesita internet.
+   La ruta queda almacenada en el dispositivo y se sincroniza con Supabase
+   cuando hay conexión; las teselas de mapa se consultan a OpenStreetMap
+   únicamente al abrir mapas. La V0.10.21 utiliza la API y sensores nativos
+   de Android, no Google Fit ni Health Connect.
+
+PRUEBA DE CAMPO (muy importante antes de confiar en el registro)
+- Activa el servicio y verifica la notificación. Espera que se inicialice.
+- Camina al aire libre unos 5–10 minutos con el teléfono en el bolsillo y
+  pantalla bloqueada. Registra aproximadamente la cantidad inicial de pasos.
+- Abre la app: deben haber aumentado los pasos y km. Espera a que aparezca
+  el estado Actividad sincronizada (con internet).
+- En PC, mismo día y misma cuenta, pulsa Actualizar. Comprueba que los km y
+  pasos coincidan y que puedas abrir el mapa. Si no hay señal GPS suficiente,
+  puede haber pasos y distancia estimada sin un trazo GPS.
+- Prueba además cerrar la app desde recientes y repetir siempre que la
+  notificación siga activa. Forzar detención NO es lo mismo.
+- Compara una caminata con un trayecto conocido. La distancia no es de precisión
+  topográfica: el GPS filtra señal deficiente y usa 0,70 m por paso no cubierto
+  por GPS. El GPS comienza tras detectar movimiento y conseguir señal.
+
+FIRMA ESTABLE OPCIONAL (RECOMENDADA PARA FUTURAS ACTUALIZACIONES)
+Si no se configura, GitHub genera la firma temporal del APK debug y una versión
+posterior puede obligar a desinstalar el APK (no lo hagas antes de sincronizar).
+Para mantener la misma firma, crea una llave propia una sola vez con Java:
+  keytool -genkeypair -keystore copiplanner.jks -alias copiplanner -keyalg RSA -keysize 2048 -validity 10000
+Usa la misma contraseña para el almacén y la llave. Guarda el JKS y contraseña
+en un lugar seguro; jamás los subas al repositorio ni los compartas por chat.
+En PowerShell, puedes copiar la representación base64 al portapapeles:
+  [Convert]::ToBase64String([IO.File]::ReadAllBytes((Resolve-Path .\copiplanner.jks))) | Set-Clipboard
+En GitHub > Settings > Secrets and variables > Actions, crea dos secretos:
+  COPI_KEYSTORE_BASE64: contenido base64 (pegar desde portapapeles)
+  COPI_KEYSTORE_PASSWORD: contraseña privada
+No cambies ni pierdas esta firma entre versiones. El workflow la usa si ambos
+secretos existen. Esto no cambia la cuenta Supabase ni tus datos.
+
+NOVEDADES
+- Portada Hoy: jerarquía más limpia, imagen panorámica con escenas anteriores,
+  fecha y reloj más equilibrados, indicadores encima de la agenda.
+- Automático: pasos con sensor hardware, GPS de caminata, kilómetros medidos
+  y estimados, evitando duplicar los pasos cubiertos por GPS. Los km manuales
+  son SOLO kilómetros adicionales. En varios teléfonos se prioriza un registro
+  diario para no sumar dos veces la misma actividad.
+- Gimnasio rediseñado: Rutinas reutilizables (carpetas), Entrenamiento activo,
+  Historial, Ejercicios y Progreso. Compara series anteriores, registra kg,
+  repeticiones o duración, tipos de series y notas. Descanso automático con
+  ajustes de 15 segundos. No hay alarma nativa en segundo plano.
+- Gimnasio: las fichas conservan los 87 ejercicios. 73 animaciones de
+  modelos grises, anónimos, con músculos destacados en rojo; 9 secuencias
+  de inicio/final en dos posiciones (no son movimiento continuo), y 5
+  variantes exactas pendientes. No se muestran los antiguos entrenadores reales.
+  Los videos de SportsReflector y OpenReps se usan con CC BY 4.0; las
+  ilustraciones de Open Exercise Illustrations, con CC0 1.0. Se adaptaron los
+  clips de OpenReps para suavizar los rasgos del rostro; el realce es ilustrativo.
+  Consulta LICENCIAS_EJERCICIOS.txt. No se ha medido la activación muscular real
+  ni certificado la técnica por un profesional. Los archivos MP4 están incluidos
+  en el APK y Windows. La edición web requiere conexión para consultar los clips.
+- En Hoy > Movimiento aparece el estado del registro automático y el acceso
+  directo para iniciarlo/detenerlo en Android nativo. El servicio, permisos,
+  sensor, GPS y sincronización Supabase se mantienen de la versión anterior.
+  En la edición web se indica que el APK es obligatorio para el seguimiento
+  continuo en segundo plano. No hay cambios SQL.
+- Los registros históricos previos siguen en Historial como Registro anterior.
+  Las rutinas y sesiones nuevas se guardan en el mismo planner_state.
+  Actualiza ambos dispositivos antes de editar rutinas.
+- Mantiene fotos, eventos locales, calendario, agua y pomodoro anteriores.
+- El respaldo JSON de Ajustes incluye los datos de planificación anteriores,
+  no la tabla nueva de actividad automática. Sincroniza esta actividad antes
+  de desinstalar el APK o cambiar de teléfono. La tabla GPS contiene ubicaciones
+  personales, así que mantén tu cuenta y el proyecto protegidos.
+
+VALIDACIÓN DE ESTA ENTREGA
+Se verificaron sintaxis JS, pruebas unitarias y un flujo en Chromium
+(en tamaños escritorio y móvil), además de respuestas
+MP4/JPG del protocolo Windows y existencia, formato y reproducción técnica de
+los 82 clips. No incluye APK compilado ni prueba física en Android o Windows.
+Comprueba los permisos y prueba la app en ambos equipos.
