@@ -6,8 +6,8 @@ android {
         applicationId 'cl.copiplanner.mobile'
         minSdk 26
         targetSdk 35
-        versionCode 1021
-        versionName '0.10.21'
+        versionCode (System.getenv('COPI_VERSION_CODE') ?: '1022').toInteger()
+        versionName '0.10.22'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('generated/plannerAssets')]
@@ -22,14 +22,18 @@ android {
             }
         }
     }
-    buildTypes { debug { if (signingConfigs.findByName('copiStable') != null) signingConfig signingConfigs.copiStable } }
+    buildTypes {
+        debug { if (signingConfigs.findByName('copiStable') != null) signingConfig signingConfigs.copiStable }
+        release { if (signingConfigs.findByName('copiStable') != null) signingConfig signingConfigs.copiStable }
+    }
 }
 dependencies {
     implementation 'androidx.webkit:webkit:1.12.1'
+    implementation 'androidx.core:core:1.13.1'
 }
 tasks.register('copyPlannerAssets', Sync) {
     from(rootProject.file('..')) {
-        include 'index.html', 'app.js', 'styles.css', 'manifest.webmanifest', 'sw.js', '*.png', '*.ttf', '*.svg', 'events-data.json', 'explore-data.json', 'exercise-videos/**', 'exercise-thumbs/**'
+        include 'index.html', 'app.js', 'styles.css', 'manifest.webmanifest', 'sw.js', '*.png', '*.ttf', '*.svg', 'events-data.json', 'explore-data.json', 'catalogo-ejercicios.json', 'exercise-videos/**', 'exercise-thumbs/**'
     }
     into layout.buildDirectory.dir('generated/plannerAssets')
 }

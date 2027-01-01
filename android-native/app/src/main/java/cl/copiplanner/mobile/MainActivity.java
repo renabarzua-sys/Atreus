@@ -18,9 +18,9 @@ import org.json.*;
 public final class MainActivity extends Activity {
     private static final String ORIGIN="https://appassets.androidplatform.net", HOME=ORIGIN+"/assets/index.html";
     private static final int PERMISSIONS=41, PICK_FILE=42, SAVE_BACKUP=43;
-    private WebView web;private AuthVault auth;private ActivityStore activity;private ValueCallback<Uri[]> chooser;private String backup;
+    private NativeUpdater updater;private WebView web;private AuthVault auth;private ActivityStore activity;private ValueCallback<Uri[]> chooser;private String backup;
     @Override public void onCreate(Bundle b){
-        super.onCreate(b);auth=new AuthVault(this);activity=ActivityStore.get(this);
+        super.onCreate(b);auth=new AuthVault(this);activity=ActivityStore.get(this);updater=new NativeUpdater(this);
         // Android 15 edge-to-edge: keep the app clear of system bars.
         web=new WebView(this);setContentView(web);
         if(Build.VERSION.SDK_INT>=30)web.setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets bars=i.getInsets(android.view.WindowInsets.Type.systemBars());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);return i;});
@@ -83,9 +83,9 @@ public final class MainActivity extends Activity {
         if((Build.VERSION.SDK_INT>=29&&!granted(Manifest.permission.ACTIVITY_RECOGNITION))||(Build.VERSION.SDK_INT>=33&&!granted(Manifest.permission.POST_NOTIFICATIONS))){Toast.makeText(this,"Permite actividad física y notificaciones para activar el registro.",Toast.LENGTH_LONG).show();return;}
         try{startForegroundService(new Intent(this,TrackingService.class).setAction(TrackingService.START));}catch(Exception e){Toast.makeText(this,"Android no pudo iniciar el registro. Reabre la aplicación.",Toast.LENGTH_LONG).show();}
     }
-    @Override protected void onResume(){super.onResume();if(auth!=null)ActivitySync.queue(this,auth.owner());if(web!=null)web.onResume();}
-    @Override protected void onPause(){if(web!=null)web.onPause();super.onPause();}
-    @Override protected void onDestroy(){if(web!=null){web.removeJavascriptInterface("CopiNative");web.destroy();}super.onDestroy();}
+    @Override protected void onResume(){super.onResume();if(auth!=null)ActivitySync.queue(this,auth.owner());if(web!=null)web.onResume();if(updater!=null)updater.resume();}
+    @Override protected void onPause(){if(updater!=null)updater.pause();if(web!=null)web.onPause();super.onPause();}
+    @Override protected void onDestroy(){if(updater!=null)updater.close();if(web!=null){web.removeJavascriptInterface("CopiNative");web.destroy();}super.onDestroy();}
     @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
     @Override protected void onActivityResult(int r,int result,Intent data){
         super.onActivityResult(r,result,data);
@@ -93,6 +93,8 @@ public final class MainActivity extends Activity {
         if(r==SAVE_BACKUP){String content=backup;backup=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null&&content!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData(),"w")){if(out==null)throw new IOException();out.write(content.getBytes(StandardCharsets.UTF_8));Toast.makeText(this,"Respaldo guardado.",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"No se pudo guardar el respaldo.",Toast.LENGTH_LONG).show();}}}
     }
     public final class Bridge{
+        @JavascriptInterface public void checkForUpdates(){runOnUiThread(()->updater.check(true));}
+        @JavascriptInterface public void updatePreferences(){runOnUiThread(()->updater.preferences());}
         @JavascriptInterface public String bindSession(String url,String api,String user,String access,String refresh,long expires){
             try{String previous=auth.owner();if(!previous.isEmpty()&&!previous.equals(user)){runOnUiThread(()->stopService(new Intent(MainActivity.this,TrackingService.class)));}
                 auth.bind(url,api,user,access,refresh,expires);ActivitySync.queue(MainActivity.this,user);return "ok";
