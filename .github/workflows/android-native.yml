@@ -1,56 +1,112 @@
 name: Compilar CopiPlanner Android (APK)
-
 on:
   workflow_dispatch:
-
+  push:
+    branches: [main]
+    paths:
+      - android-native/**
+      - .github/workflows/android-native.yml
+      - app.js
+      - index.html
+      - styles.css
+      - manifest.webmanifest
+      - sw.js
+      - '*.png'
+      - '*.ttf'
+      - '*.svg'
+      - events-data.json
+      - explore-data.json
+      - catalogo-ejercicios.json
+      - exercise-videos/**
+      - exercise-thumbs/**
 permissions:
-  contents: read
-
+  contents: write
+concurrency:
+  group: copiplanner-android-release-main
+  cancel-in-progress: true
 jobs:
   apk:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: android-actions/setup-android@v4
-
       - name: Instalar SDK
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Configurar firma estable opcional
+      - name: Configurar firma permanente
         env:
           KEYSTORE_BASE64: ${{ secrets.COPI_KEYSTORE_BASE64 }}
           COPI_KEYSTORE_PASSWORD: ${{ secrets.COPI_KEYSTORE_PASSWORD }}
+        shell: bash
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$COPI_KEYSTORE_PASSWORD" ]; then
-            umask 077
-            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/copiplanner.jks"
-            echo "COPI_KEYSTORE=$RUNNER_TEMP/copiplanner.jks" >> "$GITHUB_ENV"
-            echo "COPI_KEYSTORE_PASSWORD=$COPI_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          set -euo pipefail
+          if [[ -z "$KEYSTORE_BASE64" || -z "$COPI_KEYSTORE_PASSWORD" ]]; then
+            echo "::error::Configura COPI_KEYSTORE_BASE64 y COPI_KEYSTORE_PASSWORD antes de publicar (ver instrucciones de firma)."
+            exit 1
           fi
-
-      - name: Compilar APK
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/copiplanner.jks"
+          keytool -list -keystore "$RUNNER_TEMP/copiplanner.jks" -alias copiplanner -storepass:env COPI_KEYSTORE_PASSWORD >/dev/null
+          echo "COPI_KEYSTORE=$RUNNER_TEMP/copiplanner.jks" >> "$GITHUB_ENV"
+          echo "COPI_KEYSTORE_PASSWORD=$COPI_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+          echo "COPI_VERSION_CODE=$((100000 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+      - name: Compilar APK con firma permanente
         working-directory: android-native
-        run: gradle --no-daemon :app:assembleDebug
-
-      - name: Diagnóstico de lint
-        working-directory: android-native
-        continue-on-error: true
-        run: gradle --no-daemon :app:lintDebug
-
+        run: gradle --no-daemon :app:assembleRelease
+      - name: Preparar APK y metadatos de actualización
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-android
+          cp android-native/app/build/outputs/apk/release/app-release.apk release-android/CopiPlanner.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose release-android/CopiPlanner.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging release-android/CopiPlanner.apk > "$RUNNER_TEMP/copiplanner-badging.txt"
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, re
+          apk = pathlib.Path("release-android/CopiPlanner.apk")
+          line = pathlib.Path(os.environ["RUNNER_TEMP"], "copiplanner-badging.txt").read_text().splitlines()[0]
+          fields = dict(re.findall(r"(\w+)='([^']*)'", line))
+          assert fields["name"] == "cl.copiplanner.mobile", fields
+          assert fields["versionCode"] == os.environ["COPI_VERSION_CODE"], fields
+          size = apk.stat().st_size
+          assert 0 < size <= 200 * 1024 * 1024
+          metadata = {"packageName": fields["name"], "versionName": fields["versionName"],
+                      "versionCode": int(fields["versionCode"]), "size": size,
+                      "sha256": hashlib.sha256(apk.read_bytes()).hexdigest()}
+          pathlib.Path("release-android/copiplanner-update.json").write_text(json.dumps(metadata, indent=2) + "\n")
+          print(f"APK verificado: {metadata['versionName']} ({metadata['versionCode']})")
+          PY
       - name: Entregar APK
         uses: actions/upload-artifact@v4
         with:
-          name: CopiPlanner-Android-0.10.21
-          path: android-native/app/build/outputs/apk/debug/app-debug.apk
+          name: CopiPlanner-Android
+          path: release-android/
           if-no-files-found: error
+      - name: Publicar actualización en GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="copiplanner-android-$COPI_VERSION_CODE"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Esta compilación ya fue publicada. La siguiente ejecución nueva tendrá otro número."
+          else
+            version=$(python3 -c 'import json; print(json.load(open("release-android/copiplanner-update.json"))["versionName"])')
+            gh release create "$tag" release-android/CopiPlanner.apk release-android/copiplanner-update.json \
+              --target "$GITHUB_SHA" --latest \
+              --title "CopiPlanner Android $version (build $COPI_VERSION_CODE)" \
+              --notes "Actualización oficial de CopiPlanner Android. Instala el APK sobre la versión anterior si la firma coincide."
+          fi
+      - name: Eliminar firma temporal del runner
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/copiplanner.jks"
