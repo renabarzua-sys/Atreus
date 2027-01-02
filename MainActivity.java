@@ -1,0 +1,121 @@
+package cl.copiplanner.mobile;
+
+import android.Manifest;
+import android.app.*;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.*;
+import android.webkit.*;
+import android.view.View;
+import android.widget.Toast;
+import androidx.webkit.WebViewAssetLoader;
+import java.util.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import org.json.*;
+
+public final class MainActivity extends Activity {
+    private static final String ORIGIN="https://appassets.androidplatform.net", HOME=ORIGIN+"/assets/index.html";
+    private static final int PERMISSIONS=41, PICK_FILE=42, SAVE_BACKUP=43;
+    private NativeUpdater updater;private WebView web;private AuthVault auth;private ActivityStore activity;private ValueCallback<Uri[]> chooser;private String backup;
+    @Override public void onCreate(Bundle b){
+        super.onCreate(b);auth=new AuthVault(this);activity=ActivityStore.get(this);updater=new NativeUpdater(this);
+        // Android 15 edge-to-edge: keep the app clear of system bars.
+        web=new WebView(this);setContentView(web);
+        if(Build.VERSION.SDK_INT>=30)web.setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets bars=i.getInsets(android.view.WindowInsets.Type.systemBars());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);return i;});
+        WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(true);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setSupportMultipleWindows(false);
+        s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);
+        WebView.setWebContentsDebuggingEnabled(false);
+        final WebViewAssetLoader loader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
+        web.addJavascriptInterface(new Bridge(),"CopiNative");
+        web.setWebViewClient(new WebViewClient(){
+            @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){
+                Uri u=req.getUrl();if("https".equals(u.getScheme())&&"appassets.androidplatform.net".equals(u.getHost())&&u.getPath()!=null&&u.getPath().matches("/assets/exercise-videos/[a-z0-9-]+\\.mp4")){
+                    WebResourceResponse r=videoResponse(u.getPath().substring("/assets/".length()),req.getRequestHeaders().get("Range"));if(r!=null)return r;
+                }
+                return loader.shouldInterceptRequest(u);
+            }
+            @Override public boolean shouldOverrideUrlLoading(WebView view,WebResourceRequest request){
+                Uri u=request.getUrl(); if("https".equals(u.getScheme())&&"appassets.androidplatform.net".equals(u.getHost())&&u.getPath()!=null&&u.getPath().startsWith("/assets/"))return false;
+                if(request.isForMainFrame()&&"https".equals(u.getScheme())){try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception ignored){}}
+                return true;
+            }
+        });
+        web.setWebChromeClient(new WebChromeClient(){
+            @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){
+                if(chooser!=null)chooser.onReceiveValue(null);chooser=cb;
+                try{startActivityForResult(p.createIntent(),PICK_FILE);return true;}catch(Exception e){chooser=null;cb.onReceiveValue(null);return false;}
+            }
+            @Override public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback cb){cb.invoke(origin,false,false);}
+            @Override public void onPermissionRequest(PermissionRequest r){r.deny();}
+        });
+        web.loadUrl(HOME);
+    }
+    private WebResourceResponse videoResponse(String path,String range){
+        try{
+            android.content.res.AssetFileDescriptor afd=getAssets().openFd(path);long length=afd.getLength(),start=0,end=length-1;boolean partial=false;
+            if(range!=null&&range.matches("bytes=\\d+-\\d*")){String[] pair=range.substring(6).split("-",2);start=Long.parseLong(pair[0]);if(pair.length>1&&!pair[1].isEmpty())end=Math.min(end,Long.parseLong(pair[1]));partial=true;}
+            if(start<0||start>end||start>=length){afd.close();return new WebResourceResponse("video/mp4",null,416,"Range Not Satisfiable",java.util.Collections.singletonMap("Content-Range","bytes */"+length),new ByteArrayInputStream(new byte[0]));}
+            InputStream input=afd.createInputStream();long skip=start;while(skip>0){long n=input.skip(skip);if(n<=0){input.close();return null;}skip-=n;}
+            long count=end-start+1;InputStream bounded=new FilterInputStream(input){long left=count;@Override public int read()throws IOException{if(left<=0)return -1;int n=super.read();if(n>=0)left--;return n;}@Override public int read(byte[] b,int o,int n)throws IOException{if(left<=0)return -1;int x=super.read(b,o,(int)Math.min(n,left));if(x>0)left-=x;return x;}};
+            Map<String,String> h=new HashMap<>();h.put("Accept-Ranges","bytes");h.put("Content-Length",String.valueOf(count));if(partial)h.put("Content-Range","bytes "+start+"-"+end+"/"+length);
+            return new WebResourceResponse("video/mp4",null,partial?206:200,partial?"Partial Content":"OK",h,bounded);
+        }catch(Exception e){return null;}
+    }
+    private boolean granted(String p){return checkSelfPermission(p)==PackageManager.PERMISSION_GRANTED;}
+    private void askTracking(){
+        if(auth.owner().isEmpty()){Toast.makeText(this,"Inicia sesión primero con tu cuenta de CopiPlanner.",Toast.LENGTH_LONG).show();return;}
+        if(TrackingService.running){Toast.makeText(this,"El registro ya está activo.",Toast.LENGTH_SHORT).show();return;}
+        new AlertDialog.Builder(this).setTitle("Registro automático")
+            .setMessage("CopiPlanner contará pasos y activará el GPS cuando detecte una caminata. Verás una notificación continua; puedes detenerlo cuando quieras. Si autorizas ubicación, las rutas se guardan en esta cuenta y se sincronizan con tu PC. Los pasos sin GPS se convertirán en una distancia aproximada. No se registra tras forzar la detención o reiniciar el teléfono hasta activarlo otra vez.")
+            .setNegativeButton("Cancelar",null).setPositiveButton("Activar",(d,b)->requestTrackingPermissions()).show();
+    }
+    private void requestTrackingPermissions(){
+        ArrayList<String> p=new ArrayList<>();
+        if(Build.VERSION.SDK_INT>=29&&!granted(Manifest.permission.ACTIVITY_RECOGNITION))p.add(Manifest.permission.ACTIVITY_RECOGNITION);
+        if(!granted(Manifest.permission.ACCESS_FINE_LOCATION)){p.add(Manifest.permission.ACCESS_FINE_LOCATION);p.add(Manifest.permission.ACCESS_COARSE_LOCATION);}
+        if(Build.VERSION.SDK_INT>=33&&!granted(Manifest.permission.POST_NOTIFICATIONS))p.add(Manifest.permission.POST_NOTIFICATIONS);
+        if(p.isEmpty())startTracking();else requestPermissions(p.toArray(new String[0]),PERMISSIONS);
+    }
+    @Override public void onRequestPermissionsResult(int r,String[] permissions,int[] results){super.onRequestPermissionsResult(r,permissions,results);if(r==PERMISSIONS)startTracking();}
+    private void startTracking(){
+        if((Build.VERSION.SDK_INT>=29&&!granted(Manifest.permission.ACTIVITY_RECOGNITION))||(Build.VERSION.SDK_INT>=33&&!granted(Manifest.permission.POST_NOTIFICATIONS))){Toast.makeText(this,"Permite actividad física y notificaciones para activar el registro.",Toast.LENGTH_LONG).show();return;}
+        try{startForegroundService(new Intent(this,TrackingService.class).setAction(TrackingService.START));}catch(Exception e){Toast.makeText(this,"Android no pudo iniciar el registro. Reabre la aplicación.",Toast.LENGTH_LONG).show();}
+    }
+    @Override protected void onResume(){super.onResume();if(auth!=null)ActivitySync.queue(this,auth.owner());if(web!=null)web.onResume();if(updater!=null)updater.resume();}
+    @Override protected void onPause(){if(updater!=null)updater.pause();if(web!=null)web.onPause();super.onPause();}
+    @Override protected void onDestroy(){if(updater!=null)updater.close();if(web!=null){web.removeJavascriptInterface("CopiNative");web.destroy();}super.onDestroy();}
+    @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
+    @Override protected void onActivityResult(int r,int result,Intent data){
+        super.onActivityResult(r,result,data);
+        if(r==PICK_FILE&&chooser!=null){chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));chooser=null;}
+        if(r==SAVE_BACKUP){String content=backup;backup=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null&&content!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData(),"w")){if(out==null)throw new IOException();out.write(content.getBytes(StandardCharsets.UTF_8));Toast.makeText(this,"Respaldo guardado.",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"No se pudo guardar el respaldo.",Toast.LENGTH_LONG).show();}}}
+    }
+    public final class Bridge{
+        @JavascriptInterface public void checkForUpdates(){runOnUiThread(()->updater.check(true));}
+        @JavascriptInterface public void updatePreferences(){runOnUiThread(()->updater.preferences());}
+        @JavascriptInterface public String bindSession(String url,String api,String user,String access,String refresh,long expires){
+            try{String previous=auth.owner();if(!previous.isEmpty()&&!previous.equals(user)){runOnUiThread(()->stopService(new Intent(MainActivity.this,TrackingService.class)));}
+                auth.bind(url,api,user,access,refresh,expires);ActivitySync.queue(MainActivity.this,user);return "ok";
+            }catch(Exception e){return "No se pudo guardar la sesión nativa.";}
+        }
+        @JavascriptInterface public String accessToken(String user){try{return auth.session(user).getString("access");}catch(Exception e){return "";}}
+        @JavascriptInterface public void signOut(){auth.clear();runOnUiThread(()->stopService(new Intent(MainActivity.this,TrackingService.class)));}
+        @JavascriptInterface public void startTracking(){runOnUiThread(()->askTracking());}
+        @JavascriptInterface public void stopTracking(){runOnUiThread(()->stopService(new Intent(MainActivity.this,TrackingService.class)));}
+        @JavascriptInterface public String status(){
+            try{return new JSONObject().put("running",TrackingService.running).put("gps",TrackingService.gpsRunning).put("detail",TrackingService.detail)
+                .put("sync",ActivitySync.status).put("owner",auth.owner()).put("device_id",activity.device()).put("location",granted(Manifest.permission.ACCESS_FINE_LOCATION)).toString();}
+            catch(Exception e){return "{}";}
+        }
+        @JavascriptInterface public String rows(String owner,String from,String to){
+            if(!owner.equals(auth.owner())||!from.matches("\\d{4}-\\d{2}-\\d{2}")||!to.matches("\\d{4}-\\d{2}-\\d{2}"))return "[]";
+            return activity.rows(owner,from,to);
+        }
+        @JavascriptInterface public void syncActivity(){ActivitySync.queue(MainActivity.this,auth.owner());}
+        @JavascriptInterface public void saveBackup(String content,String filename){
+            if(content==null||content.length()>10_000_000)return;runOnUiThread(()->{backup=content;Intent i=new Intent(Intent.ACTION_CREATE_DOCUMENT).setType("application/json").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,filename.replaceAll("[^a-zA-Z0-9_.-]","_"));startActivityForResult(i,SAVE_BACKUP);});
+        }
+    }
+}
