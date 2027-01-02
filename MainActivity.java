@@ -45,7 +45,21 @@ public final class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient(){
             @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){
                 if(chooser!=null)chooser.onReceiveValue(null);chooser=cb;
-                try{startActivityForResult(p.createIntent(),PICK_FILE);return true;}catch(Exception e){chooser=null;cb.onReceiveValue(null);return false;}
+                try{
+                    String[] types=p.getAcceptTypes();boolean any=types==null||types.length==0;
+                    if(types!=null)for(String type:types)if(type==null||type.trim().isEmpty()||"*/*".equals(type.trim()))any=true;
+                    if(any){
+                        // CSV providers use different MIME types; allow a user-selected document
+                        // and validate its actual content in the Hevy importer.
+                        Intent open=new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                        open.addCategory(Intent.CATEGORY_OPENABLE);
+                        open.setType("*/*");
+                        open.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        open.putExtra(Intent.EXTRA_ALLOW_MULTIPLE,p.getMode()==WebChromeClient.FileChooserParams.MODE_OPEN_MULTIPLE);
+                        try{startActivityForResult(open,PICK_FILE);return true;}catch(ActivityNotFoundException ignored){}
+                    }
+                    startActivityForResult(p.createIntent(),PICK_FILE);return true;
+                }catch(Exception e){chooser=null;cb.onReceiveValue(null);return false;}
             }
             @Override public void onGeolocationPermissionsShowPrompt(String origin,GeolocationPermissions.Callback cb){cb.invoke(origin,false,false);}
             @Override public void onPermissionRequest(PermissionRequest r){r.deny();}
