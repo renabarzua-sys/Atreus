@@ -3460,12 +3460,12 @@ a.event-external:hover{border-color:var(--accent)}
  .lift-library-row .lift-thumb,.lift-exercise-head .lift-thumb{width:64px;height:64px}
 }
 
-/* V0.10.33 — Jardín de sakura. Cuatro imágenes originales, luz real y
+/* V0.10.35 — Jardín de sakura. Cuatro imágenes originales, luz real y
    ambiente vivo sin oscurecer la foto con filtros. Compartido con Hoy. */
 :is(.pomo-scene,#today-hero):not([data-scene="cherry"]) .cherry-light-picker{display:none}
 .cherry-light-surface{display:none;position:absolute;inset:0;z-index:-3;pointer-events:none;overflow:hidden}
 :is(.pomo-scene,#today-hero)[data-scene="cherry"]{
- --scene-image:url("pomo-cherry.png?v=0.10.33");--scene-base:#3b3240;
+ --scene-image:url("pomo-cherry.png?v=0.10.35");--scene-base:#3b3240;
  --scene-highlight:#ffe0e9;--pomo-fg:#fff7fa;--pomo-muted:#f1dce7;
  --pomo-line:#ffcedc48;--light-primary:#f2b0ca;--light-secondary:#e889ab;
  --cherry-x:50%;--cherry-y:50%;
@@ -3477,10 +3477,10 @@ a.event-external:hover{border-color:var(--accent)}
  position:absolute;inset:0;pointer-events:none;opacity:0;
  background-size:cover;background-position:var(--cherry-x,50%) var(--cherry-y,50%);background-repeat:no-repeat
 }
-.cherry-light-day{opacity:1;background-image:url("pomo-cherry.png?v=0.10.33")}
-.cherry-light-morning{opacity:var(--cherry-mix-morning,0);background-image:url("pomo-cherry-morning.png?v=0.10.33")}
-.cherry-light-evening{opacity:var(--cherry-mix-evening,0);background-image:url("pomo-cherry-evening.png?v=0.10.33")}
-.cherry-light-night{opacity:var(--cherry-mix-night,0);background-image:url("pomo-cherry-night.png?v=0.10.33")}
+.cherry-light-day{opacity:1;background-image:url("pomo-cherry.png?v=0.10.35")}
+.cherry-light-morning{opacity:var(--cherry-mix-morning,0);background-image:url("pomo-cherry-morning.png?v=0.10.35")}
+.cherry-light-evening{opacity:var(--cherry-mix-evening,0);background-image:url("pomo-cherry-evening.png?v=0.10.35")}
+.cherry-light-night{opacity:var(--cherry-mix-night,0);background-image:url("pomo-cherry-night.png?v=0.10.35")}
 :is(.pomo-scene,#today-hero)[data-scene="cherry"] :is(.pomo-pond-background,.date-scene-image){background-position:var(--cherry-x) var(--cherry-y);filter:none}
 .pomo-scene[data-scene="cherry"] .pomo-pond-shade{
  background:radial-gradient(ellipse at 50% 49%,#20132152 0%,#25182636 28%,transparent 67%),linear-gradient(180deg,#1d172d55,transparent 20%,transparent 82%,#1d17252b)
@@ -3503,7 +3503,7 @@ a.event-external:hover{border-color:var(--accent)}
 .pomo-scene[data-scene="cherry"] .pomo-session-dots i.done,.pomo-scene[data-scene="cherry"] .pomo-status i.running{background:#f3b7ce;border-color:#f3b7ce;box-shadow:0 0 8px #f3b7ce70}
 .pomo-scene[data-scene="cherry"] .pomo-settings-panel{--text:#fff1f6;--muted:#edcfdf;--bg:#2c1e30;--panel:#442a42;--panel2:#50354a;--line:#9a6a86;--accent:#f3b7ce;--on-accent:#43263a;background:linear-gradient(160deg,#4a3046fa,#2b1e30fa);border-color:#f3b7ce65}
 
-/* V0.10.33: original artwork is fixed; only overlay particles move. */
+/* V0.10.35: original artwork is fixed; only overlay particles move. */
 :root[data-motion="full"] :is(.pomo-scene,#today-hero)[data-scene="cherry"][data-animate="true"] .cherry-light-band{transition:opacity 2s ease}
 @media(max-width:600px){
  :is(.pomo-scene,#today-hero)[data-scene="cherry"]{--cherry-x:32%}
@@ -3513,11 +3513,11 @@ a.event-external:hover{border-color:var(--accent)}
 }
 @media(max-width:360px){.cherry-light-picker select{max-width:111px}#today-hero[data-scene="cherry"] .date-scene-picker select{max-width:100px}}
 
-/* V0.10.33 — keep the original fixed art and the water-particle canvas
+/* V0.10.35 — keep the original fixed art and the water-particle canvas
    on exactly the same cover/crop rectangle when the header auto-hides. */
 :root[data-header-autohide="true"] .pomo-scene[data-scene="cherry"] .cherry-light-surface{width:100%;height:max(100%,100dvh)}
 
-/* V0.10.33 — registro de lectura y panel personal Hevy */
+/* V0.10.35 — registro de lectura y panel personal Hevy */
 .reading-unit-switch{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;margin:7px 0 11px}
 .reading-unit-switch button{border:0;background:transparent;color:var(--muted);border-radius:7px;font-size:12px;padding:7px 3px;cursor:pointer}
 .reading-unit-switch button.active{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font-weight:700}
@@ -3540,7 +3540,7 @@ a.event-external:hover{border-color:var(--accent)}
 .explore-dialog #walking-panel{padding:0;background:none;border:0;box-shadow:none}.explore-dialog .native-activity-head h3{margin:0 0 5px}
 @media(max-width:720px){.hevy-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hevy-analysis{grid-template-columns:1fr}.hevy-source-actions{width:100%}.hevy-source-actions>*{flex:1}.hevy-source h2{font-size:1.2rem}.hevy-period label{width:100%}.hevy-period select{flex:1}}
 
-/* V0.10.33 — goal planning and calendar reminders, all platforms. */
+/* V0.10.35 — goal planning and calendar reminders, all platforms. */
 .goals-dashboard{display:grid;gap:16px;min-width:0}
 .goal-create-card{padding:24px;display:grid;gap:16px}
 .goal-create-card h2{margin:0 0 6px;font-size:clamp(20px,2.5vw,29px);letter-spacing:-.035em}
@@ -3646,7 +3646,7 @@ a.event-external:hover{border-color:var(--accent)}
 @media (min-width:600px){:root[data-native-android="true"] .today-dashboard .daily-metric-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:380px){:root[data-native-android="true"] .version-label{display:none}:root[data-native-android="true"] .android-bottom-nav button{font-size:9.5px}:root[data-native-android="true"] .main{padding-left:9px;padding-right:9px}}
 
-/* V0.10.33 — native mobile composition. No rules below affect PC or ordinary web. */
+/* V0.10.35 — native mobile composition. No rules below affect PC or ordinary web. */
 :root[data-native-android="true"]{
  --android-nav-height:78px;
  --mobile-radius:22px;--mobile-gap:14px;
@@ -3841,3 +3841,10 @@ a.event-external:hover{border-color:var(--accent)}
 @media(prefers-reduced-motion:reduce){
  :root[data-native-android="true"] :is(.android-more-sheet,.android-menu-scrim,.main.view-enter,.mobile-step-day,.android-bottom-nav button){animation:none!important;transition:none!important}
 }
+
+/* V0.10.35 — Android-only sensor verification. */
+:root[data-native-android="true"] .mobile-step-test-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border-radius:13px;font-size:13px;font-weight:650;color:var(--activity-green);border-color:color-mix(in srgb,var(--activity-green) 48%,var(--line));background:color-mix(in srgb,var(--activity-green) 7%,transparent)}
+
+/* Live Android step status; desktop layout is unchanged. */
+:root[data-native-android="true"] .mobile-live-step-label{font-size:10px;line-height:1.35;color:var(--activity-green);font-weight:600;overflow-wrap:anywhere}
+:root[data-native-android="true"] .mobile-live-step-label[hidden]{display:none!important}

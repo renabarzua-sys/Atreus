@@ -15,13 +15,64 @@ import java.util.UUID;
 public final class TrackingService extends Service implements SensorEventListener, LocationListener {
     static volatile boolean running=false, gpsRunning=false, gpsReady=false;
     static volatile String sensorSource="";
+    private static String serviceOwner="";
+    private static boolean detectorActive=false;
+    // A snapshot is immutable and published to the WebView bridge thread.
+    private static final class LiveSnapshot {
+        final String owner,day; final int confirmed,pending; final boolean individual;
+        LiveSnapshot(String owner,String day,int confirmed,int pending,boolean individual){
+            this.owner=owner;this.day=day;this.confirmed=confirmed;this.pending=pending;this.individual=individual;
+        }
+    }
+    private static volatile LiveSnapshot liveSnapshot;
+    private static Runnable liveObserver;
+    static String liveJson(String owner){
+        LiveSnapshot x=liveSnapshot;
+        if(x==null||owner==null||!owner.equals(x.owner))return "null";
+        try{return new JSONObject().put("owner",x.owner).put("day",x.day).put("confirmed",x.confirmed)
+            .put("pending",x.pending).put("individual",x.individual).toString();}
+        catch(JSONException ignored){return "null";}
+    }
+    // The Activity and sensor service both attach and publish on the main thread.
+    static void observeLive(Runnable listener){liveObserver=listener;notifyLive();}
+    static void removeLiveObserver(Runnable listener){if(liveObserver==listener)liveObserver=null;}
+    private static void notifyLive(){if(liveObserver!=null)try{liveObserver.run();}catch(RuntimeException ignored){}}
+    private LiveStepBalance liveBalance;
+    private String liveDay="";
+    private int liveConfirmed=0;
+    private void publishLive(boolean refreshConfirmed){
+        if(!running||!owner.equals(serviceOwner))return;
+        String day=ActivityStore.day(System.currentTimeMillis());
+        try{
+            if(refreshConfirmed||!day.equals(liveDay)){
+                liveConfirmed=db.read(owner,day).optInt("steps");
+                liveDay=day;
+            }
+            int pending=useCounter&&detectorRegistered&&liveBalance!=null?liveBalance.pending(day):0;
+            LiveSnapshot previous=liveSnapshot;
+            if(previous!=null&&previous.owner.equals(owner)&&previous.day.equals(day)&&previous.confirmed==liveConfirmed&&previous.pending==pending&&previous.individual==detectorRegistered)return;
+            liveSnapshot=new LiveSnapshot(owner,day,liveConfirmed,pending,detectorRegistered);notifyLive();
+        }catch(RuntimeException ignored){/* Existing confirmed storage is not changed. */}
+    }
+    private static StepProbe activeProbe;
+    private static Runnable probeChanged;
+    // Called only on the Android main thread. Identity prevents a stale dialog
+    // from ending another probe, and ownership prevents cross-account reads.
+    static StepProbe beginProbe(String owner,long ns,Runnable changed){
+        if(!running||owner==null||!owner.equals(serviceOwner))return null;
+        activeProbe=new StepProbe(owner,detectorActive,ns);probeChanged=changed;return activeProbe;
+    }
+    static boolean probeIsActive(StepProbe p){return running&&p!=null&&activeProbe==p&&p.owner.equals(serviceOwner);}
+    static void endProbe(StepProbe p){if(activeProbe==p){activeProbe=null;probeChanged=null;}}
+    private static void notifyProbe(){if(probeChanged!=null)try{probeChanged.run();}catch(RuntimeException ignored){}}
+    private static void closeProbe(){notifyProbe();activeProbe=null;probeChanged=null;}
     static volatile String detail="Registro automático detenido";
     static final String STOP="cl.copiplanner.mobile.STOP", START="cl.copiplanner.mobile.START", RESUME="cl.copiplanner.mobile.RESUME";
     static final int NOTIFICATION=914, CHANNEL_VERSION=1;
     private final Handler handler=new Handler(Looper.getMainLooper());
     private SensorManager sensors;private LocationManager locations;private ActivityStore db;
     private String owner="", activeDay="";private boolean useCounter=false,detectorRegistered=false,locationAllowed=false,initialized=false;
-    private long bootMarker,lastStepElapsed=0,motionStart=0,lastFixTime=0,lastFixElapsed=0,lastFixStepTotal=0,lastDetectorElapsed=0;
+    private long bootMarker,lastStepElapsed=0,motionStart=0,lastFixTime=0,lastFixElapsed=0,lastFixStepTotal=0,lastDetectorElapsed=0,lastDetectorEventNs=-1;
     private int recentSteps=0;
     private Location lastFix;
     private JSONObject activeRoute; private JSONArray activeSegment;
@@ -30,7 +81,7 @@ public final class TrackingService extends Service implements SensorEventListene
         if(!running)return;
         if(!owner.equals(new AuthVault(TrackingService.this).owner())||!TrackingPreference.ready(TrackingService.this,owner)){stopSelf();return;}
         if(gpsRunning&&SystemClock.elapsedRealtime()-lastStepElapsed>100_000L)stopGps();
-        ActivitySync.queue(TrackingService.this,owner);refreshNotification();handler.postDelayed(this,30_000L);
+        publishLive(true);ActivitySync.queue(TrackingService.this,owner);refreshNotification();handler.postDelayed(this,30_000L);
     }};
     @Override public IBinder onBind(Intent i){return null;}
     @Override public void onCreate(){super.onCreate();db=ActivityStore.get(this);sensors=(SensorManager)getSystemService(SENSOR_SERVICE);locations=(LocationManager)getSystemService(LOCATION_SERVICE);}
@@ -87,13 +138,13 @@ public final class TrackingService extends Service implements SensorEventListene
         // marker rather than risk interpreting a reset as a step increment.
         int boot=android.provider.Settings.Global.getInt(getContentResolver(),android.provider.Settings.Global.BOOT_COUNT,-1);
         bootMarker=boot>=0?boot:-(SystemClock.elapsedRealtime()+1L);
-        running=true;activeDay=ActivityStore.day(System.currentTimeMillis());
+        running=true;activeDay=ActivityStore.day(System.currentTimeMillis());liveBalance=new LiveStepBalance(SystemClock.elapsedRealtimeNanos());
         if(counter!=null)useCounter=sensors.registerListener(this,counter,SensorManager.SENSOR_DELAY_NORMAL,0);
         detectorRegistered=detector!=null&&sensors.registerListener(this,detector,SensorManager.SENSOR_DELAY_NORMAL,0);
         if(!useCounter&&!detectorRegistered){detail="No se pudo activar el sensor de pasos.";stopSelf();return START_NOT_STICKY;}
-        sensorSource=useCounter?"counter":"detector";
+        sensorSource=useCounter?"counter":"detector";serviceOwner=owner;detectorActive=detectorRegistered;
         if(!useCounter)db.clearCounter(owner);
-        initialized=true;setDetail();handler.post(tick);refreshNotification();return START_STICKY;
+        initialized=true;setDetail();publishLive(true);handler.post(tick);refreshNotification();return START_STICKY;
     }
     @Override public void onSensorChanged(SensorEvent e){
         if(!running||!TrackingPreference.enabled(this,owner)||!owner.equals(new AuthVault(this).owner()))return;
@@ -106,17 +157,30 @@ public final class TrackingService extends Service implements SensorEventListene
             if(type==Sensor.TYPE_STEP_COUNTER&&useCounter){
                 if(e.values.length==0||!Float.isFinite(e.values[0])||e.values[0]<0)return;
                 long current=Math.round((double)e.values[0]);
+                if(activeProbe!=null&&activeProbe.owner.equals(owner))activeProbe.counterEvent(current,e.timestamp);
                 delta=db.recordCounter(owner,day,bootMarker,current,eventElapsed);
+                // Reconcile ONLY after the SQLite counter transaction succeeds.
+                if(liveBalance!=null)liveBalance.counterCommitted(e.timestamp);
+                publishLive(true);
                 // Detector events are used as timely GPS triggers only, not
                 // counted again. If detector is quiet, the counter can trigger GPS.
                 if(recent&&delta>0&&(!detectorRegistered||now-lastDetectorElapsed>15_000L))motion(Math.min(delta,20));
             }else if(type==Sensor.TYPE_STEP_DETECTOR){
+                if(!detectorRegistered||e.values.length==0||!Float.isFinite(e.values[0])||e.values[0]<=0||e.timestamp<=lastDetectorEventNs)return;
+                lastDetectorEventNs=e.timestamp;
+                if(activeProbe!=null&&activeProbe.owner.equals(owner))activeProbe.detectorEvent(e.timestamp);
                 if(recent){lastDetectorElapsed=now;motion(1);}
                 if(!useCounter){
                     JSONObject row=db.read(owner,day);row.put("steps",Math.min(1_000_000,row.optInt("steps")+1));db.write(owner,day,row);
+                    publishLive(true);
+                }else if(liveBalance!=null&&liveBalance.detector(e.timestamp,day)){
+                    // Display the pulse immediately, but only the cumulative
+                    // sensor commits it to the durable daily total.
+                    publishLive(false);
                 }
             }
         }catch(Exception ex){detail="No se pudo guardar la actividad; los registros previos se conservan.";}
+        finally{if(activeProbe!=null&&activeProbe.owner.equals(owner))notifyProbe();}
     }
     private void motion(int steps){
         long now=SystemClock.elapsedRealtime();
@@ -180,7 +244,7 @@ public final class TrackingService extends Service implements SensorEventListene
     }
     private void refreshNotification(){if(running)try{getSystemService(NotificationManager.class).notify(NOTIFICATION,notification());}catch(Exception ignored){}}
     @Override public void onDestroy(){
-        running=false;gpsReady=false;sensorSource="";handler.removeCallbacksAndMessages(null);if(sensors!=null)sensors.unregisterListener(this);stopGps();
+        running=false;gpsReady=false;sensorSource="";detectorActive=false;serviceOwner="";liveSnapshot=null;notifyLive();closeProbe();handler.removeCallbacksAndMessages(null);if(sensors!=null)sensors.unregisterListener(this);stopGps();
         if(initialized)detail=TrackingPreference.enabled(this,owner)?"Registro en pausa · se reanudará cuando Android lo permita":"Registro automático detenido";initialized=false;stopForeground(STOP_FOREGROUND_REMOVE);ActivitySync.queue(this,owner);super.onDestroy();
     }
 }

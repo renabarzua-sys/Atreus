@@ -23,6 +23,9 @@ public final class MainActivity extends Activity {
     private static final String ORIGIN="https://appassets.androidplatform.net", HOME=ORIGIN+"/assets/index.html";
     private static final int PERMISSIONS=41, PICK_FILE=42, SAVE_BACKUP=43, REMINDER_PERMISSION=44;
     private volatile boolean immersive=false;private boolean visible=false,pendingTrackingGps=false;
+    private StepProbeDialog stepProbeDialog;
+    private final Runnable liveStepObserver=this::notifyLiveStepChanged;
+    private void notifyLiveStepChanged(){if(visible&&web!=null)web.evaluateJavascript("window.copiLiveStepsChanged && window.copiLiveStepsChanged()",null);}
     private NativeUpdater updater;private WebView web;private AuthVault auth;private ActivityStore activity;private ValueCallback<Uri[]> chooser;private String backup;
     @Override public void onCreate(Bundle b){
         super.onCreate(b);auth=new AuthVault(this);activity=ActivityStore.get(this);updater=new NativeUpdater(this);
@@ -161,11 +164,11 @@ public final class MainActivity extends Activity {
         if(auth!=null)TrackingPreference.disable(this,auth.owner());
         stopService(new Intent(this,TrackingService.class));
     }
-    @Override protected void onResume(){super.onResume();visible=true;applyImmersive();ReminderScheduler.schedule(this);
+    @Override protected void onResume(){super.onResume();visible=true;TrackingService.observeLive(liveStepObserver);applyImmersive();ReminderScheduler.schedule(this);
         if(auth!=null){ActivitySync.queue(this,auth.owner());if(web!=null)web.postDelayed(()->{if(visible)resumeTracking();},400);}
         if(web!=null)web.onResume();if(updater!=null)updater.resume();}
-    @Override protected void onPause(){visible=false;if(updater!=null)updater.pause();if(web!=null)web.onPause();super.onPause();}
-    @Override protected void onDestroy(){visible=false;if(updater!=null)updater.close();if(web!=null){web.removeJavascriptInterface("CopiNative");web.destroy();}super.onDestroy();}
+    @Override protected void onPause(){visible=false;TrackingService.removeLiveObserver(liveStepObserver);if(stepProbeDialog!=null){stepProbeDialog.close();stepProbeDialog=null;}if(updater!=null)updater.pause();if(web!=null)web.onPause();super.onPause();}
+    @Override protected void onDestroy(){visible=false;TrackingService.removeLiveObserver(liveStepObserver);if(stepProbeDialog!=null){stepProbeDialog.close();stepProbeDialog=null;}if(updater!=null)updater.close();if(web!=null){web.removeJavascriptInterface("CopiNative");web.destroy();}super.onDestroy();}
     @Override public void onBackPressed(){
         if(web==null){super.onBackPressed();return;}
         web.evaluateJavascript("window.copiAndroidBack && window.copiAndroidBack()",result->{
@@ -206,11 +209,17 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public String accessToken(String user){try{return auth.session(user).getString("access");}catch(Exception e){return "";}}
         @JavascriptInterface public void signOut(){ReminderScheduler.clear(MainActivity.this);TrackingPreference.disable(MainActivity.this,auth.owner());auth.clear();runOnUiThread(()->stopService(new Intent(MainActivity.this,TrackingService.class)));}
         @JavascriptInterface public void startTracking(){runOnUiThread(()->askTracking(false));}
+        @JavascriptInterface public void openStepTest(){runOnUiThread(()->{
+            if(isFinishing()||isDestroyed()||!visible)return;
+            if(stepProbeDialog!=null)stepProbeDialog.close();
+            stepProbeDialog=new StepProbeDialog(MainActivity.this,auth.owner());stepProbeDialog.open();
+        });}
         @JavascriptInterface public void enableGps(){runOnUiThread(()->askTracking(true));}
         @JavascriptInterface public void disableGps(){runOnUiThread(()->{
             String owner=auth.owner();if(TrackingPreference.enabled(MainActivity.this,owner)&&TrackingPreference.enable(MainActivity.this,owner,false))resumeTracking();
         });}
         @JavascriptInterface public void stopTracking(){runOnUiThread(()->MainActivity.this.stopTracking());}
+        @JavascriptInterface public String liveSteps(){return TrackingService.liveJson(auth.owner());}
         @JavascriptInterface public String status(){
             try{return new JSONObject().put("running",TrackingService.running).put("gps",TrackingService.gpsRunning).put("detail",TrackingService.detail)
                 .put("enabled",TrackingPreference.enabled(MainActivity.this,auth.owner())).put("gpsWanted",TrackingPreference.gps(MainActivity.this,auth.owner()))
