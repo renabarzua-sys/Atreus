@@ -8,6 +8,10 @@ import android.net.Uri;
 import android.os.*;
 import android.webkit.*;
 import android.view.View;
+import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
+import android.graphics.Insets;
 import android.widget.Toast;
 import androidx.webkit.WebViewAssetLoader;
 import java.util.*;
@@ -18,12 +22,22 @@ import org.json.*;
 public final class MainActivity extends Activity {
     private static final String ORIGIN="https://appassets.androidplatform.net", HOME=ORIGIN+"/assets/index.html";
     private static final int PERMISSIONS=41, PICK_FILE=42, SAVE_BACKUP=43, REMINDER_PERMISSION=44;
+    private volatile boolean immersive=false;private boolean visible=false,pendingTrackingGps=false;
     private NativeUpdater updater;private WebView web;private AuthVault auth;private ActivityStore activity;private ValueCallback<Uri[]> chooser;private String backup;
     @Override public void onCreate(Bundle b){
         super.onCreate(b);auth=new AuthVault(this);activity=ActivityStore.get(this);updater=new NativeUpdater(this);
         // Android 15 edge-to-edge: keep the app clear of system bars.
-        web=new WebView(this);setContentView(web);
-        if(Build.VERSION.SDK_INT>=30)web.setOnApplyWindowInsetsListener((v,i)->{android.graphics.Insets bars=i.getInsets(android.view.WindowInsets.Type.systemBars());v.setPadding(bars.left,bars.top,bars.right,bars.bottom);return i;});
+        if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
+        web=new WebView(this);web.setBackgroundColor(0xff142a27);setContentView(web);
+        immersive=getPreferences(MODE_PRIVATE).getBoolean("immersive",false);
+        if(Build.VERSION.SDK_INT>=30)web.setOnApplyWindowInsetsListener((v,i)->{
+            Insets bars=i.getInsets(WindowInsets.Type.systemBars());
+            Insets cutout=i.getInsetsIgnoringVisibility(WindowInsets.Type.displayCutout());
+            Insets ime=i.getInsets(WindowInsets.Type.ime());
+            v.setPadding(Math.max(bars.left,cutout.left),Math.max(bars.top,cutout.top),Math.max(bars.right,cutout.right),Math.max(Math.max(bars.bottom,cutout.bottom),ime.bottom));
+            return i;
+        });
+        applyImmersive();
         WebSettings s=web.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(true);s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);s.setMediaPlaybackRequiresUserGesture(true);s.setSupportMultipleWindows(false);
         s.setAllowFileAccessFromFileURLs(false);s.setAllowUniversalAccessFromFileURLs(false);
         WebView.setWebContentsDebuggingEnabled(false);
@@ -78,35 +92,96 @@ public final class MainActivity extends Activity {
         }catch(Exception e){return null;}
     }
     private boolean granted(String p){return checkSelfPermission(p)==PackageManager.PERMISSION_GRANTED;}
-    private void askTracking(){
-        if(auth.owner().isEmpty()){Toast.makeText(this,"Inicia sesión primero con tu cuenta de CopiPlanner.",Toast.LENGTH_LONG).show();return;}
-        if(TrackingService.running){Toast.makeText(this,"El registro ya está activo.",Toast.LENGTH_SHORT).show();return;}
-        new AlertDialog.Builder(this).setTitle("Registro automático")
-            .setMessage("CopiPlanner contará pasos y activará el GPS cuando detecte una caminata. Verás una notificación continua; puedes detenerlo cuando quieras. Si autorizas ubicación, las rutas se guardan en esta cuenta y se sincronizan con tu PC. Los pasos sin GPS se convertirán en una distancia aproximada. No se registra tras forzar la detención o reiniciar el teléfono hasta activarlo otra vez.")
-            .setNegativeButton("Cancelar",null).setPositiveButton("Activar",(d,b)->requestTrackingPermissions()).show();
+    private void notifyFullscreen(){if(web!=null)web.evaluateJavascript("window.copiNativeFullscreenChanged && window.copiNativeFullscreenChanged("+immersive+")",null);}
+    private void applyImmersive(){
+        Window window=getWindow();
+        if(Build.VERSION.SDK_INT>=30){
+            WindowInsetsController controls=window.getInsetsController();
+            if(controls!=null){
+                controls.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                if(immersive)controls.hide(WindowInsets.Type.systemBars());else controls.show(WindowInsets.Type.systemBars());
+            }
+        }else{
+            window.getDecorView().setSystemUiVisibility(immersive?View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY:0);
+        }
+        if(web!=null)web.requestApplyInsets();
     }
-    private void requestTrackingPermissions(){
+    private void setImmersive(boolean enabled){
+        immersive=enabled;getPreferences(MODE_PRIVATE).edit().putBoolean("immersive",enabled).apply();
+        applyImmersive();notifyFullscreen();
+    }
+    @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);if(hasFocus&&immersive)applyImmersive();}
+    private void askTracking(boolean forceGps){
+        String owner=auth.owner();
+        if(owner.isEmpty()){Toast.makeText(this,"Inicia sesión para guardar y sincronizar tus pasos.",Toast.LENGTH_LONG).show();return;}
+        if(!TrackingPreference.hasSensor(this)){Toast.makeText(this,"Este teléfono no ofrece sensor de pasos compatible.",Toast.LENGTH_LONG).show();return;}
+        if(forceGps&&TrackingPreference.enabled(this,owner)){
+            new AlertDialog.Builder(this).setTitle("Mapas de caminatas").setMessage("Si permites ubicación precisa, CopiPlanner iniciará GPS al detectar una caminata y guardará tu ruta. Puedes continuar contando pasos sin GPS.")
+                .setNegativeButton("Cancelar",null).setPositiveButton("Activar GPS",(d,b)->requestTrackingPermissions(true)).show();return;
+        }
+        if(TrackingPreference.ready(this,owner)){resumeTracking();return;}
+        new AlertDialog.Builder(this).setTitle("Tus pasos, automáticamente")
+            .setMessage("Actívalo una sola vez. El teléfono contará pasos con su sensor y conservará los registros aunque bloquees la pantalla. El servicio muestra una notificación y puedes pausarlo cuando quieras. Tras un reinicio se intentará reanudar el conteo. El GPS es opcional; se sincroniza únicamente con tu cuenta.")
+            .setNegativeButton("Ahora no",null)
+            .setNeutralButton("Solo pasos",(d,b)->requestTrackingPermissions(false))
+            .setPositiveButton("Pasos y mapas",(d,b)->requestTrackingPermissions(true)).show();
+    }
+    private void requestTrackingPermissions(boolean gps){
+        pendingTrackingGps=gps;
         ArrayList<String> p=new ArrayList<>();
         if(Build.VERSION.SDK_INT>=29&&!granted(Manifest.permission.ACTIVITY_RECOGNITION))p.add(Manifest.permission.ACTIVITY_RECOGNITION);
-        if(!granted(Manifest.permission.ACCESS_FINE_LOCATION)){p.add(Manifest.permission.ACCESS_FINE_LOCATION);p.add(Manifest.permission.ACCESS_COARSE_LOCATION);}
+        if(gps&&!granted(Manifest.permission.ACCESS_FINE_LOCATION)){p.add(Manifest.permission.ACCESS_FINE_LOCATION);p.add(Manifest.permission.ACCESS_COARSE_LOCATION);}
         if(Build.VERSION.SDK_INT>=33&&!granted(Manifest.permission.POST_NOTIFICATIONS))p.add(Manifest.permission.POST_NOTIFICATIONS);
-        if(p.isEmpty())startTracking();else requestPermissions(p.toArray(new String[0]),PERMISSIONS);
+        if(p.isEmpty())enableTracking();else requestPermissions(p.toArray(new String[0]),PERMISSIONS);
     }
-    @Override public void onRequestPermissionsResult(int r,String[] permissions,int[] results){super.onRequestPermissionsResult(r,permissions,results);if(r==PERMISSIONS)startTracking();if(r==REMINDER_PERMISSION)ReminderScheduler.schedule(this);}
-    private void startTracking(){
-        if((Build.VERSION.SDK_INT>=29&&!granted(Manifest.permission.ACTIVITY_RECOGNITION))||(Build.VERSION.SDK_INT>=33&&!granted(Manifest.permission.POST_NOTIFICATIONS))){Toast.makeText(this,"Permite actividad física y notificaciones para activar el registro.",Toast.LENGTH_LONG).show();return;}
-        try{startForegroundService(new Intent(this,TrackingService.class).setAction(TrackingService.START));}catch(Exception e){Toast.makeText(this,"Android no pudo iniciar el registro. Reabre la aplicación.",Toast.LENGTH_LONG).show();}
+    @Override public void onRequestPermissionsResult(int r,String[] permissions,int[] results){
+        super.onRequestPermissionsResult(r,permissions,results);
+        if(r==PERMISSIONS)enableTracking();
+        if(r==REMINDER_PERMISSION)ReminderScheduler.schedule(this);
     }
-    @Override protected void onResume(){super.onResume();ReminderScheduler.schedule(this);if(auth!=null)ActivitySync.queue(this,auth.owner());if(web!=null)web.onResume();if(updater!=null)updater.resume();}
-    @Override protected void onPause(){if(updater!=null)updater.pause();if(web!=null)web.onPause();super.onPause();}
-    @Override protected void onDestroy(){if(updater!=null)updater.close();if(web!=null){web.removeJavascriptInterface("CopiNative");web.destroy();}super.onDestroy();}
-    @Override public void onBackPressed(){if(web.canGoBack())web.goBack();else super.onBackPressed();}
+    private void enableTracking(){
+        String owner=auth.owner();
+        if(!TrackingPreference.stepPermission(this)||!TrackingPreference.noticePermission(this)){
+            new AlertDialog.Builder(this).setTitle("Permisos necesarios").setMessage("Permite Actividad física y Notificaciones en Ajustes de Android para mantener el registro visible.")
+                .setNegativeButton("Cerrar",null).setPositiveButton("Abrir ajustes",(d,b)->{
+                    try{startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())));}catch(Exception ignored){}
+                }).show();return;
+        }
+        if(!TrackingPreference.enable(this,owner,pendingTrackingGps)){Toast.makeText(this,"No se pudo guardar la configuración.",Toast.LENGTH_SHORT).show();return;}
+        if(pendingTrackingGps&&!granted(Manifest.permission.ACCESS_FINE_LOCATION))Toast.makeText(this,"Pasos activados. El GPS necesita ubicación precisa.",Toast.LENGTH_LONG).show();
+        resumeTracking();
+    }
+    private void resumeTracking(){
+        if(auth==null||!TrackingPreference.ready(this,auth.owner()))return;
+        // The visible Activity may add location to a health-only service after reboot.
+        try{startForegroundService(new Intent(this,TrackingService.class).setAction(TrackingService.START));}
+        catch(RuntimeException e){Toast.makeText(this,"Android no pudo activar el registro. Reabre la app para reintentar.",Toast.LENGTH_SHORT).show();}
+    }
+    private void stopTracking(){
+        if(auth!=null)TrackingPreference.disable(this,auth.owner());
+        stopService(new Intent(this,TrackingService.class));
+    }
+    @Override protected void onResume(){super.onResume();visible=true;applyImmersive();ReminderScheduler.schedule(this);
+        if(auth!=null){ActivitySync.queue(this,auth.owner());if(web!=null)web.postDelayed(()->{if(visible)resumeTracking();},400);}
+        if(web!=null)web.onResume();if(updater!=null)updater.resume();}
+    @Override protected void onPause(){visible=false;if(updater!=null)updater.pause();if(web!=null)web.onPause();super.onPause();}
+    @Override protected void onDestroy(){visible=false;if(updater!=null)updater.close();if(web!=null){web.removeJavascriptInterface("CopiNative");web.destroy();}super.onDestroy();}
+    @Override public void onBackPressed(){
+        if(web==null){super.onBackPressed();return;}
+        web.evaluateJavascript("window.copiAndroidBack && window.copiAndroidBack()",result->{
+            if("true".equals(result))return;
+            if(immersive){setImmersive(false);return;}
+            if(web.canGoBack())web.goBack();else super.onBackPressed();
+        });
+    }
     @Override protected void onActivityResult(int r,int result,Intent data){
         super.onActivityResult(r,result,data);
         if(r==PICK_FILE&&chooser!=null){chooser.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));chooser=null;}
         if(r==SAVE_BACKUP){String content=backup;backup=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null&&content!=null){try(OutputStream out=getContentResolver().openOutputStream(data.getData(),"w")){if(out==null)throw new IOException();out.write(content.getBytes(StandardCharsets.UTF_8));Toast.makeText(this,"Respaldo guardado.",Toast.LENGTH_SHORT).show();}catch(Exception e){Toast.makeText(this,"No se pudo guardar el respaldo.",Toast.LENGTH_LONG).show();}}}
     }
     public final class Bridge{
+        @JavascriptInterface public boolean isFullscreen(){return immersive;}
+        @JavascriptInterface public void setFullscreen(boolean enabled){runOnUiThread(()->MainActivity.this.setImmersive(enabled));}
         @JavascriptInterface public boolean replaceReminders(String owner,String rows){return ReminderScheduler.replace(MainActivity.this,owner,rows);}
         @JavascriptInterface public boolean remindersAllowed(){return ReminderScheduler.allowed(MainActivity.this);}
         @JavascriptInterface public void requestReminderPermission(){runOnUiThread(()->{
@@ -124,16 +199,23 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void checkForUpdates(){runOnUiThread(()->updater.check(true));}
         @JavascriptInterface public void updatePreferences(){runOnUiThread(()->updater.preferences());}
         @JavascriptInterface public String bindSession(String url,String api,String user,String access,String refresh,long expires){
-            try{String previous=auth.owner();if(!previous.isEmpty()&&!previous.equals(user)){runOnUiThread(()->stopService(new Intent(MainActivity.this,TrackingService.class)));}
+            try{String previous=auth.owner();if(!previous.isEmpty()&&!previous.equals(user)){TrackingPreference.disable(MainActivity.this,previous);runOnUiThread(()->stopService(new Intent(MainActivity.this,TrackingService.class)));}
                 auth.bind(url,api,user,access,refresh,expires);if(!previous.equals(user))ReminderScheduler.clear(MainActivity.this);ActivitySync.queue(MainActivity.this,user);return "ok";
             }catch(Exception e){return "No se pudo guardar la sesión nativa.";}
         }
         @JavascriptInterface public String accessToken(String user){try{return auth.session(user).getString("access");}catch(Exception e){return "";}}
-        @JavascriptInterface public void signOut(){ReminderScheduler.clear(MainActivity.this);auth.clear();runOnUiThread(()->stopService(new Intent(MainActivity.this,TrackingService.class)));}
-        @JavascriptInterface public void startTracking(){runOnUiThread(()->askTracking());}
-        @JavascriptInterface public void stopTracking(){runOnUiThread(()->stopService(new Intent(MainActivity.this,TrackingService.class)));}
+        @JavascriptInterface public void signOut(){ReminderScheduler.clear(MainActivity.this);TrackingPreference.disable(MainActivity.this,auth.owner());auth.clear();runOnUiThread(()->stopService(new Intent(MainActivity.this,TrackingService.class)));}
+        @JavascriptInterface public void startTracking(){runOnUiThread(()->askTracking(false));}
+        @JavascriptInterface public void enableGps(){runOnUiThread(()->askTracking(true));}
+        @JavascriptInterface public void disableGps(){runOnUiThread(()->{
+            String owner=auth.owner();if(TrackingPreference.enabled(MainActivity.this,owner)&&TrackingPreference.enable(MainActivity.this,owner,false))resumeTracking();
+        });}
+        @JavascriptInterface public void stopTracking(){runOnUiThread(()->MainActivity.this.stopTracking());}
         @JavascriptInterface public String status(){
             try{return new JSONObject().put("running",TrackingService.running).put("gps",TrackingService.gpsRunning).put("detail",TrackingService.detail)
+                .put("enabled",TrackingPreference.enabled(MainActivity.this,auth.owner())).put("gpsWanted",TrackingPreference.gps(MainActivity.this,auth.owner()))
+                .put("gpsReady",TrackingService.gpsReady).put("sensor",TrackingService.sensorSource).put("sensorAvailable",TrackingPreference.hasSensor(MainActivity.this))
+                .put("stepPermission",TrackingPreference.stepPermission(MainActivity.this)).put("notificationPermission",TrackingPreference.noticePermission(MainActivity.this))
                 .put("sync",ActivitySync.status).put("owner",auth.owner()).put("device_id",activity.device()).put("location",granted(Manifest.permission.ACCESS_FINE_LOCATION)).toString();}
             catch(Exception e){return "{}";}
         }

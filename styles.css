@@ -3460,12 +3460,12 @@ a.event-external:hover{border-color:var(--accent)}
  .lift-library-row .lift-thumb,.lift-exercise-head .lift-thumb{width:64px;height:64px}
 }
 
-/* V0.10.32 — Jardín de sakura. Cuatro imágenes originales, luz real y
+/* V0.10.33 — Jardín de sakura. Cuatro imágenes originales, luz real y
    ambiente vivo sin oscurecer la foto con filtros. Compartido con Hoy. */
 :is(.pomo-scene,#today-hero):not([data-scene="cherry"]) .cherry-light-picker{display:none}
 .cherry-light-surface{display:none;position:absolute;inset:0;z-index:-3;pointer-events:none;overflow:hidden}
 :is(.pomo-scene,#today-hero)[data-scene="cherry"]{
- --scene-image:url("pomo-cherry.png?v=0.10.32");--scene-base:#3b3240;
+ --scene-image:url("pomo-cherry.png?v=0.10.33");--scene-base:#3b3240;
  --scene-highlight:#ffe0e9;--pomo-fg:#fff7fa;--pomo-muted:#f1dce7;
  --pomo-line:#ffcedc48;--light-primary:#f2b0ca;--light-secondary:#e889ab;
  --cherry-x:50%;--cherry-y:50%;
@@ -3477,10 +3477,10 @@ a.event-external:hover{border-color:var(--accent)}
  position:absolute;inset:0;pointer-events:none;opacity:0;
  background-size:cover;background-position:var(--cherry-x,50%) var(--cherry-y,50%);background-repeat:no-repeat
 }
-.cherry-light-day{opacity:1;background-image:url("pomo-cherry.png?v=0.10.32")}
-.cherry-light-morning{opacity:var(--cherry-mix-morning,0);background-image:url("pomo-cherry-morning.png?v=0.10.32")}
-.cherry-light-evening{opacity:var(--cherry-mix-evening,0);background-image:url("pomo-cherry-evening.png?v=0.10.32")}
-.cherry-light-night{opacity:var(--cherry-mix-night,0);background-image:url("pomo-cherry-night.png?v=0.10.32")}
+.cherry-light-day{opacity:1;background-image:url("pomo-cherry.png?v=0.10.33")}
+.cherry-light-morning{opacity:var(--cherry-mix-morning,0);background-image:url("pomo-cherry-morning.png?v=0.10.33")}
+.cherry-light-evening{opacity:var(--cherry-mix-evening,0);background-image:url("pomo-cherry-evening.png?v=0.10.33")}
+.cherry-light-night{opacity:var(--cherry-mix-night,0);background-image:url("pomo-cherry-night.png?v=0.10.33")}
 :is(.pomo-scene,#today-hero)[data-scene="cherry"] :is(.pomo-pond-background,.date-scene-image){background-position:var(--cherry-x) var(--cherry-y);filter:none}
 .pomo-scene[data-scene="cherry"] .pomo-pond-shade{
  background:radial-gradient(ellipse at 50% 49%,#20132152 0%,#25182636 28%,transparent 67%),linear-gradient(180deg,#1d172d55,transparent 20%,transparent 82%,#1d17252b)
@@ -3503,7 +3503,7 @@ a.event-external:hover{border-color:var(--accent)}
 .pomo-scene[data-scene="cherry"] .pomo-session-dots i.done,.pomo-scene[data-scene="cherry"] .pomo-status i.running{background:#f3b7ce;border-color:#f3b7ce;box-shadow:0 0 8px #f3b7ce70}
 .pomo-scene[data-scene="cherry"] .pomo-settings-panel{--text:#fff1f6;--muted:#edcfdf;--bg:#2c1e30;--panel:#442a42;--panel2:#50354a;--line:#9a6a86;--accent:#f3b7ce;--on-accent:#43263a;background:linear-gradient(160deg,#4a3046fa,#2b1e30fa);border-color:#f3b7ce65}
 
-/* V0.10.32: original artwork is fixed; only overlay particles move. */
+/* V0.10.33: original artwork is fixed; only overlay particles move. */
 :root[data-motion="full"] :is(.pomo-scene,#today-hero)[data-scene="cherry"][data-animate="true"] .cherry-light-band{transition:opacity 2s ease}
 @media(max-width:600px){
  :is(.pomo-scene,#today-hero)[data-scene="cherry"]{--cherry-x:32%}
@@ -3513,11 +3513,11 @@ a.event-external:hover{border-color:var(--accent)}
 }
 @media(max-width:360px){.cherry-light-picker select{max-width:111px}#today-hero[data-scene="cherry"] .date-scene-picker select{max-width:100px}}
 
-/* V0.10.32 — keep the original fixed art and the water-particle canvas
+/* V0.10.33 — keep the original fixed art and the water-particle canvas
    on exactly the same cover/crop rectangle when the header auto-hides. */
 :root[data-header-autohide="true"] .pomo-scene[data-scene="cherry"] .cherry-light-surface{width:100%;height:max(100%,100dvh)}
 
-/* V0.10.32 — registro de lectura y panel personal Hevy */
+/* V0.10.33 — registro de lectura y panel personal Hevy */
 .reading-unit-switch{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1px solid var(--line);border-radius:10px;margin:7px 0 11px}
 .reading-unit-switch button{border:0;background:transparent;color:var(--muted);border-radius:7px;font-size:12px;padding:7px 3px;cursor:pointer}
 .reading-unit-switch button.active{background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);font-weight:700}
@@ -3540,7 +3540,7 @@ a.event-external:hover{border-color:var(--accent)}
 .explore-dialog #walking-panel{padding:0;background:none;border:0;box-shadow:none}.explore-dialog .native-activity-head h3{margin:0 0 5px}
 @media(max-width:720px){.hevy-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.hevy-analysis{grid-template-columns:1fr}.hevy-source-actions{width:100%}.hevy-source-actions>*{flex:1}.hevy-source h2{font-size:1.2rem}.hevy-period label{width:100%}.hevy-period select{flex:1}}
 
-/* V0.10.32 — goal planning and calendar reminders, all platforms. */
+/* V0.10.33 — goal planning and calendar reminders, all platforms. */
 .goals-dashboard{display:grid;gap:16px;min-width:0}
 .goal-create-card{padding:24px;display:grid;gap:16px}
 .goal-create-card h2{margin:0 0 6px;font-size:clamp(20px,2.5vw,29px);letter-spacing:-.035em}
@@ -3645,3 +3645,199 @@ a.event-external:hover{border-color:var(--accent)}
 :root[data-native-android="true"] #modal .modal-form button{min-height:44px}
 @media (min-width:600px){:root[data-native-android="true"] .today-dashboard .daily-metric-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:380px){:root[data-native-android="true"] .version-label{display:none}:root[data-native-android="true"] .android-bottom-nav button{font-size:9.5px}:root[data-native-android="true"] .main{padding-left:9px;padding-right:9px}}
+
+/* V0.10.33 — native mobile composition. No rules below affect PC or ordinary web. */
+:root[data-native-android="true"]{
+ --android-nav-height:78px;
+ --mobile-radius:22px;--mobile-gap:14px;
+ --mobile-surface:color-mix(in srgb,var(--panel) 91%,var(--bg));
+ --mobile-border:color-mix(in srgb,var(--line) 72%,transparent);
+ --activity-green:color-mix(in srgb,#58bc98 82%,var(--text));
+}
+:root[data-native-android="true"] body{overscroll-behavior-y:contain}
+:root[data-native-android="true"] .app-header{
+ background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px);
+ border-bottom:1px solid color-mix(in srgb,var(--line) 45%,transparent);
+ box-shadow:none
+}
+:root[data-native-android="true"] .app-header-inner{height:auto;min-height:62px;padding:9px 17px;gap:10px}
+:root[data-native-android="true"] .brand-home{gap:9px;min-height:44px}
+:root[data-native-android="true"] .brand-name{font-size:17px;font-weight:740;letter-spacing:-.035em}
+:root[data-native-android="true"] .version-label{display:none}
+:root[data-native-android="true"] .header-tools{gap:6px;flex-shrink:0}
+:root[data-native-android="true"] .header-tools :is(.day-night-toggle,.app-fullscreen-toggle){
+ display:grid!important;place-items:center;width:43px;height:43px;min-height:43px;min-width:43px;
+ border:1px solid var(--mobile-border);background:var(--mobile-surface);border-radius:14px;padding:0;color:var(--text)
+}
+:root[data-native-android="true"] .header-tools :is(.top-mode-glyph,.top-fullscreen-glyph,.side-fullscreen-label,.mode-label){display:none!important}
+:root[data-native-android="true"] .header-tools :is(.day-night-toggle,.app-fullscreen-toggle) .side-nav-icon{display:block;width:21px;height:21px}
+:root[data-native-android="true"] .main:not(.pomo-view){
+ max-width:780px;padding:18px 15px calc(var(--android-nav-height) + 38px + env(safe-area-inset-bottom,0px));margin:0 auto
+}
+:root[data-native-android="true"] .topbar{margin:0 1px 16px;gap:11px;align-items:center}
+:root[data-native-android="true"] .topbar h1{font-size:clamp(25px,6.5vw,34px);font-weight:740;line-height:1.13;letter-spacing:-.048em}
+:root[data-native-android="true"] .topbar p{margin-top:4px;line-height:1.48;max-width:45ch;font-size:12px}
+:root[data-native-android="true"] .topbar .top-actions>.btn{min-height:42px;border-radius:13px;font-size:12px;flex:none}
+:root[data-native-android="true"] .main[data-view="today"] .topbar{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+:root[data-native-android="true"] .main[data-view="today"] .topbar p{display:none}
+:root[data-native-android="true"] .main[data-view="today"] .top-actions{width:100%;display:flex;justify-content:space-between}
+:root[data-native-android="true"] .date-navigation{display:flex;align-items:center;gap:3px;border-radius:14px;padding:2px;background:var(--mobile-surface);border:1px solid var(--mobile-border)}
+:root[data-native-android="true"] .date-navigation button{display:grid;place-items:center;min-width:37px;height:38px;min-height:38px;border:0;background:transparent;font-size:21px;border-radius:10px}
+:root[data-native-android="true"] .date-navigation input{max-width:132px;background:transparent;border:0;font-size:13px;height:38px;padding:4px 0}
+:root[data-native-android="true"] .mobile-home{display:flex;flex-direction:column;gap:var(--mobile-gap);min-width:0}
+:root[data-native-android="true"] .mobile-home>.card,:root[data-native-android="true"] .mobile-home .mobile-health-grid>.card,
+:root[data-native-android="true"] .mobile-home .daily-goal-calendar{
+ border-radius:var(--mobile-radius);border-color:var(--mobile-border);box-shadow:0 4px 16px #0000000a;min-width:0
+}
+:root[data-native-android="true"] .mobile-home .card:not(#today-hero){background:var(--mobile-surface);padding:17px}
+:root[data-native-android="true"] #today-hero{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:9px;min-height:218px;
+ min-width:0;width:100%;padding:19px 17px 17px;border-radius:25px;overflow:hidden;
+}
+:root[data-native-android="true"] #today-hero .date-scene-copy{align-self:end;min-width:0}
+:root[data-native-android="true"] #today-hero .eyebrow{font-size:10px;letter-spacing:.12em;margin-bottom:5px}
+:root[data-native-android="true"] #today-hero .date-number{font-family:inherit;font-size:clamp(36px,10vw,54px);font-weight:760;line-height:1.03;letter-spacing:-.055em;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+:root[data-native-android="true"] #today-hero .date-number span{font-size:clamp(18px,5.1vw,29px);font-weight:640;letter-spacing:-.036em}
+:root[data-native-android="true"] #today-hero .hero-chile-clock{margin-top:9px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+:root[data-native-android="true"] #today-hero .chile-clock-time{font-size:30px;font-weight:680;line-height:1;letter-spacing:-.045em}
+:root[data-native-android="true"] #today-hero .chile-clock-time small{font-size:14px;letter-spacing:0}
+:root[data-native-android="true"] #today-hero .chile-clock-zone{font-size:10px;gap:4px;white-space:normal}
+:root[data-native-android="true"] #today-hero .date-scene-copy p{margin-top:9px;font-size:12px}
+:root[data-native-android="true"] #today-hero .date-scene-side{min-width:0;max-width:104px;align-items:flex-end;gap:7px}
+:root[data-native-android="true"] #today-hero .date-scene-side .ring{width:70px;height:70px;padding:5px;margin:0 auto}
+:root[data-native-android="true"] #today-hero .date-scene-side .ring strong{font-size:23px}
+:root[data-native-android="true"] #today-hero .date-scene-side .ring small{font-size:9px}
+:root[data-native-android="true"] #today-hero .date-scene-picker{width:100%;margin:0;gap:3px}
+:root[data-native-android="true"] #today-hero .date-scene-picker span{font-size:10px}
+:root[data-native-android="true"] #today-hero .date-scene-picker select{min-width:0;max-width:104px;width:100%;font-size:11px;padding:7px 4px;border-radius:9px;height:auto;min-height:31px}
+:root[data-native-android="true"] .mobile-movement{display:grid;gap:15px;overflow:hidden;background:
+ radial-gradient(ellipse at 98% 0%,color-mix(in srgb,#41b694 17%,transparent),transparent 57%),var(--mobile-surface)!important}
+:root[data-native-android="true"] .mobile-movement-head{display:flex;align-items:center;gap:9px;min-width:0}
+:root[data-native-android="true"] .mobile-activity-icon{height:39px;width:39px;display:grid;place-items:center;background:color-mix(in srgb,#4abf9a 18%,transparent);border-radius:13px;color:var(--activity-green);font-size:24px;font-weight:700;flex-shrink:0}
+:root[data-native-android="true"] .mobile-movement-head h2{margin:0;font-size:16px;font-weight:700;letter-spacing:-.025em}
+:root[data-native-android="true"] .mobile-movement-head small{color:var(--muted);font-size:11px}
+:root[data-native-android="true"] .mobile-activity-status{margin-left:auto;display:flex;align-items:center;gap:6px;max-width:116px;line-height:1.22;font-size:10px;color:var(--muted)}
+:root[data-native-android="true"] .mobile-activity-status i{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
+:root[data-native-android="true"] .mobile-activity-status.on{color:var(--activity-green)}
+:root[data-native-android="true"] .mobile-activity-status.on i{background:var(--activity-green);box-shadow:0 0 0 3px #58bc9825}
+:root[data-native-android="true"] .mobile-activity-status.paused i{background:#cfa260}
+:root[data-native-android="true"] .mobile-step-main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);gap:12px;align-items:end}
+:root[data-native-android="true"] .mobile-step-main>div{min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1}
+:root[data-native-android="true"] .mobile-step-main .mobile-step-label{font-size:11px;color:var(--muted);font-weight:600}
+:root[data-native-android="true"] .mobile-step-number{font-size:clamp(39px,10vw,53px);font-weight:740;letter-spacing:-.065em;font-variant-numeric:tabular-nums;color:var(--activity-green);line-height:1.1;overflow-wrap:anywhere}
+:root[data-native-android="true"] .mobile-dist-main{padding:0 0 6px 11px;border-left:1px solid var(--mobile-border)}
+:root[data-native-android="true"] .mobile-dist-main strong{font-size:clamp(23px,6.8vw,34px);letter-spacing:-.05em;font-weight:720;color:var(--text);overflow-wrap:anywhere;line-height:1.15}
+:root[data-native-android="true"] .mobile-dist-main strong small{font-size:12px;color:var(--muted);letter-spacing:0}
+:root[data-native-android="true"] .mobile-step-history{border-top:1px solid var(--mobile-border);padding-top:10px}
+:root[data-native-android="true"] .mobile-history-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);gap:7px}
+:root[data-native-android="true"] .mobile-history-head .subtle{padding:3px 0;color:var(--activity-green);font-size:11px;border:0;min-height:26px}
+:root[data-native-android="true"] .mobile-step-chart{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;padding-top:4px}
+:root[data-native-android="true"] .mobile-step-day{display:grid;justify-items:center;gap:7px;padding:0 2px 4px;min-height:70px;border:0;background:transparent;color:var(--muted);border-radius:9px;font-size:10px}
+:root[data-native-android="true"] .mobile-step-day.current{color:var(--text);font-weight:700}
+:root[data-native-android="true"] .mobile-step-bar{height:49px;width:100%;max-width:24px;position:relative;background:color-mix(in srgb,var(--line) 40%,transparent);border-radius:8px;overflow:hidden}
+:root[data-native-android="true"] .mobile-step-bar i{position:absolute;bottom:0;left:0;right:0;height:var(--step-height);min-height:0;border-radius:8px;background:color-mix(in srgb,var(--activity-green) 57%,transparent);transform-origin:bottom}
+:root[data-native-android="true"] .mobile-step-day.current .mobile-step-bar i{background:linear-gradient(0deg,#37987b,var(--activity-green))}
+:root[data-native-android="true"] .mobile-movement-detail{display:grid;grid-template-columns:1fr 1fr;gap:10px;color:var(--muted);font-size:11px}
+:root[data-native-android="true"] .mobile-movement-detail span{display:flex;flex-direction:column;gap:3px;min-width:0}
+:root[data-native-android="true"] .mobile-movement-detail b{color:var(--text);font-weight:650;font-size:14px}
+:root[data-native-android="true"] .mobile-movement-controls{display:flex;gap:6px;flex-wrap:wrap}
+:root[data-native-android="true"] .mobile-movement-controls button{min-height:44px;flex:1;border-radius:13px;font-size:12px;padding:8px 9px;white-space:nowrap}
+:root[data-native-android="true"] .mobile-tracking-extra{justify-self:start;font-size:12px;min-height:36px;color:var(--activity-green);padding:0}
+:root[data-native-android="true"] .mobile-activity-info{font-size:11px;line-height:1.45;color:var(--muted);margin:0}
+:root[data-native-android="true"] .mobile-section{min-width:0}
+:root[data-native-android="true"] .mobile-section-title{margin:0 2px 10px;display:flex;align-items:center;justify-content:space-between}
+:root[data-native-android="true"] .mobile-section-title h2{font-size:21px;letter-spacing:-.04em;margin:0}
+:root[data-native-android="true"] .mobile-health-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-width:0}
+:root[data-native-android="true"] .mobile-home .mobile-health-grid>.card{padding:13px;min-height:0}
+:root[data-native-android="true"] .mobile-health-grid .mobile-reading{grid-column:1/-1}
+:root[data-native-android="true"] .mobile-health-grid .card-head{margin:0 0 11px}
+:root[data-native-android="true"] .mobile-health-grid .card-head h2{font-size:15px;letter-spacing:-.015em}
+:root[data-native-android="true"] .mobile-health-grid .card-icon{width:25px;height:25px;font-size:13px}
+:root[data-native-android="true"] .mobile-health-grid .water-mode{gap:3px;margin:0 0 7px}
+:root[data-native-android="true"] .mobile-health-grid .water-mode button{padding:5px 4px;font-size:11px;min-height:34px}
+:root[data-native-android="true"] .mobile-health-grid .water-visual-row{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:0}
+:root[data-native-android="true"] .mobile-health-grid .water-visual-row .bottle-visual{width:43px;height:88px;transform:none}
+:root[data-native-android="true"] .mobile-health-grid .bottle-cap{width:23px;height:9px}:root[data-native-android="true"] .mobile-health-grid .bottle-neck{width:20px;height:8px}:root[data-native-android="true"] .mobile-health-grid .bottle-body{height:71px;border-radius:15px 15px 9px 9px}
+:root[data-native-android="true"] .mobile-health-grid .water-summary{width:100%;min-width:0;align-items:center;text-align:center}
+:root[data-native-android="true"] .mobile-health-grid .water-summary .metric{font-size:30px;letter-spacing:-.04em}
+:root[data-native-android="true"] .mobile-health-grid .water-counter{display:flex;justify-content:center;gap:7px;width:100%}
+:root[data-native-android="true"] .mobile-health-grid .water-step{width:43px;min-width:43px;min-height:41px;height:41px;border-radius:12px}
+:root[data-native-android="true"] .mobile-health-grid .water-caption,:root[data-native-android="true"] .mobile-health-grid .water-summary>small{font-size:10px;line-height:1.4}
+:root[data-native-android="true"] .mobile-health-grid .sleep-card>.row{flex-wrap:wrap;gap:7px}
+:root[data-native-android="true"] .mobile-health-grid .sleep-card .metric{font-size:30px}
+:root[data-native-android="true"] .mobile-health-grid .sleep-card .row button{width:100%;min-height:38px;border-radius:11px;padding:6px 7px;font-size:12px}
+:root[data-native-android="true"] .mobile-health-grid .sleep-week-label{font-size:9px;flex-wrap:wrap;gap:2px}
+:root[data-native-android="true"] .mobile-health-grid .sleep-week{gap:2px}
+:root[data-native-android="true"] .mobile-health-grid .sleep-day{padding:2px 0;min-width:0;gap:4px}
+:root[data-native-android="true"] .mobile-health-grid .sleep-day .sleep-value{font-size:9px;white-space:nowrap}
+:root[data-native-android="true"] .mobile-health-grid .sleep-day .sleep-weekday,:root[data-native-android="true"] .mobile-health-grid .sleep-day .sleep-date{font-size:9px}
+:root[data-native-android="true"] .mobile-health-grid .reading-content{min-height:0}
+:root[data-native-android="true"] .mobile-health-grid .reading-actions button{flex:1;border-radius:12px}
+:root[data-native-android="true"] .mobile-agenda .card-head{margin-bottom:13px}
+:root[data-native-android="true"] .mobile-agenda .agenda-item{border-radius:14px;min-height:66px;margin-bottom:7px}
+:root[data-native-android="true"] .mobile-daily-goals .card{margin:0}
+:root[data-native-android="true"] .calendar-toolbar,:root[data-native-android="true"] .compact-calendar-card,:root[data-native-android="true"] .compact-agenda,:root[data-native-android="true"] .goal-create-card,:root[data-native-android="true"] .goal-plan-card{border-radius:21px;background:var(--mobile-surface);border-color:var(--mobile-border)}
+:root[data-native-android="true"] .calendar-toolbar{padding:15px}
+:root[data-native-android="true"] .calendar-period-title{font-size:18px;letter-spacing:-.04em}
+:root[data-native-android="true"] .calendar-toolbar-actions{gap:9px}
+:root[data-native-android="true"] .compact-calendar-card{padding:11px}
+:root[data-native-android="true"] .compact-days{gap:4px}
+:root[data-native-android="true"] .compact-day{border-radius:13px;min-height:50px;padding:7px 2px}
+:root[data-native-android="true"] .compact-day.is-selected{background:color-mix(in srgb,var(--accent) 18%,var(--panel));border-color:var(--accent);box-shadow:none}
+:root[data-native-android="true"] .goal-create-form{display:grid;grid-template-columns:1fr;gap:10px}
+:root[data-native-android="true"] .goal-create-form button{height:45px;border-radius:13px}
+:root[data-native-android="true"] .goal-step-row button{min-height:40px}
+:root[data-native-android="true"] .android-bottom-nav{
+ left:9px;right:9px;bottom:7px;min-height:65px;grid-template-columns:repeat(5,minmax(0,1fr));
+ border:1px solid var(--mobile-border);border-radius:22px;padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));
+ box-shadow:0 9px 28px #0003;background:color-mix(in srgb,var(--bg) 90%,var(--panel));backdrop-filter:blur(20px);gap:2px
+}
+:root[data-native-android="true"] .android-bottom-nav button{position:relative;min-height:53px;gap:5px;font-size:10px;font-weight:600;background:transparent;border-radius:16px;padding:5px 0}
+:root[data-native-android="true"] .android-bottom-nav button.active{background:transparent;color:var(--accent)}
+:root[data-native-android="true"] .android-bottom-nav button .side-nav-icon{width:24px;height:24px;padding:0}
+:root[data-native-android="true"] .android-bottom-nav button.active .side-nav-icon{filter:drop-shadow(0 2px 5px color-mix(in srgb,var(--accent) 30%,transparent));stroke-width:2.05}
+:root[data-native-android="true"] .android-bottom-nav button.active:after{content:"";height:3px;width:16px;border-radius:5px;background:var(--accent);position:absolute;bottom:4px}
+:root[data-native-android="true"] .android-more-sheet{margin:0 9px 8px;width:calc(100% - 18px);border-radius:27px;padding:16px;max-height:83dvh;background:var(--bg)}
+:root[data-native-android="true"] .android-more-sheet::before{content:"";display:block;width:38px;height:4px;border-radius:4px;background:var(--muted);opacity:.45;margin:0 auto 12px}
+:root[data-native-android="true"] .android-more-grid{gap:9px}
+:root[data-native-android="true"] .android-more-grid button{min-height:63px;background:var(--mobile-surface);border-radius:16px;font-size:13px}
+:root[data-native-android="true"] .activity-dock{bottom:calc(var(--android-nav-height) + 11px);left:10px;right:10px}
+:root[data-native-android="true"] .main.pomo-view{padding:0 0 calc(var(--android-nav-height) + 12px);margin:0;max-width:none}
+:root[data-native-android="true"] .main.pomo-view .pomo-scene{min-height:calc(100dvh - 62px - var(--android-nav-height));height:auto}
+:root[data-native-android="true"][data-app-fullscreen="true"] .android-bottom-nav{bottom:9px}
+:root[data-native-android="true"] .main.selection-active{padding-bottom:calc(var(--android-nav-height) + 170px)}
+:root[data-native-android="true"] .shell:has(.pomo-mini) .main:not(.selection-active):not(.pomo-view){padding-bottom:calc(var(--android-nav-height) + 120px)}
+:root[data-native-android="true"] .shell:has(.activity-dock):has(.pomo-mini) .main.selection-active{padding-bottom:calc(var(--android-nav-height) + 250px)}
+:root[data-native-android="true"] dialog[open]{border-radius:24px;max-width:min(520px,calc(100% - 20px));max-height:88dvh}
+:root[data-native-android="true"] :is(button,.agenda-item,.compact-day){-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:root[data-native-android="true"][data-motion="full"] :is(.android-bottom-nav button,.mobile-step-day,.top-actions button,.mobile-movement-controls button,.android-more-grid button,.compact-day,.metric-footer button){transition:transform .19s cubic-bezier(.2,.75,.25,1),background-color .22s ease,color .22s ease,box-shadow .22s ease}
+:root[data-native-android="true"][data-motion="full"] :is(.android-bottom-nav button,.mobile-step-day,.top-actions button,.mobile-movement-controls button,.android-more-grid button,.compact-day,.metric-footer button):active{transform:scale(.94)}
+:root[data-native-android="true"][data-motion="full"] .android-menu-overlay:not([hidden]) .android-more-sheet{animation:copi-mobile-sheet .32s cubic-bezier(.14,.8,.22,1) both}
+:root[data-native-android="true"][data-motion="full"] .android-menu-overlay:not([hidden]) .android-menu-scrim{animation:copi-mobile-fade .23s ease both}
+:root[data-native-android="true"][data-motion="full"] .main.view-enter{animation:copi-mobile-enter .27s cubic-bezier(.19,.76,.27,1) backwards!important}
+:root[data-native-android="true"][data-section-transition] .main.view-enter{animation:none!important}
+:root[data-native-android="true"][data-section-transition]::view-transition-group(copi-section){animation-duration:280ms}
+:root[data-native-android="true"][data-section-transition="next"]::view-transition-new(copi-section){animation:copi-mobile-next 280ms cubic-bezier(.19,.76,.26,1) both}
+:root[data-native-android="true"][data-section-transition="prev"]::view-transition-new(copi-section){animation:copi-mobile-prev 280ms cubic-bezier(.19,.76,.26,1) both}
+:root[data-native-android="true"][data-section-transition]::view-transition-old(copi-section){animation:copi-mobile-fade-out 180ms ease both}
+@keyframes copi-mobile-sheet{from{transform:translate3d(0,34px,0);opacity:0}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes copi-mobile-fade{from{opacity:0}to{opacity:1}}
+@keyframes copi-mobile-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes copi-mobile-enter{from{transform:translate3d(0,9px,0);opacity:.15}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes copi-mobile-next{from{transform:translate3d(24px,0,0);opacity:.2}to{transform:translate3d(0,0,0);opacity:1}}
+@keyframes copi-mobile-prev{from{transform:translate3d(-24px,0,0);opacity:.2}to{transform:translate3d(0,0,0);opacity:1}}
+@media(max-width:350px){
+ :root[data-native-android="true"] .main:not(.pomo-view){padding-left:10px;padding-right:10px}
+ :root[data-native-android="true"] .mobile-health-grid{grid-template-columns:1fr}
+ :root[data-native-android="true"] .mobile-home .mobile-health-grid .water-visual-row{flex-direction:row}
+ :root[data-native-android="true"] .mobile-step-number{font-size:37px}
+ :root[data-native-android="true"] .mobile-movement-controls button{padding:7px 6px;font-size:11px}
+}
+@media(min-width:600px){
+ :root[data-native-android="true"] .mobile-home .mobile-health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ :root[data-native-android="true"] .mobile-health-grid .water-visual-row{flex-direction:row}
+ :root[data-native-android="true"] .android-bottom-nav{max-width:610px;left:50%;right:auto;width:calc(100% - 18px);transform:translateX(-50%)}
+}
+@media(prefers-reduced-motion:reduce){
+ :root[data-native-android="true"] :is(.android-more-sheet,.android-menu-scrim,.main.view-enter,.mobile-step-day,.android-bottom-nav button){animation:none!important;transition:none!important}
+}
