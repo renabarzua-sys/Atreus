@@ -3460,28 +3460,37 @@ a.event-external:hover{border-color:var(--accent)}
  .lift-library-row .lift-thumb,.lift-exercise-head .lift-thumb{width:64px;height:64px}
 }
 
-/* V0.10.24 — Cerezo en flor: paisaje de concentración, luz horaria y pétalos. */
-.pomo-scene:not([data-scene="cherry"]) .cherry-light-picker{display:none}
-.cherry-light-surface{display:none;position:absolute;inset:0;z-index:-2;pointer-events:none;overflow:hidden}
-.pomo-scene[data-scene="cherry"] .cherry-light-surface{display:block}
-.cherry-light-band{position:absolute;inset:0;pointer-events:none;opacity:0}
-.cherry-light-morning{opacity:var(--cherry-morning,0);background:radial-gradient(ellipse at 17% 10%,#ffddb84d,transparent 64%),linear-gradient(123deg,#ffe0b72b,transparent 64%)}
-.cherry-light-day{opacity:var(--cherry-day,0);background:radial-gradient(ellipse at 36% 0%,#ffffef45,transparent 63%)}
-.cherry-light-evening{opacity:var(--cherry-evening,0);background:radial-gradient(ellipse at 14% 43%,#ffad6870,transparent 63%),linear-gradient(150deg,#d4586724,transparent 58%,#33204050)}
-.cherry-light-night{opacity:var(--cherry-night,0);background:radial-gradient(ellipse at 23% 8%,#a9bcf44b,transparent 49%),linear-gradient(140deg,#14275862,#172040a0 82%)}
-.pomo-scene[data-scene="cherry"]{
- --scene-image:url("pomo-cherry.png?v=0.10.24");--scene-base:#30262d;
- --scene-highlight:#ffd9e6;--pomo-fg:#fff7fa;--pomo-muted:#f1dce7;
+/* V0.10.25 — Jardín de sakura. Cuatro imágenes originales, luz real y
+   ambiente vivo sin oscurecer la foto con filtros. Compartido con Hoy. */
+:is(.pomo-scene,#today-hero):not([data-scene="cherry"]) .cherry-light-picker{display:none}
+.cherry-light-surface{display:none;position:absolute;inset:0;z-index:-3;pointer-events:none;overflow:hidden}
+:is(.pomo-scene,#today-hero)[data-scene="cherry"]{
+ --scene-image:url("pomo-cherry.png?v=0.10.25");--scene-base:#3b3240;
+ --scene-highlight:#ffe0e9;--pomo-fg:#fff7fa;--pomo-muted:#f1dce7;
  --pomo-line:#ffcedc48;--light-primary:#f2b0ca;--light-secondary:#e889ab;
- background:#271d2c;
+ --cherry-x:50%;--cherry-y:50%;
+ background:#322638;
 }
-.pomo-scene[data-scene="cherry"] .pomo-pond-background{
- background-position:58% center;
- filter:brightness(var(--cherry-bright,1)) saturate(var(--cherry-saturation,1)) sepia(var(--cherry-sepia,0)) hue-rotate(var(--cherry-hue,0deg)) contrast(var(--cherry-contrast,1));
+#today-hero[data-scene="cherry"]{--cherry-y:56%}
+:is(.pomo-scene,#today-hero)[data-scene="cherry"] .cherry-light-surface{display:block}
+.cherry-light-band{
+ position:absolute;inset:0;pointer-events:none;opacity:0;
+ background-size:cover;background-position:var(--cherry-x,50%) var(--cherry-y,50%);background-repeat:no-repeat
 }
+.cherry-light-day{opacity:1;background-image:url("pomo-cherry.png?v=0.10.25")}
+.cherry-light-morning{opacity:var(--cherry-mix-morning,0);background-image:url("pomo-cherry-morning.png?v=0.10.25")}
+.cherry-light-evening{opacity:var(--cherry-mix-evening,0);background-image:url("pomo-cherry-evening.png?v=0.10.25")}
+.cherry-light-night{opacity:var(--cherry-mix-night,0);background-image:url("pomo-cherry-night.png?v=0.10.25")}
+:is(.pomo-scene,#today-hero)[data-scene="cherry"] :is(.pomo-pond-background,.date-scene-image){background-position:var(--cherry-x) var(--cherry-y);filter:none}
 .pomo-scene[data-scene="cherry"] .pomo-pond-shade{
- background:radial-gradient(ellipse at 50% 49%,#24182591 0%,#25182670 24%,#2318231a 53%,transparent 74%),linear-gradient(180deg,#251a385a,transparent 21%,transparent 72%,#20162445);
+ background:radial-gradient(ellipse at 50% 49%,#20132152 0%,#25182636 28%,transparent 67%),linear-gradient(180deg,#1d172d55,transparent 20%,transparent 82%,#1d17252b)
 }
+#today-hero[data-scene="cherry"] .date-scene-shade{
+ background:linear-gradient(90deg,#241729d9 0%,#271b2c9a 30%,#271b2c22 58%,#24172948 100%),linear-gradient(0deg,#24172935,transparent 62%)
+}
+#today-hero[data-scene="cherry"] .date-scene-picker select{background:#281f30e5;color:#fff3f7;border-color:#ffc4dc75}
+#today-hero[data-scene="cherry"] .date-scene-copy{text-shadow:0 2px 12px #211525a8}
+#today-hero[data-scene="cherry"] .date-scene-side .ring{background:#2c2031cc;color:#fff4fa}
 .pomo-scene[data-scene="cherry"] :is(.pomo-phase-switch,.pomo-scene-tool,.pomo-scene-picker select,.pomo-controls .ghost,.pomo-minute-controls .ghost,.pomo-session-summary){background:#352633ec;border-color:#f5b4cd63;color:#fff0f5}
 .pomo-scene[data-scene="cherry"] .pomo-clock-face{background:radial-gradient(ellipse at 50% 32%,#543441ed,#221a2bed 80%);border-color:#f5b4cd41}
 .pomo-scene[data-scene="cherry"] .pomo-time{color:#fff9fb;text-shadow:0 0 26px #ffacd156,0 4px 12px #21111f}
@@ -3493,12 +3502,31 @@ a.event-external:hover{border-color:var(--accent)}
 .pomo-scene[data-scene="cherry"] .pomo-session-dots i{background:#352434;border-color:#f3b3ca68}
 .pomo-scene[data-scene="cherry"] .pomo-session-dots i.done,.pomo-scene[data-scene="cherry"] .pomo-status i.running{background:#f3b7ce;border-color:#f3b7ce;box-shadow:0 0 8px #f3b7ce70}
 .pomo-scene[data-scene="cherry"] .pomo-settings-panel{--text:#fff1f6;--muted:#edcfdf;--bg:#2c1e30;--panel:#442a42;--panel2:#50354a;--line:#9a6a86;--accent:#f3b7ce;--on-accent:#43263a;background:linear-gradient(160deg,#4a3046fa,#2b1e30fa);border-color:#f3b7ce65}
-:root[data-motion="full"] .pomo-scene[data-scene="cherry"][data-animate="true"] .pomo-pond-background{transition:filter 3.2s ease}
-:root[data-motion="full"] .pomo-scene[data-scene="cherry"][data-animate="true"] .cherry-light-band{transition:opacity 3.2s ease}
-@media(max-width:760px){
- .pomo-scene[data-scene="cherry"] .pomo-pond-background{background-position:71% center}
- .pomo-scene[data-scene="cherry"] .pomo-pond-shade{background:radial-gradient(ellipse at 50% 50%,#2518259a,#25182542 39%,transparent 73%),linear-gradient(180deg,#24183265,transparent 22%,transparent 78%,#20162458)}
- .cherry-light-picker select{max-width:137px}
+
+:root[data-motion="full"] :is(.pomo-scene,#today-hero)[data-scene="cherry"][data-animate="true"] .cherry-light-surface{
+ animation:cherry-breeze 24s ease-in-out infinite alternate;transform-origin:46% 46%;will-change:transform
 }
-@media(max-width:360px){.cherry-light-picker select{max-width:122px}}
-@media(prefers-reduced-motion:reduce){.pomo-scene[data-scene="cherry"] :is(.pomo-pond-background,.cherry-light-band){transition:none!important}}
+@keyframes cherry-breeze{0%{transform:scale(1.012) translate3d(-.18%,.1%,0)}100%{transform:scale(1.035) translate3d(.35%,-.18%,0)}}
+:root[data-motion="full"] :is(.pomo-scene,#today-hero)[data-scene="cherry"][data-animate="true"] .cherry-light-band{transition:opacity 2s ease}
+@media(max-width:600px){
+ :is(.pomo-scene,#today-hero)[data-scene="cherry"]{--cherry-x:32%}
+ .cherry-light-picker select{max-width:125px}
+ #today-hero[data-scene="cherry"] .date-scene-side{gap:5px}
+ #today-hero[data-scene="cherry"] .date-scene-picker select{max-width:114px;font-size:11px}
+}
+@media(max-width:360px){.cherry-light-picker select{max-width:111px}#today-hero[data-scene="cherry"] .date-scene-picker select{max-width:100px}}
+/* The upper canopy sways independently; its feathered mask avoids a
+   moving rectangular seam. Only the desktop scene uses this extra layer. */
+.cherry-canopy{display:none;position:absolute;inset:0;pointer-events:none}
+@media(min-width:761px){
+ :root[data-motion="full"] :is(.pomo-scene,#today-hero)[data-scene="cherry"][data-animate="true"] .cherry-canopy{
+  display:block;mask-image:linear-gradient(180deg,#000 0%,#000 12%,#000b 24%,transparent 45%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 12%,#000b 24%,transparent 45%);
+  transform-origin:14% 12%;animation:cherry-canopy-wind 6.4s ease-in-out infinite alternate;will-change:transform
+ }
+ @keyframes cherry-canopy-wind{
+  0%{transform:translate3d(-.10%,.08%,0) rotate(-.12deg) scale(1.014)}
+  45%{transform:translate3d(.18%,-.12%,0) rotate(.09deg) scale(1.014)}
+  100%{transform:translate3d(.38%,.04%,0) rotate(.26deg) scale(1.018)}
+ }
+}
