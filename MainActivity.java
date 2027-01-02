@@ -10,7 +10,9 @@ import android.webkit.*;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowInsets;
-import android.view.WindowInsetsController;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import android.graphics.Insets;
 import android.widget.Toast;
 import androidx.webkit.WebViewAssetLoader;
@@ -22,7 +24,9 @@ import org.json.*;
 public final class MainActivity extends Activity {
     private static final String ORIGIN="https://appassets.androidplatform.net", HOME=ORIGIN+"/assets/index.html";
     private static final int PERMISSIONS=41, PICK_FILE=42, SAVE_BACKUP=43, REMINDER_PERMISSION=44;
-    private volatile boolean immersive=false;private boolean visible=false,pendingTrackingGps=false;
+    private volatile boolean immersive=false;
+    private volatile String immersiveRequest="ready";
+    private boolean visible=false,pendingTrackingGps=false;
     private StepProbeDialog stepProbeDialog;
     private final Runnable liveStepObserver=this::notifyLiveStepChanged;
     private void notifyLiveStepChanged(){if(visible&&web!=null)web.evaluateJavascript("window.copiLiveStepsChanged && window.copiLiveStepsChanged()",null);}
@@ -47,6 +51,7 @@ public final class MainActivity extends Activity {
         final WebViewAssetLoader loader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
         web.addJavascriptInterface(new Bridge(),"CopiNative");
         web.setWebViewClient(new WebViewClient(){
+            @Override public void onPageFinished(WebView view,String url){super.onPageFinished(view,url);notifyFullscreen();}
             @Override public WebResourceResponse shouldInterceptRequest(WebView view,WebResourceRequest req){
                 Uri u=req.getUrl();if("https".equals(u.getScheme())&&"appassets.androidplatform.net".equals(u.getHost())&&u.getPath()!=null&&u.getPath().matches("/assets/exercise-videos/[a-z0-9-]+\\.mp4")){
                     WebResourceResponse r=videoResponse(u.getPath().substring("/assets/".length()),req.getRequestHeaders().get("Range"));if(r!=null)return r;
@@ -95,25 +100,44 @@ public final class MainActivity extends Activity {
         }catch(Exception e){return null;}
     }
     private boolean granted(String p){return checkSelfPermission(p)==PackageManager.PERMISSION_GRANTED;}
-    private void notifyFullscreen(){if(web!=null)web.evaluateJavascript("window.copiNativeFullscreenChanged && window.copiNativeFullscreenChanged("+immersive+")",null);}
-    private void applyImmersive(){
-        Window window=getWindow();
-        if(Build.VERSION.SDK_INT>=30){
-            WindowInsetsController controls=window.getInsetsController();
+    private void notifyFullscreen(){if(web!=null&&!isDestroyed())try{web.evaluateJavascript("window.copiNativeFullscreenChanged && window.copiNativeFullscreenChanged("+immersive+")",null);}catch(RuntimeException ignored){}}
+    // Use the AndroidX controller with the actual window decor, not the WebView
+    // Fullscreen API. It implements immersive system bars across API levels.
+    private boolean applyImmersive(boolean enabled){
+        Window window=getWindow();boolean accepted=false;
+        try{
+            WindowInsetsControllerCompat controls=WindowCompat.getInsetsController(window,window.getDecorView());
             if(controls!=null){
-                controls.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-                if(immersive)controls.hide(WindowInsets.Type.systemBars());else controls.show(WindowInsets.Type.systemBars());
+                controls.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                if(enabled)controls.hide(WindowInsetsCompat.Type.systemBars());
+                else controls.show(WindowInsetsCompat.Type.systemBars());
+                accepted=true;
             }
-        }else{
-            window.getDecorView().setSystemUiVisibility(immersive?View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY:0);
-        }
+        }catch(RuntimeException ignored){}
+        // Older Android/vendor fallback if the controller is unavailable.
+        if(!accepted)try{
+            View decor=window.getDecorView();
+            int flags=View.SYSTEM_UI_FLAG_FULLSCREEN|View.SYSTEM_UI_FLAG_HIDE_NAVIGATION|View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+            int previous=decor.getSystemUiVisibility();
+            decor.setSystemUiVisibility(enabled?(previous|flags):(previous&~flags));
+            accepted=true;
+        }catch(RuntimeException ignored){}
         if(web!=null)web.requestApplyInsets();
+        return accepted;
     }
+    private void applyImmersive(){applyImmersive(immersive);}
     private void setImmersive(boolean enabled){
-        immersive=enabled;getPreferences(MODE_PRIVATE).edit().putBoolean("immersive",enabled).apply();
-        applyImmersive();notifyFullscreen();
+        if(isFinishing()||isDestroyed()){immersiveRequest="error";return;}
+        boolean previous=immersive;
+        try{
+            if(!applyImmersive(enabled)){immersiveRequest="error";notifyFullscreen();return;}
+            immersive=enabled;
+            getPreferences(MODE_PRIVATE).edit().putBoolean("immersive",enabled).apply();
+            immersiveRequest="ready";
+        }catch(RuntimeException e){immersive=previous;immersiveRequest="error";applyImmersive();}
+        notifyFullscreen();
     }
-    @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);if(hasFocus&&immersive)applyImmersive();}
+    @Override public void onWindowFocusChanged(boolean hasFocus){super.onWindowFocusChanged(hasFocus);if(hasFocus)applyImmersive();}
     private void askTracking(boolean forceGps){
         String owner=auth.owner();
         if(owner.isEmpty()){Toast.makeText(this,"Inicia sesión para guardar y sincronizar tus pasos.",Toast.LENGTH_LONG).show();return;}
@@ -185,6 +209,17 @@ public final class MainActivity extends Activity {
     public final class Bridge{
         @JavascriptInterface public boolean isFullscreen(){return immersive;}
         @JavascriptInterface public void setFullscreen(boolean enabled){runOnUiThread(()->MainActivity.this.setImmersive(enabled));}
+        // String-based bridge with an explicit asynchronous acknowledgement.
+        @JavascriptInterface public String requestImmersiveMode(String mode){
+            if(!"on".equals(mode)&&!"off".equals(mode))return "invalid";
+            immersiveRequest="pending";
+            runOnUiThread(()->MainActivity.this.setImmersive("on".equals(mode)));
+            return "queued";
+        }
+        @JavascriptInterface public String immersiveModeState(){
+            String result=immersiveRequest;
+            return "ready".equals(result)?(immersive?"on":"off"):result;
+        }
         @JavascriptInterface public boolean replaceReminders(String owner,String rows){return ReminderScheduler.replace(MainActivity.this,owner,rows);}
         @JavascriptInterface public boolean remindersAllowed(){return ReminderScheduler.allowed(MainActivity.this);}
         @JavascriptInterface public void requestReminderPermission(){runOnUiThread(()->{
